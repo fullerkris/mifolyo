@@ -1,0 +1,58 @@
+services:
+  mongo:
+    image: mongo:9.0.4@sha256:dc28ed5a9d0fc616903c3f463bb1e53b92b49f441721b91926e87d90bf957ce8
+    ports:
+      - "127.0.0.1::27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1::6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  tools:
+    profiles: ["tools"]
+    image: mifolyo-dependency-repair-tools:2026-11-28
+    build:
+      context: .
+      dockerfile: dependency-repair.Dockerfile
+    working_dir: /workspace
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      COMPOSER_HOME: /cache/composer
+      GOMODCACHE: /cache/go-modules
+      GOCACHE: /cache/go-build
+      npm_config_cache: /cache/npm
+      QUERY_MONGO_INTEGRATION_URI: mongodb://mongo:27017
+      PAGERANK_MONGO_INTEGRATION_URI: mongodb://mongo:27017
+      SPIDER_REDIS_INTEGRATION_ADDR: redis:6379
+    volumes:
+      - ../..:/workspace
+      - composer-cache:/cache/composer
+      - go-modules:/cache/go-modules
+      - go-build:/cache/go-build
+      - npm-cache:/cache/npm
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  composer-cache:
+  go-modules:
+  go-build:
+  npm-cache:

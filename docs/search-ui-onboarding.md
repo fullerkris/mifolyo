@@ -9,7 +9,8 @@ All **23 hosted CI jobs passed on attempt 1** at exact PR head
 `b0ed5a28d348cc5b64d33e9cc548bbb7673cfe8e`:
 [20 Unit Tests jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549521076)
 and [3 Required Checks jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549520889).
-Both workflows completed successfully; CodeRabbit was skipped. PR #33 remains open.
+Both workflows completed successfully; CodeRabbit was skipped. PR #33 merged into
+main as `9a5b762` on November 15. Those CI results describe the original hint head.
 The follow-up [onboarding basics](search-ui-onboarding-basics.md) adds guidelines,
 optional interests, topic suggestions, and encouraging empty states.
 Merge and release-environment acceptance remain separate delivery steps.
@@ -126,6 +127,6 @@ the test suite's retry setting remains zero.
 
 This published increment implements the selected welcome/Discuss/voting guidance.
 Optional interests, guidelines and broader empty states are now locally complete
-in the [onboarding basics follow-up](search-ui-onboarding-basics.md), which remains
-uncommitted/unpushed. PR #33 review/merge, basics publication and
-release/beta acceptance retain their own delivery status.
+in the [onboarding basics follow-up](search-ui-onboarding-basics.md). The exact
+42-file increment was recovered and committed locally as `52af52d` on November 28.
+Basics publication/hosted CI and release/beta acceptance remain open; PR #33 is merged.

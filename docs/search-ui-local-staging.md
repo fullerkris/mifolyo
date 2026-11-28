@@ -187,10 +187,15 @@ npm run test:staging -- onboarding-basics.spec.js onboarding.spec.js --project=d
 npm run test:staging -- recovery.spec.js --project=recovery --no-deps --grep='interests and topic suggestions' --output=test-results/onboarding-basics-outage
 ```
 
-Hints are published at `b0ed5a2` in open PR #33; all 23 exact-head hosted CI jobs
-passed on attempt 1 (20 Unit Tests, three Required Checks). The follow-up basics branch
-`feature/search-ui-onboarding-basics` is locally deployed, uncommitted/unpushed;
-hosted CI/publication and release acceptance retain their own delivery status.
+Hints were published at `b0ed5a2` in PR #33; all 23 exact-head hosted CI jobs
+passed on attempt 1 (20 Unit Tests, three Required Checks). PR #33 merged as
+`9a5b762` on November 15. The follow-up basics source was recovered and committed
+locally as `52af52d` on `recovery/search-ui-onboarding-basics-2026-11-28`.
+The October staging results above are historical. November 28 recovery checks
+passed the Forum suite, focused Query regressions, browser fixtures and asset
+build; real-service staging was not rerun because Docker is stopped.
+See the [recovery checkpoint](search-ui-onboarding-basics.md#recovery-checkpoint--2026-11-28)
+for the MongoDB extension limitation and pending dependency repair/publication.
 
 ## Thread and comment voting
 

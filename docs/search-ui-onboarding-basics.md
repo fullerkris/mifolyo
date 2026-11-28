@@ -1,11 +1,33 @@
 # Search UI onboarding basics — 2026-10-27
 
-Follow-up on `feature/search-ui-onboarding-basics`, based on the published
-account-backed hints at `b0ed5a2` ([PR #33](https://github.com/fullerkris/mifolyo/pull/33)).
-The basics changes are locally verified and deployed to dedicated staging, but
-remain uncommitted/unpushed. PR #33 contains the earlier hints only and is open;
-all 23 exact-head hosted CI jobs passed on attempt 1. C0 runtime work
-remains paused. Release/beta acceptance is still open.
+Follow-up to the account-backed hints at `b0ed5a2`
+([PR #33](https://github.com/fullerkris/mifolyo/pull/33)), merged into main as
+`9a5b762` on November 15. The implementation and staging evidence below were
+originally recorded on October 27.
+
+## Recovery checkpoint — 2026-11-28
+
+The exact 42-file basics increment was recovered from the original Mac checkout
+and committed locally as `52af52d7a90bd5287fa2d7508f4db3eea8158619`, on
+`recovery/search-ui-onboarding-basics-2026-11-28`, based on current main `9a5b762`.
+That baseline has the same tree as the original `b0ed5a2` base. All 31 retained
+runtime-file hashes match the October 27 source-binding record. This subsequent
+documentation update changes only current status; the exact recovered snapshot
+remains available at `52af52d`.
+
+Fresh verification: 158 Forum tests / 956 assertions, 73 focused Query Engine
+tests / 593 assertions, 66 browser-fixture passes with two existing mobile skips,
+the frontend production build, focused Pint and whitespace checks passed.
+These checks used the existing locked dependencies. The Mac MongoDB extension
+is 1.20.0, below the Query Engine requirement of ^1.21; Composer's platform check
+fails for that extension. MongoDB integration and real-service staging/outage
+tests were not rerun; Docker is stopped. October staging health and image records
+below are historical, not a statement of current runtime health.
+
+The recovery branch is local/unpushed. The shared dependency repair `7152506`
+awaits transfer from the unavailable Linux workstation, followed by refreshed
+audits, hosted CI and integration. C0 runtime remains paused; release/beta
+acceptance remains open.
 
 ## Reader experience
 
@@ -123,6 +145,7 @@ PR #33 hosted CI is verified at exact head
 and [3 Required Checks jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549520889)
 passed; both workflows completed successfully on attempt 1. CodeRabbit was skipped.
 
-Publication next: complete PR #33 review/merge, then publish the scoped basics
-branch and verify its own hosted CI. The hint PR's CI covers the published hint
-commit; local basics verification and release acceptance have their own scope.
+Publication next: retrieve and integrate the shared dependency repair, update
+this recovered branch to the repaired baseline, then publish and verify its own
+hosted CI. PR #33 is already merged. The hint PR's historical CI, current local
+recovery checks, real-service staging and release acceptance retain their own scopes.

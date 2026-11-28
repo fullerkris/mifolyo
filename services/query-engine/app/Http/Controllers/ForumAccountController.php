@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ForumApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ForumAccountController extends Controller
@@ -28,6 +29,8 @@ class ForumAccountController extends Controller
             $rules += ['name' => ['required', 'string', 'max:255'], 'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z0-9_-]+$/']];
             $rules['password'][] = 'min:8';
             $rules['password'][] = 'confirmed';
+            $rules['interests'] = ['sometimes', 'array', 'list', 'max:3'];
+            $rules['interests.*'] = ['required', 'string', 'distinct:strict', Rule::in(array_keys(config('topics')))];
         }
         $input = $request->validate($rules);
         if ($register) {
@@ -35,7 +38,7 @@ class ForumAccountController extends Controller
         }
         $returnTo = ForumApi::returnTo($request->input('return_to'));
         $back = redirect()->route($register ? 'account.register' : 'account.sign-in', ['return_to' => $returnTo])
-            ->withInput($request->only(['name', 'username', 'email']));
+            ->withInput($request->only(['name', 'username', 'email', 'interests']));
         try {
             $response = $forum->call($request, 'post', $register ? '/api/auth/register' : '/api/auth/login', $input);
         } catch (HttpExceptionInterface) {

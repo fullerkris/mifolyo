@@ -1,0 +1,128 @@
+# Search UI onboarding basics — 2026-10-27
+
+Follow-up on `feature/search-ui-onboarding-basics`, based on the published
+account-backed hints at `b0ed5a2` ([PR #33](https://github.com/fullerkris/mifolyo/pull/33)).
+The basics changes are locally verified and deployed to dedicated staging, but
+remain uncommitted/unpushed. PR #33 contains the earlier hints only and is open;
+all 23 exact-head hosted CI jobs passed on attempt 1. C0 runtime work
+remains paused. Release/beta acceptance is still open.
+
+## Reader experience
+
+- `/guidelines` presents eight concise rules, linked from registration, discussion
+  lists, full threads, topic browsing and shared navigation. Registration opens it
+  in a labelled new tab to retain unfinished fields. Reading links preserve a
+  validated local return destination. The draft's unresolved appeals contact and
+  unimplemented vote-weight/suspension promises are not presented as live features.
+- Registration includes optional native checkboxes for **Reference, Journalism,
+  Technology, Science, Creative, Writing, Photography, General**. The owner approved
+  these launch topics. Choose 1–3 or leave everything unchecked to skip. Registration
+  returns directly to Home or the existing validated search/source/thread/reply
+  destination; there is no extra setup screen.
+- Account settings can change or clear interests. Preferences belong to the forum
+  account, survive login elsewhere, and do not require browser storage or JavaScript.
+  CSRF, a rendered-account ID and fresh bearer-token checks protect saves. Failed or
+  malformed responses never claim success; reloading settings reads persisted values.
+- **Find a conversation** on Home opens `/topics`. The default view uses saved
+  interests when present; guests and accounts without interests see all launch topics.
+  Topic links override personalization for that view without changing preferences.
+- Suggestions are actual public, non-removed, non-NSFW, published source-linked
+  threads. Private communities are excluded even for members. Ranking is reply count,
+  score, publication time, then ID, all descending, in stable 12-item pages. This is
+  forum discovery, with no change to web-search ranking or voting semantics.
+- Thread creation includes a **Discussion topic** selector, retained in submitted
+  drafts and sent through both JavaScript and ordinary forms. Omitted topics keep
+  the existing configured default. Interests do not enroll community memberships.
+- Empty web/image results explain the indexed-data boundary and provide a next
+  step while retaining the query. Empty discussion lists offer concrete starting
+  questions and topic browsing; empty replies respect locked conversations. Topic
+  browsing distinguishes no matches, a page beyond available results, and service
+  failure, with contextual retry/first-page/source-search links.
+- Guidelines, topic lists/pagination, registration and preference forms render on
+  the server. The existing source-specific discussion list still uses JavaScript;
+  source-linked thread creation and full thread reading work without it.
+
+## Forum API
+
+- `POST /api/auth/register` optionally accepts `interests: ["science", "technology"]`.
+- `GET /api/auth/me` returns the current `data.interests` list; legacy accounts with
+  no stored preference return `[]`. Login/registration also return account fields.
+  Preferences are hidden from generic user/author serialization and explicitly
+  included only in the authenticated account payloads.
+- Authenticated `PUT /api/auth/interests` requires an `interests` array. `[]` clears
+  it. At most three unique, recognized lowercase slugs are accepted. State writes
+  lock the account and recheck the active token/expiry. Response:
+  `{"data":{"interests":["science"]}}`, private/no-store.
+- `GET /api/threads/suggestions?topic=science&page=1` supports an optional launch
+  topic and a page in 1–10000. Without a topic it uses the current account's interests
+  or all launch topics. Expired supplied tokens receive 401. Response contains the
+  existing thread representation plus `meta.topics`, `personalized`, `total`,
+  `current_page`, and `last_page`; private/no-store.
+- Browser `PUT /account/interests` uses the encrypted server-session token. It
+  accepts a `user_id` matching the rendered account and a safe `return_to`.
+  `/topics` validates upstream shape and source URLs before rendering.
+
+## Deployment
+
+1. Deploy the forum first and run `php artisan migrate --force`. The additive
+   `2026_10_27_010000_add_interests_to_users` migration creates a nullable JSON field;
+   it does not backfill interests or change hint enrollment.
+2. Run `php artisan db:seed --class=TopicCommunitySeeder --force` in the forum.
+   This creates missing launch communities without demo users/content. Repeating
+   it preserves existing community names, owners, privacy, counters and discussions.
+   Both services' `config/topics.php` files must carry the same launch contract.
+3. Deploy the Query Engine and compiled assets. For local staging, use the rebuild
+   and recreate commands in [the runbook](search-ui-local-staging.md), then run the
+   forum staging seed (which calls the topic seeder and preserves existing content).
+
+No synthetic conversations are created by the production topic seeder. Founder
+seeding and release mail/public-origin/beta acceptance remain roadmap work.
+
+## Verification and local review
+
+Verified October 27 against the uncommitted basics working tree:
+
+| Check | Result |
+|---|---|
+| Initial forum interests/onboarding/registration/thread regressions | 26 passed / 231 assertions |
+| Final forum auth/feed/interests/onboarding regressions, including author privacy | 54 passed / 260 assertions |
+| Query Engine onboarding/account/search/thread/vote regressions | 68 passed / 513 assertions |
+| Browser fixtures | 66 passed; two expected mobile skips for desktop-only scenarios |
+| Real-service basics + existing hints | 14 desktop/mobile journeys passed, zero suite retries |
+| Real forum outage/recovery | 1 passed; failed saves do not claim success, retry preserves topic/search context |
+| Final deployed privacy-corrected forum | 4 focused desktop/mobile registration, persistence, suggestions and no-JavaScript journeys passed; 18 public feed authors checked without exposing interests |
+| Presentation | 320/768/1440px in light/dark, keyboard checkbox interaction, screenshots reviewed, no horizontal overflow |
+| Build/style/source | Both images/assets built; focused Pint and whitespace checks passed; 22 Query Engine + 9 forum runtime paths match deployed containers, zero mismatches |
+| Staging | Seven services healthy; both real-service readiness endpoints HTTP 200; additive migration applied and topic seed completed |
+
+The final PHP and four browser checks cover the last two-file author-privacy
+correction. The 14-journey and outage runs preceded it. These overlapping runs
+are recorded separately rather than summed into a suite total.
+
+Running images:
+
+- Query Engine: `sha256:ba10d9720ba93f8ed64934df8693088b2946f31daf113ad5e92d383d58b09d88`
+- Forum: `sha256:f2dd14a5ea09cb502b6b7674107dda28b10e164ebe592c21a3afe269e7975b46`
+
+Evidence under `services/query-engine/test-results/`:
+`onboarding-basics-browser/`, `onboarding-basics-staging/`,
+`onboarding-basics-outage/`, `onboarding-basics-final/`, and the refreshed
+`onboarding-basics-source-binding.json` (image IDs, source hashes, health and
+public-author privacy check).
+
+Review [registration](http://127.0.0.1:18081/register),
+[account interests](http://127.0.0.1:18081/account),
+[topic suggestions](http://127.0.0.1:18081/topics), and
+[guidelines](http://127.0.0.1:18081/guidelines).
+Create a new account to review welcome guidance; the existing `staging_reader`
+can edit interests but remains unenrolled in hints.
+
+PR #33 hosted CI is verified at exact head
+`b0ed5a28d348cc5b64d33e9cc548bbb7673cfe8e`: all
+[20 Unit Tests jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549521076)
+and [3 Required Checks jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549520889)
+passed; both workflows completed successfully on attempt 1. CodeRabbit was skipped.
+
+Publication next: complete PR #33 review/merge, then publish the scoped basics
+branch and verify its own hosted CI. The hint PR's CI covers the published hint
+commit; local basics verification and release acceptance have their own scope.

@@ -22,11 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['token']);
         $exceptions->render(function (Throwable $exception, Request $request) {
-            if ($exception instanceof HttpExceptionInterface && $request->is('forgot-password', 'reset-password', 'account')) {
+            if ($exception instanceof HttpExceptionInterface && $request->is('forgot-password', 'reset-password', 'account', 'account/*')) {
                 $status = $exception->getStatusCode();
-                if (in_array($status, [401, 419, 429, 503], true)) {
+                if (in_array($status, [401, 409, 419, 429, 503], true)) {
                     [$heading, $message] = match ($status) {
                         401 => ['Please sign in again', 'Your session has expired. Sign in before managing your account.'],
+                        409 => ['Your account has changed', 'Reload your account before saving interests for the current reader.'],
                         419 => ['This page has expired', 'Reload the form before submitting it again.'],
                         429 => ['A moment to catch up', 'Please wait a minute before trying again.'],
                         default => ['Account service unavailable', 'We could not reach the account service. Please try again shortly.'],
@@ -38,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
                         ->withHeaders($exception->getHeaders())->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
                 }
             }
-            if ($exception instanceof HttpExceptionInterface && $request->is('threads/*', 'community/*', 'sign-in', 'register', 'sign-out', 'onboarding')) {
+            if ($exception instanceof HttpExceptionInterface && $request->is('threads/*', 'community/*', 'sign-in', 'register', 'sign-out', 'onboarding', 'topics')) {
                 $status = $exception->getStatusCode();
                 if (in_array($status, [401, 403, 404, 419, 429, 503], true)) {
                     [$heading, $message] = match ($status) {

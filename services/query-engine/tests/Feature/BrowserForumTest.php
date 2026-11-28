@@ -22,17 +22,20 @@ class BrowserForumTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_session_creation_uses_the_configured_community_and_ignores_browser_tokens(): void
+    public function test_session_creation_accepts_approved_topics_and_ignores_browser_tokens(): void
     {
         Http::fake([
             'forum.test/api/auth/me' => Http::response(['data' => ['id' => 3, 'username' => 'reader']]),
             'forum.test/api/threads' => Http::response(['data' => ['id' => 12]], 201),
         ]);
         $this->withSession(['forum' => ['token' => Crypt::encryptString('server-token'), 'user' => ['id' => 3, 'username' => 'reader']]])
-            ->postJson('/community/threads', ['title' => 'Question', 'source_url' => 'https://example.test', 'community_slug' => 'other'], ['Authorization' => 'Bearer browser-token'])
+            ->postJson('/community/threads', ['title' => 'Question', 'source_url' => 'https://example.test', 'community_slug' => 'science'], ['Authorization' => 'Bearer browser-token'])
             ->assertCreated()->assertJsonPath('data.id', 12)->assertSessionMissing('forum_thread_draft');
-        Http::assertSent(fn ($request) => $request->url() === 'http://forum.test/api/threads' && $request['community_slug'] === 'general'
+        Http::assertSent(fn ($request) => $request->url() === 'http://forum.test/api/threads' && $request['community_slug'] === 'science'
             && $request->hasHeader('Authorization', 'Bearer server-token'));
+        $this->postJson('/community/threads', ['title' => 'Question', 'source_url' => 'https://example.test', 'community_slug' => 'private'])->assertUnprocessable();
+        $this->postJson('/community/threads', ['title' => 'Question', 'source_url' => 'https://example.test'])->assertCreated();
+        Http::assertSent(fn ($request) => $request->url() === 'http://forum.test/api/threads' && $request['community_slug'] === 'general');
     }
 
     public function test_discussion_pagination_forwards_the_session_for_private_membership(): void

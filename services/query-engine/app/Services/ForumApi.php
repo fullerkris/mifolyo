@@ -58,7 +58,7 @@ class ForumApi
 
         // Only local reading journeys and the account screen are valid return targets.
         return is_string($path) && ! preg_match('/[\\\\\x00-\x20\x7f]/', $path)
-            && preg_match('~\A/(?:threads/[1-9][0-9]*|discussions|search(?:/exact)?|images|page-links|account)?(?:\?[^#]*)?\z~', $path)
+            && preg_match('~\A/(?:threads/[1-9][0-9]*|discussions|search(?:/exact)?|images|page-links|account|topics|guidelines)?(?:\?[^#]*)?\z~', $path)
             ? $path : '/';
     }
 }

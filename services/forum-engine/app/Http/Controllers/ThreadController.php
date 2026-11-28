@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ThreadController extends Controller
@@ -100,6 +101,37 @@ class ThreadController extends Controller
                 'last_page' => $threads->lastPage(),
             ],
         ]);
+    }
+
+    public function suggestions(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'topic' => ['sometimes', 'required', 'string', Rule::in(array_keys(config('topics')))],
+            'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
+        ]);
+        $interests = $request->user('api')?->interests ?? [];
+        $topics = isset($input['topic']) ? [$input['topic']] : ($interests ?: array_keys(config('topics')));
+        $threads = $this->visibleThreads($request->user('api'))
+            ->with(['author', 'community'])
+            // Recommendations only promote public, published, source-linked conversations.
+            ->whereHas('community', fn (Builder $query) => $query->where('is_private', false)->where('is_nsfw', false)->whereIn('slug', $topics))
+            ->where('is_nsfw', false)
+            ->whereNotNull('source_url')
+            ->where('source_url_canonicalization_version', SourceUrlNormalizer::CANONICALIZATION_VERSION)
+            ->where('published_at', '<=', now())
+            ->orderByDesc('comment_count')->orderByDesc('score')->orderByDesc('published_at')->orderByDesc('id')
+            ->paginate(12);
+
+        return response()->json([
+            'data' => $threads->getCollection()->map(fn (Post $post): array => $this->serializeThread($post))->values(),
+            'meta' => [
+                'topics' => $topics,
+                'personalized' => ! isset($input['topic']) && $interests !== [],
+                'total' => $threads->total(),
+                'current_page' => $threads->currentPage(),
+                'last_page' => $threads->lastPage(),
+            ],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function counts(Request $request): JsonResponse

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ForumApi;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class AccountSettingsController extends Controller
@@ -22,6 +23,36 @@ class AccountSettingsController extends Controller
         abort_unless(isset($user['id']) && is_string($user['username'] ?? null) && is_string($user['email'] ?? null), 503);
 
         return view('account-settings', compact('user', 'returnTo'));
+    }
+
+    public function interests(Request $request, ForumApi $forum)
+    {
+        $returnTo = ForumApi::returnTo($request->input('return_to'));
+        if (! $request->session()->has(['forum.token', 'forum.user'])) {
+            return $this->signIn($returnTo);
+        }
+        $request->merge(['interests' => $request->input('interests', [])]);
+        $input = $request->validate([
+            'user_id' => ['required', 'integer', 'min:1'],
+            'interests' => ['present', 'array', 'list', 'max:3'],
+            'interests.*' => ['required', 'string', 'distinct:strict', Rule::in(array_keys(config('topics')))],
+        ]);
+        abort_unless((string) $input['user_id'] === (string) $request->session()->get('forum.user.id'), 409);
+        $back = redirect()->route('account.show', ['return_to' => $returnTo]);
+        try {
+            $response = $forum->call($request, 'put', '/api/auth/interests', ['interests' => $input['interests']]);
+            if ($response->status() === 401) {
+                return $this->signIn($returnTo)->with('notice', 'Please sign in again before changing your interests.');
+            }
+            if ($response->successful() && $response->json('data.interests') === $input['interests']) {
+                return $back->with('notice', 'Your interests are saved.');
+            }
+        } catch (HttpExceptionInterface) {
+            // An uncertain response is not proof of a successful save.
+        }
+
+        return $back->withInput(['interests' => $input['interests']])
+            ->withErrors(['interests' => 'Could not confirm your interests were saved. Reload your account to check, or try saving again.']);
     }
 
     public function destroy(Request $request, ForumApi $forum)

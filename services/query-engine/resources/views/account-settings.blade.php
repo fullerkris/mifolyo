@@ -8,6 +8,15 @@
             <p class="mf-account-email">{{ $user['email'] }}</p>
             <p class="mf-account-switch"><a class="mf-text-link" href="{{ route('account.password.request', ['return_to' => route('account.show', ['return_to' => $returnTo], false)]) }}">Reset your password</a></p>
             @if ($errors->any())<div class="mf-form-error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+            <form method="POST" action="{{ route('account.interests') }}" class="mf-account-form" data-posting-form>
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="user_id" value="{{ $user['id'] }}">
+                <input type="hidden" name="return_to" value="{{ $returnTo }}">
+                <x-interest-picker :selected="$user['interests'] ?? []" />
+                <button type="submit" class="mf-button mf-primary">Save interests</button>
+                <a class="mf-text-link" href="{{ route('topics', ['return_to' => $returnTo]) }}">See suggested discussions →</a>
+            </form>
             <section class="mf-account-delete" aria-labelledby="delete-heading">
                 <h2 id="delete-heading">Delete your account</h2>
                 <p id="delete-description" class="mf-account-intro">This permanently deletes your account and removes your votes. Your posts and comments remain under “Community member”. This cannot be undone.</p>

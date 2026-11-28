@@ -158,6 +158,40 @@ See [the onboarding behavior and verification record](search-ui-onboarding.md).
 The new migration runs automatically when this staging forum starts. The recovery
 vote scenario also checks retryable welcome/vote guidance during a real forum outage.
 
+### Guidelines, interests and topic suggestions
+
+The registration form offers eight optional interests (choose 1–3, or leave all
+unchecked). **Your account → Save interests** can change or clear them. Home's
+**Find a conversation** opens `/topics`, with saved-interest suggestions and manual
+topic filters. Threads now have a topic selector. `/guidelines` is linked from
+registration, discussion surfaces and the shared footer. Search, image, discussion,
+reply and topic empty states give contextual next steps.
+
+After rebuilding, run the forum seed command above to create missing launch
+communities. It retains the original `general` community and its controlled data.
+The production-safe `TopicCommunitySeeder` creates categories only. For manual
+review, create a source-linked thread in Science and choose Science in account
+settings, then visit `/topics` to see a real suggestion. See
+[the basics behavior/API/deployment record](search-ui-onboarding-basics.md).
+
+October 27 verification: 14 basics/hint desktop/mobile journeys and one forum
+outage/recovery check passed. After the final author-privacy correction, four
+focused registration/persistence/suggestions/no-JavaScript journeys passed.
+All seven services are healthy; 22 Query Engine and nine forum runtime paths
+match the running images. Evidence is under `test-results/onboarding-basics-*`
+in the Query Engine, with final images and check counts in the basics record.
+
+```bash
+cd services/query-engine
+npm run test:staging -- onboarding-basics.spec.js onboarding.spec.js --project=desktop --project=mobile --output=test-results/onboarding-basics-staging
+npm run test:staging -- recovery.spec.js --project=recovery --no-deps --grep='interests and topic suggestions' --output=test-results/onboarding-basics-outage
+```
+
+Hints are published at `b0ed5a2` in open PR #33; all 23 exact-head hosted CI jobs
+passed on attempt 1 (20 Unit Tests, three Required Checks). The follow-up basics branch
+`feature/search-ui-onboarding-basics` is locally deployed, uncommitted/unpushed;
+hosted CI/publication and release acceptance retain their own delivery status.
+
 ## Thread and comment voting
 
 - Full thread pages show upvote/downvote controls and net scores for the original

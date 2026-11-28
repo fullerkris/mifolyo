@@ -16,6 +16,10 @@
                 <label for="account-email">Email</label><input id="account-email" name="email" type="email" autocomplete="{{ $register ? 'email' : 'username' }}" value="{{ old('email') }}" maxlength="255" required>
                 <label for="account-password">Password</label><input id="account-password" name="password" type="password" autocomplete="{{ $register ? 'new-password' : 'current-password' }}" @if ($register) minlength="8" @endif maxlength="1024" required>
                 @if ($register)<label for="account-confirm">Confirm password</label><input id="account-confirm" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required>@endif
+                @if ($register)
+                    <x-interest-picker />
+                    <p class="mf-account-intro">Before joining in, read our <a class="mf-text-link" href="{{ route('guidelines') }}" target="_blank" rel="noopener">community guidelines (opens in a new tab)</a>.</p>
+                @endif
                 <button type="submit" class="mf-button mf-primary">{{ $register ? 'Create account' : 'Sign in' }}</button>
             </form>
             @unless ($register)<p class="mf-account-switch"><a class="mf-text-link" href="{{ route('account.password.request', ['return_to' => $returnTo]) }}">Forgot your password?</a></p>@endunless

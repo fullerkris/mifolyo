@@ -1,9 +1,18 @@
 # Search UI onboarding — 2026-10-27
 
 Implemented on `feature/search-ui-onboarding`, based on main
-`e8a0a415ac2b370319cd57f4c5262ce616a536fb`. This checkpoint describes the local
-working tree and dedicated Search UI staging deployment; publication/hosted CI
-and release-environment acceptance are separate delivery steps.
+`e8a0a415ac2b370319cd57f4c5262ce616a536fb`. The verified 32-file increment was
+committed as `b0ed5a2`, pushed, and published in
+[PR #33](https://github.com/fullerkris/mifolyo/pull/33) on October 27 after owner
+review of local staging. The verification below belongs to that hint increment.
+All **23 hosted CI jobs passed on attempt 1** at exact PR head
+`b0ed5a28d348cc5b64d33e9cc548bbb7673cfe8e`:
+[20 Unit Tests jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549521076)
+and [3 Required Checks jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549520889).
+Both workflows completed successfully; CodeRabbit was skipped. PR #33 remains open.
+The follow-up [onboarding basics](search-ui-onboarding-basics.md) adds guidelines,
+optional interests, topic suggestions, and encouraging empty states.
+Merge and release-environment acceptance remain separate delivery steps.
 
 ## Reader experience
 
@@ -115,6 +124,8 @@ The recovery test briefly stops/restarts only the dedicated staging forum. Run i
 after other staging journeys finish. Auth journeys honor actual server backoff;
 the test suite's retry setting remains zero.
 
-This increment implements the selected welcome/Discuss/voting guidance. Optional
-interest selection, a guidelines page, broader empty-state work and release/beta
-acceptance remain tracked under the broader onboarding/product roadmap.
+This published increment implements the selected welcome/Discuss/voting guidance.
+Optional interests, guidelines and broader empty states are now locally complete
+in the [onboarding basics follow-up](search-ui-onboarding-basics.md), which remains
+uncommitted/unpushed. PR #33 review/merge, basics publication and
+release/beta acceptance retain their own delivery status.

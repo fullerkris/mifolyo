@@ -2,7 +2,7 @@ module github.com/IonelPopJara/search-engine/services/page-rank
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.26.11
 
 require (
 	go.mongodb.org/mongo-driver/v2 v2.4.2

@@ -5,6 +5,52 @@ Follow-up to the account-backed hints at `b0ed5a2`
 `9a5b762` on November 15. The implementation and staging evidence below were
 originally recorded on October 27.
 
+## Integration checkpoint — 2026-11-29
+
+The unavailable Linux dependency repair was recreated and integrated locally.
+Merge checkpoint `27a9ad87dd76e9fb56cf7801644d94f0d10f4599` combines recovered
+onboarding `a71a08f` with repaired dependency baseline `97979da`, on
+`feature/search-ui-onboarding-integrated-2026-11-29`. The original recovery
+commits remain available. All 31 runtime-file hashes still match the recovered
+source and the deployed staging images.
+
+Fresh verification with the repaired dependencies:
+
+| Check | Result |
+|---|---|
+| Forum application suite | 158 passed / 956 assertions |
+| Query suite, including MongoDB integration | 122 passed / 996 assertions |
+| PHP platform/lockfile audits, npm audit and production build | Pass |
+| Browser fixtures | 66 passed, two existing mobile skips |
+| Full real-service staging suite | 54 passed, zero failures/skips/retries |
+| Forum migration → topic seed → Query/assets | Verified; repeated topic seeding preserves community records |
+| Style | Forum Pint 130 files; focused Query Pint 11 files pass |
+| Deployed source/assets | 31 runtime paths match; shared asset manifest matches the Query image |
+
+The initial staging run passed 47 journeys and exposed an old empty-reply
+sentence in the existing desktop/mobile reply-flow assertion. This follow-up
+updates that assertion to the recovered onboarding copy. Both affected journeys
+then passed, followed by all five previously gated recovery checks, including
+real Forum, SMTP and MongoDB outages. The final evidence run invoked the
+recovery project's desktop/mobile dependencies and passed all 54 cases together.
+The original failure and targeted reruns are retained separately; the coverage
+record avoids double-counting.
+
+Staging uses new `mifolyo-search-ui-recreated-20261129_*` database/assets volumes.
+Both readiness endpoints return HTTP 200, and all seven services are healthy
+after recovery checks. Images:
+
+- Query: `sha256:beadbc0321d7315b38b6a1d5eea927e05485a125f47a1406444bbd1ccae7d12a`
+- Forum: `sha256:813341f77443add84f94a99e1a9b24a26825e99682d84c0285d3a27be95b0d67`
+
+Evidence root:
+`/Users/kfuller/Documents/MiFolyo-Backups/20261129T190543Z-dependency-recreation-steps-2-10/`.
+See `reports/step-10-staging-coverage.json`,
+`reports/step-10-deployed-source-binding.json`, and the `step-10-staging-*`
+screenshots/traces. Publication and exact-head hosted CI follow the remaining
+baseline verification. The owner must review before PR merges; main remains
+`9a5b762`. C0 runtime calibration and release/beta acceptance remain open.
+
 ## Recovery checkpoint — 2026-11-28
 
 The exact 42-file basics increment was recovered from the original Mac checkout
@@ -145,7 +191,7 @@ PR #33 hosted CI is verified at exact head
 and [3 Required Checks jobs](https://github.com/fullerkris/mifolyo/actions/runs/40549520889)
 passed; both workflows completed successfully on attempt 1. CodeRabbit was skipped.
 
-Publication next: retrieve and integrate the shared dependency repair, update
-this recovered branch to the repaired baseline, then publish and verify its own
-hosted CI. PR #33 is already merged. The hint PR's historical CI, current local
-recovery checks, real-service staging and release acceptance retain their own scopes.
+Publication next: publish the integrated branch and verify its own exact-head
+hosted CI after the repaired baseline's remaining checks. PR #33 is already
+merged. The hint PR's historical CI, current local integration checks,
+real-service staging and release acceptance retain their own scopes.

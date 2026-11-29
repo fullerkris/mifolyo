@@ -21,6 +21,15 @@ controllers and databases; the browser-fixture router and HTTP mocks are absent.
 
 ## Start and seed
 
+The November 29 integration verification uses the additional volume-name override
+`tooling/staging-isolated.compose.yml` in
+`/Users/kfuller/Documents/MiFolyo-Backups/20261129T190543Z-dependency-recreation-steps-2-10/`.
+Include it as a second `--file` for `up`/recreate commands to retain that verified
+dataset. Its `mifolyo-search-ui-recreated-20261129_*` volumes are separate from the
+earlier staging volumes. The full 54-case real-service inventory passes after the
+targeted empty-state assertion correction; see the
+[November 29 integration checkpoint](search-ui-onboarding-basics.md#integration-checkpoint--2026-11-29).
+
 Run from the repository root with Docker Desktop running:
 
 ```sh

@@ -13,6 +13,45 @@ const compose = (...args) => execFileSync('docker', [
 
 test.beforeEach(async ({ request }) => assertStaging(request));
 
+test('interests and topic suggestions recover after a real forum outage', async ({ page, request }, testInfo) => {
+    const account = await createAccount(request);
+    await page.goto('/sign-in?return_to=%2Faccount');
+    await accountSignIn(page, account.email);
+    await page.getByRole('checkbox', { name: 'Science', exact: true }).check();
+    await page.getByRole('button', { name: 'Save interests' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Your interests are saved.' })).toBeVisible();
+    let stopped = false;
+    try {
+        compose('stop', '--timeout', '5', 'forum-engine');
+        stopped = true;
+        await page.getByRole('checkbox', { name: 'Technology', exact: true }).check();
+        await page.getByRole('button', { name: 'Save interests' }).click();
+        await expect(page.getByRole('heading', { name: 'Account service unavailable' })).toBeVisible();
+        await page.goto('/topics?topic=science&from=%2Fsearch%2Fexact%3Fq%3Dstaging%26page%3D2');
+        await expect(page.getByRole('heading', { name: 'Discussions are temporarily unavailable' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'No discussions in these topics yet' })).toHaveCount(0);
+        await page.screenshot({ path: testInfo.outputPath('topics-unavailable.png'), fullPage: true });
+        compose('start', 'forum-engine');
+        await waitUntilReady(request, `${forumURL}/api/health/ready`);
+        stopped = false;
+        await page.getByRole('link', { name: 'Try again', exact: true }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Science discussions');
+        expect(new URL(page.url()).searchParams.get('from')).toBe('/search/exact?q=staging&page=2');
+        await page.goto('/account');
+        await expect(page.getByRole('checkbox', { name: 'Science', exact: true })).toBeChecked();
+        await expect(page.getByRole('checkbox', { name: 'Technology', exact: true })).not.toBeChecked();
+        await page.getByRole('checkbox', { name: 'Technology', exact: true }).check();
+        await page.getByRole('button', { name: 'Save interests' }).click();
+        await page.reload();
+        await expect(page.getByRole('checkbox', { name: 'Technology', exact: true })).toBeChecked();
+    } finally {
+        if (stopped) {
+            compose('start', 'forum-engine');
+            await waitUntilReady(request, `${forumURL}/api/health/ready`);
+        }
+    }
+});
+
 test('reset mail delivery recovers after a real SMTP outage', async ({ page, request }, testInfo) => {
     const account = await createAccount(request);
     let stopped = false;

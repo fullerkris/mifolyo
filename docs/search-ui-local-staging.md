@@ -21,6 +21,15 @@ controllers and databases; the browser-fixture router and HTTP mocks are absent.
 
 ## Start and seed
 
+The November 29 integration verification uses the additional volume-name override
+`tooling/staging-isolated.compose.yml` in
+`/Users/kfuller/Documents/MiFolyo-Backups/20261129T190543Z-dependency-recreation-steps-2-10/`.
+Include it as a second `--file` for `up`/recreate commands to retain that verified
+dataset. Its `mifolyo-search-ui-recreated-20261129_*` volumes are separate from the
+earlier staging volumes. The full 54-case real-service inventory passes after the
+targeted empty-state assertion correction; see the
+[November 29 integration checkpoint](search-ui-onboarding-basics.md#integration-checkpoint--2026-11-29).
+
 Run from the repository root with Docker Desktop running:
 
 ```sh
@@ -157,6 +166,45 @@ steps stay complete across sign-out/sign-in. All state lives on the forum accoun
 See [the onboarding behavior and verification record](search-ui-onboarding.md).
 The new migration runs automatically when this staging forum starts. The recovery
 vote scenario also checks retryable welcome/vote guidance during a real forum outage.
+
+### Guidelines, interests and topic suggestions
+
+The registration form offers eight optional interests (choose 1–3, or leave all
+unchecked). **Your account → Save interests** can change or clear them. Home's
+**Find a conversation** opens `/topics`, with saved-interest suggestions and manual
+topic filters. Threads now have a topic selector. `/guidelines` is linked from
+registration, discussion surfaces and the shared footer. Search, image, discussion,
+reply and topic empty states give contextual next steps.
+
+After rebuilding, run the forum seed command above to create missing launch
+communities. It retains the original `general` community and its controlled data.
+The production-safe `TopicCommunitySeeder` creates categories only. For manual
+review, create a source-linked thread in Science and choose Science in account
+settings, then visit `/topics` to see a real suggestion. See
+[the basics behavior/API/deployment record](search-ui-onboarding-basics.md).
+
+October 27 verification: 14 basics/hint desktop/mobile journeys and one forum
+outage/recovery check passed. After the final author-privacy correction, four
+focused registration/persistence/suggestions/no-JavaScript journeys passed.
+All seven services are healthy; 22 Query Engine and nine forum runtime paths
+match the running images. Evidence is under `test-results/onboarding-basics-*`
+in the Query Engine, with final images and check counts in the basics record.
+
+```bash
+cd services/query-engine
+npm run test:staging -- onboarding-basics.spec.js onboarding.spec.js --project=desktop --project=mobile --output=test-results/onboarding-basics-staging
+npm run test:staging -- recovery.spec.js --project=recovery --no-deps --grep='interests and topic suggestions' --output=test-results/onboarding-basics-outage
+```
+
+Hints were published at `b0ed5a2` in PR #33; all 23 exact-head hosted CI jobs
+passed on attempt 1 (20 Unit Tests, three Required Checks). PR #33 merged as
+`9a5b762` on November 15. The follow-up basics source was recovered and committed
+locally as `52af52d` on `recovery/search-ui-onboarding-basics-2026-11-28`.
+The October staging results above are historical. November 28 recovery checks
+passed the Forum suite, focused Query regressions, browser fixtures and asset
+build; real-service staging was not rerun because Docker is stopped.
+See the [recovery checkpoint](search-ui-onboarding-basics.md#recovery-checkpoint--2026-11-28)
+for the MongoDB extension limitation and pending dependency repair/publication.
 
 ## Thread and comment voting
 

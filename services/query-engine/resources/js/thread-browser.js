@@ -18,6 +18,7 @@ export class ThreadBrowser {
         this.next = root.querySelector('[data-thread-next]');
         this.form = root.querySelector('[data-thread-create]');
         this.createStatus = root.querySelector('[data-create-status]');
+        this.empty = root.querySelector('[data-thread-empty]');
         this.generation = 0;
         this.sourceGeneration = 0;
         this.page = 1;
@@ -62,6 +63,8 @@ export class ThreadBrowser {
         const returnTo = this.link(`/discussions?${new URLSearchParams({ url: source })}`);
         this.root.querySelector('[data-forum-sign-in]').href = `/sign-in?${new URLSearchParams({ return_to: returnTo })}`;
         this.root.querySelector('[data-forum-register]').href = `/register?${new URLSearchParams({ return_to: returnTo })}`;
+        this.root.querySelector('[data-thread-guidelines]').href = `/guidelines?${new URLSearchParams({ return_to: returnTo })}`;
+        this.root.querySelector('[data-topic-browse]').href = this.link(`/topics?${new URLSearchParams({ return_to: returnTo })}`);
         this.load(Number.isSafeInteger(state.page) ? state.page : 1);
     }
 
@@ -79,6 +82,7 @@ export class ThreadBrowser {
         this.root.setAttribute('aria-busy', 'true');
         this.retry.hidden = true;
         this.pagination.hidden = true;
+        this.empty.hidden = true;
         const timer = setTimeout(() => controller.abort(), 12000);
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
@@ -101,6 +105,7 @@ export class ThreadBrowser {
             this.root.dispatchEvent(new CustomEvent('threads:loaded', { bubbles: true, detail: { source: this.source, total } }));
             this.status.textContent = total === 0 ? 'No discussions yet for this page. A good question can start a conversation.'
                 : `${total.toLocaleString()} ${total === 1 ? 'conversation' : 'conversations'} for this page`;
+            this.empty.hidden = total !== 0;
             this.pagination.hidden = lastPage <= 1;
             this.previous.disabled = currentPage <= 1;
             this.next.disabled = currentPage >= Math.min(10000, lastPage);
@@ -172,7 +177,7 @@ export class ThreadBrowser {
             const response = await fetch(this.root.dataset.createEndpoint, {
                 method: 'POST', signal: controller.signal,
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-                body: JSON.stringify({ title, body: String(fields.get('body') ?? ''), source_url: this.source, ...(this.root.dataset.searchReturn ? { from: this.root.dataset.searchReturn } : {}) }),
+                body: JSON.stringify({ title, body: String(fields.get('body') ?? ''), community_slug: String(fields.get('community_slug') ?? 'general'), source_url: this.source, ...(this.root.dataset.searchReturn ? { from: this.root.dataset.searchReturn } : {}) }),
             });
             const payload = await response.json();
             if (sourceGeneration !== this.sourceGeneration) return;

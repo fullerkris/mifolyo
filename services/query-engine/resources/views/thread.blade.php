@@ -22,7 +22,7 @@
             @if ($commentsUnavailable)
                 <p class="mf-form-error" role="alert">Replies are temporarily unavailable. <a href="{{ route('threads.show', ['thread' => $post['id']] + $searchContext) }}">Try again</a></p>
             @elseif (count($comments) === 0)
-                <p class="mf-thread-status">No replies yet. Add the first perspective.</p>
+                <p class="mf-thread-status">No replies yet. {{ ($post['is_locked'] ?? false) ? 'This conversation is closed to new replies. You can still read the source and explore its other discussions.' : 'Add the first perspective: point to useful evidence, ask about a claim, or explain a limitation of the source.' }}</p>
             @else
                 <ol class="mf-comment-list">
                     @foreach ($comments as $comment)
@@ -33,6 +33,7 @@
         </section>
         <section id="reply-form" class="mf-compose" tabindex="-1" aria-labelledby="reply-heading">
             <h2 id="reply-heading">{{ $reply ? 'Reply to '.(data_get($reply, 'author.username') ?: 'this comment') : 'Add your perspective' }}</h2>
+            <p class="mf-thread-guidelines">Help the next reader understand the source. <a class="mf-text-link" href="{{ route('guidelines', ['return_to' => \App\Services\ForumApi::returnTo(request()->getRequestUri())]) }}">Community guidelines</a></p>
             @error('body')<p class="mf-form-error" role="alert">{{ $message }}</p>@enderror
             @error('parent_comment_id')<p class="mf-form-error" role="alert">{{ $message }}</p>@enderror
             @if ($post['is_locked'] ?? false)

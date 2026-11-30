@@ -101,6 +101,8 @@ Configured in `config/services.php` under `search` and backed by env vars:
 - `GET /api/auth/me` (Bearer token)
 - `POST /api/auth/logout` (Bearer token)
 - `POST /api/auth/onboarding` (Bearer token; complete `welcome` or `discuss`)
+- `PUT /api/auth/interests` (Bearer token; replace or clear optional interests)
+- `GET /api/threads/suggestions` (optional `topic`, `page`; saved interests by default)
 - `POST /api/auth/forgot-password`
 - `POST /api/auth/reset-password`
 - `DELETE /api/auth/account` (Bearer token, current password, confirmation)
@@ -174,6 +176,33 @@ and the Search UI's `/onboarding` gateway are private and non-cacheable.
 Deploy the forum migration before serving this version. See
 [`docs/search-ui-onboarding.md`](../../docs/search-ui-onboarding.md) for browser
 behavior, rollout and local verification.
+
+## Interests and topic discovery
+
+The launch taxonomy is Reference, Journalism, Technology, Science, Creative,
+Writing, Photography, and General, with lowercase slugs in `config/topics.php`.
+After migrating, run `php artisan db:seed --class=TopicCommunitySeeder --force`.
+This seeder creates missing communities without demo accounts/content and preserves
+existing names, ownership, visibility and counters. Keep the Search UI's taxonomy
+configuration in sync. Interests never create community memberships.
+
+`POST /api/auth/register` optionally accepts an `interests` list; omission or `[]`
+skips it. `PUT /api/auth/interests` requires the list, with zero to three unique,
+recognized slugs. It replaces the current account's preferences under a row lock
+and rechecks the active token/expiry. `GET /api/auth/me` returns `data.interests`
+(`[]` for existing accounts without preferences). Saves and suggestions are
+private/no-store. Login elsewhere retains preferences while rotating the token.
+Interests are hidden from public user/author serialization and included explicitly
+in authenticated registration/login/refresh and current-account responses.
+
+`GET /api/threads/suggestions` defaults to saved interests or all launch topics.
+Optional `topic` selects one approved slug, and `page` is 1–10000. Results are
+public, non-NSFW, non-removed, published source-linked threads, even for readers
+with private memberships. Sort: reply count, score, publication time, ID descending;
+12 results per page. The usual thread representation is accompanied by
+`meta: {topics, personalized, total, current_page, last_page}`. An empty list is
+distinct from a failed request. See
+[`docs/search-ui-onboarding-basics.md`](../../docs/search-ui-onboarding-basics.md).
 
 ## Search UI account lifecycle
 

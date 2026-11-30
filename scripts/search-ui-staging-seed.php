@@ -83,6 +83,7 @@ if ($mode === 'query') {
             'owner_user_id' => $user->id, 'name' => 'Local staging',
             'description' => 'Controlled discussions for Search UI integration validation.', 'is_private' => false,
         ]);
+        (new Database\Seeders\TopicCommunitySeeder)->run();
         App\Models\CommunityMembership::query()->firstOrCreate(['community_id' => $community->id, 'user_id' => $user->id], ['role' => 'owner']);
         $normalized = App\Support\SourceUrlNormalizer::normalizeV1($source);
         for ($number = 1; $number <= 23; $number++) {

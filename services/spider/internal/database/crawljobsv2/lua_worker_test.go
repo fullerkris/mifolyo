@@ -17,8 +17,8 @@ import (
 // replacement Wire, Context, Read, Stage, Plan, admission or digest functions.
 func workerLuaCore(t *testing.T) string {
 	t.Helper()
-	if runtime.Version() != "go1.26.10" {
-		t.Fatal("worker differential oracle requires Go 1.26.10")
+	if runtime.Version() != "go1.26.11" {
+		t.Fatal("worker differential oracle requires Go 1.26.11")
 	}
 	s := sharedLuaCore(t)
 	s += "local D=(function()\n" + string(primitiveLuaRead(t, "lua_src/unicode_data.lua")) + "\nend)()\n"

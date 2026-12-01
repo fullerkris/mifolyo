@@ -512,6 +512,12 @@ omit the explicit project name, use `docker volume prune`, or use
 
 ## Tailscale-only production
 
+The [production-source reconciliation and operator-release plan](production-release-plan-2026-11-30.md)
+records the verified host export, PR #34/startup-branch comparison, and the
+owner-selected next milestone. The release target retains the deployed MongoDB 7
+layout and private HTTPS endpoint. Implementation and a local operator rehearsal
+precede the next production application release.
+
 The production application endpoint is:
 
 ```text

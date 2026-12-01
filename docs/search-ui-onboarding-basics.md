@@ -1,5 +1,17 @@
 # Search UI onboarding basics — 2026-10-27
 
+## Current delivery — 2026-11-30
+
+The owner merged dependency repair PR #37 and onboarding PR #38. Combined main
+`78602b809f329e545f281d881cb7e6b6954ca44d` passes all 23 CI jobs
+([Unit Tests](https://github.com/fullerkris/mifolyo/actions/runs/46335145119),
+[Required Checks](https://github.com/fullerkris/mifolyo/actions/runs/46335145085)).
+Application/test source matches the 54-pass staging checkpoint `7c1189e`; only
+Monitoring's separately verified lockfile changed afterward. The
+[operator-release plan](production-release-plan-2026-11-30.md) carries the remaining
+production-image, migration/seed, recovery and release-environment acceptance.
+The dated checkpoints below retain their recording-time status.
+
 Follow-up to the account-backed hints at `b0ed5a2`
 ([PR #33](https://github.com/fullerkris/mifolyo/pull/33)), merged into main as
 `9a5b762` on November 15. The implementation and staging evidence below were

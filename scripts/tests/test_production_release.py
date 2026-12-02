@@ -66,6 +66,8 @@ class ProductionReleaseTest(unittest.TestCase):
             ("query-engine", "MONGODB_DATABASE", "mifolyo_index"),
             ("query-engine", "MONGODB_URI", "mongodb://external.example/"),
             ("query-engine", "SESSION_ENCRYPT", "false"),
+            ("query-engine", "REDIS_URL", "redis://external.example:6379"),
+            ("forum-engine", "DB_URL", "postgres://external.example/other"),
             ("forum-engine", "DB_USERNAME", "postgres"),
             ("forum-engine", "QUEUE_CONNECTION", "database"),
             ("forum-engine", "SESSION_SECURE_COOKIE", "false"),
@@ -105,6 +107,13 @@ class ProductionReleaseTest(unittest.TestCase):
     def test_help_needs_no_configuration(self):
         result = subprocess.run(["bash", str(ROOT / "scripts/production.sh"), "--help"], capture_output=True)
         self.assertEqual(result.returncode, 0)
+
+    def test_existing_admin_scoped_read_account_can_be_preserved(self):
+        model = json.loads(json.dumps(self.model))
+        query = model["services"]["query-engine"]["environment"]
+        query["MONGODB_URI"] = query["MONGODB_URI"].replace("authSource=moogle", "authSource=admin")
+        model["services"]["mongo"]["environment"]["MONGO_QUERY_AUTH_DB"] = "admin"
+        production.validate(model, self.project)
 
     def test_old_compose_fails_before_configuration(self):
         with patch.object(production.Production, "run", return_value="2.29.0") as call:

@@ -70,6 +70,21 @@ class OnboardingBasicsTest extends TestCase
         $this->assertCount(2, Http::recorded(fn ($request) => $request->method() === 'PUT'));
     }
 
+    public function test_invalid_interests_return_to_settings_without_relying_on_a_referrer_or_previous_page(): void
+    {
+        Http::fake(['forum.test/api/auth/me' => Http::response(['data' => $this->me()])]);
+        $this->signedIn();
+        $this->withSession(['_previous' => ['url' => url('/search?q=unrelated')]]);
+        $input = ['user_id' => 3, 'return_to' => '/search/exact?q=science&page=2',
+            'interests' => ['science', 'technology', 'writing', 'general']];
+        $this->put('/account/interests', $input)
+            ->assertRedirect('/account?return_to=%2Fsearch%2Fexact%3Fq%3Dscience%26page%3D2')
+            ->assertSessionHasErrors('interests')
+            ->assertSessionHas('_old_input.interests', $input['interests']);
+        $this->putJson('/account/interests', $input)->assertUnprocessable()->assertJsonValidationErrors('interests');
+        Http::assertNotSent(fn ($request) => $request->method() === 'PUT');
+    }
+
     private function suggestions(array $overrides = []): array
     {
         return array_replace_recursive([

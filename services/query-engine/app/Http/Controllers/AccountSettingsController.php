@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ForumApi;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class AccountSettingsController extends Controller
@@ -32,11 +33,15 @@ class AccountSettingsController extends Controller
             return $this->signIn($returnTo);
         }
         $request->merge(['interests' => $request->input('interests', [])]);
-        $input = $request->validate([
-            'user_id' => ['required', 'integer', 'min:1'],
-            'interests' => ['present', 'array', 'list', 'max:3'],
-            'interests.*' => ['required', 'string', 'distinct:strict', Rule::in(array_keys(config('topics')))],
-        ]);
+        try {
+            $input = $request->validate([
+                'user_id' => ['required', 'integer', 'min:1'],
+                'interests' => ['present', 'array', 'list', 'max:3'],
+                'interests.*' => ['required', 'string', 'distinct:strict', Rule::in(array_keys(config('topics')))],
+            ]);
+        } catch (ValidationException $error) {
+            throw $error->redirectTo(route('account.show', ['return_to' => $returnTo]));
+        }
         abort_unless((string) $input['user_id'] === (string) $request->session()->get('forum.user.id'), 409);
         $back = redirect()->route('account.show', ['return_to' => $returnTo]);
         try {

@@ -16,6 +16,10 @@ Keep `compose.env` and the five raw service files outside the checkout. Start wi
 new installation. Retain existing keys and credentials on an upgrade. Raw service
 files contain literal values, without shell quoting or interpolation. MongoDB
 Query credentials are URI-encoded in `query.env`, and literal in `mongo.env`.
+`MONGO_QUERY_AUTH_DB` matches the existing URI's `authSource` (`moogle` or `admin`).
+For older split configuration, add the initializer's query username/password/auth
+database using the existing read-only credentials before taking the recovery
+backup; existing volumes are unaffected.
 Fresh initialization creates the read-only `moogle` query user and the separate
 `mifolyo` PostgreSQL role; initializers run only on empty volumes.
 
@@ -45,6 +49,8 @@ Forum jobs remain synchronous. SMTP delivery is a separate configuration task.
 Commit the candidate before building. `build` refuses a dirty source tree, uses
 the repaired lockfiles and pinned build bases, and labels both FPM images with the
 exact Git revision. Keep the build logs, image IDs, image exports and checksums.
+PHP extensions compile with four workers in reusable layers before the revision
+label is applied. Allow sufficient build time when emulating AMD64 on ARM64.
 The existing GitHub pipeline-image release workflow is not the application build.
 
 ```bash

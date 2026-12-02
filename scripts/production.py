@@ -62,6 +62,8 @@ def validate(config, project):
                 f"{name} must use production configuration.")
         require(env.get("SESSION_SECURE_COOKIE") == "true", f"{name} requires Secure cookies.")
         require(env.get("QUEUE_CONNECTION") == "sync", f"{name} must retain synchronous jobs.")
+        require(not env.get("DB_URL") and not env.get("REDIS_URL"),
+                f"{name} must not override the validated datastore target with a URL.")
     require(query["APP_KEY"] != forum["APP_KEY"], "Applications need separate keys.")
     require(query.get("SESSION_DRIVER") == "redis" and query.get("SESSION_ENCRYPT") == "true",
             "Query sessions must remain encrypted in Redis.")
@@ -71,8 +73,9 @@ def validate(config, project):
     uri = urlparse(query.get("MONGODB_URI", ""))
     require(uri.scheme == "mongodb" and uri.hostname == "mongo" and bool(uri.username and uri.password),
             "Query requires an authenticated local MongoDB URI.")
-    require(parse_qs(uri.query).get("authSource") == ["moogle"],
-            "Query MongoDB authentication must use moogle.")
+    auth_source = parse_qs(uri.query).get("authSource")
+    require(auth_source in (["moogle"], ["admin"]),
+            "Query must authenticate with its existing local MongoDB account.")
     require(query.get("REDIS_PASSWORD") and forum.get("DB_PASSWORD"), "Datastore credentials are required.")
     mongo, postgres, redis = (services[name]["environment"] for name in STORES)
     for env, names in ((mongo, ("MONGO_INITDB_ROOT_USERNAME", "MONGO_INITDB_ROOT_PASSWORD")),
@@ -90,7 +93,8 @@ def validate(config, project):
             "Query must not use the MongoDB administrator.")
     if mongo.get("MONGO_QUERY_PASSWORD"):
         require(unquote(uri.username) == mongo.get("MONGO_QUERY_USERNAME", "mifolyo_query")
-                and unquote(uri.password) == mongo["MONGO_QUERY_PASSWORD"],
+                and unquote(uri.password) == mongo["MONGO_QUERY_PASSWORD"]
+                and auth_source == [mongo.get("MONGO_QUERY_AUTH_DB", "moogle")],
                 "Query MongoDB credentials differ from the fresh-volume initializer.")
     require(query.get("FORUM_API_BASE_URL") == "http://gateway:8080"
             and forum.get("SEARCH_API_BASE_URL") == "http://gateway", "Unexpected internal API origin.")

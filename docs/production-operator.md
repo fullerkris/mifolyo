@@ -51,6 +51,8 @@ the repaired lockfiles and pinned build bases, and labels both FPM images with t
 exact Git revision. Keep the build logs, image IDs, image exports and checksums.
 PHP extensions compile with four workers in reusable layers before the revision
 label is applied. Allow sufficient build time when emulating AMD64 on ARM64.
+The image normalizes source read/traverse permissions so a checkout created with
+a restrictive umask remains readable by the non-root PHP and asset processes.
 The existing GitHub pipeline-image release workflow is not the application build.
 
 ```bash

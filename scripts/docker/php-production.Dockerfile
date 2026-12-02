@@ -20,7 +20,8 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
 WORKDIR /var/www
 COPY . .
 COPY --from=assets /app/public/build ./public/build
-RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+RUN chmod -R a+rX . \
+    && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && mkdir -p storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs bootstrap/cache /assets \
     && chown -R app:www-data storage bootstrap/cache /assets
 ARG SOURCE_REVISION

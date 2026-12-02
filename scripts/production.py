@@ -453,6 +453,14 @@ cat > /data/dump.rdb
 redis-check-rdb /data/dump.rdb
 redis-server --dir /data --appendonly no --save '' --daemonize yes --bind 127.0.0.1 --logfile /tmp/restore.log
 trap 'redis-cli shutdown nosave >/dev/null 2>&1 || true' EXIT
+for attempt in $(seq 1 60); do
+    if redis-cli ping >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+if ! redis-cli ping >/dev/null 2>&1; then
+    cat /tmp/restore.log >&2
+    exit 1
+fi
 redis-cli config set appendonly yes
 for attempt in $(seq 1 60); do
     info=$(redis-cli info persistence | tr -d '\\r')

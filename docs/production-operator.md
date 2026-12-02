@@ -53,6 +53,8 @@ PHP extensions compile with four workers in reusable layers before the revision
 label is applied. Allow sufficient build time when emulating AMD64 on ARM64.
 The image normalizes source read/traverse permissions so a checkout created with
 a restrictive umask remains readable by the non-root PHP and asset processes.
+Independent Redis restoration waits for the temporary RDB-loading server to be
+ready before enabling AOF and verifies that its rewrite completes.
 The existing GitHub pipeline-image release workflow is not the application build.
 
 ```bash

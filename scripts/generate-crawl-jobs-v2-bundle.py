@@ -2,7 +2,7 @@
 """Pin the complete, dormant Crawl Jobs V2 canonical Lua bundle at build time.
 
 Bundle identity inputs are only the fixed 43 existing canonical Lua files and
-the exact docs/crawl-jobs-v2.md bytes. The existing
+the exact contracts/crawl-jobs-v2/protocol.md bytes. The existing
 contracts/crawl-jobs-v2/digest-vectors.json is also required input: this tool
 updates selected canonical/document digest and dependent guard cases and adds
 missing canonical-bundle negative cases, not a wholly regenerated fixture.
@@ -51,11 +51,13 @@ OPERATIONS = (
     "CJ2_MAINTAIN_RATE_SCOPES",
 )
 PACKAGE = "services/spider/internal/database/crawljobsv2"
-DOCUMENT = "docs/crawl-jobs-v2.md"
+DOCUMENT = "contracts/crawl-jobs-v2/protocol.md"
+# Preserve the sealed fixture's logical document ID across physical relocation.
+DOCUMENT_ID = "docs/crawl-jobs-v2.md"
 FIXTURE = "contracts/crawl-jobs-v2/digest-vectors.json"
 GENERATED = PACKAGE + "/script_bundle_generated.go"
 CANONICAL_CASE = "canonical-lua-bundle"
-CANONICAL_INPUT = {"document_path": DOCUMENT, "lua_directory": PACKAGE + "/lua"}
+CANONICAL_INPUT = {"document_path": DOCUMENT_ID, "lua_directory": PACKAGE + "/lua"}
 BUNDLE_MUTATIONS = (
     ("missing_source", "BUNDLE_INVENTORY"),
     ("extra_source", "BUNDLE_INVENTORY"),

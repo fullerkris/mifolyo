@@ -1,5 +1,8 @@
 # Shared Lua core API (M3, dormant)
 
+Current status: [primary Obsidian notes](../../../../../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 ## Current inventory and scope
 
 All **43 canonical operation sources** in `../lua/` are implemented. BOOT is
@@ -24,7 +27,7 @@ merged through PR #10. The owner-approved fixture amendment and compiler under
 After the init capability-spelling correction, independent review, image/CI gates
 and separate execution request, `ledger-smoke-v1` now passes actual Redis probe/
 restart, BOOT/replay, empty maintenance, scoped ACL and teardown checks. See
-`docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md` and the primary plan.
+[the smoke result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md) and the primary plan.
 
 That single case does not accept all 43 operations. Broader Redis clock, allocator,
 maximum-shape latency, ACL and crash/AOF coverage remain separate gates. Source
@@ -666,7 +669,7 @@ recipes and validates the BOOT passthrough. It reports
 fatal rather than merely reporting incompleteness. BOOT is never rewritten.
 
 Bundle identity uses exactly the literal 43 canonical files and the exact bytes
-of `docs/crawl-jobs-v2.md`. The bundle tool also requires the existing
+of `contracts/crawl-jobs-v2/protocol.md`. The bundle tool also requires the existing
 [`contracts/crawl-jobs-v2/digest-vectors.json`](../../../../../../contracts/crawl-jobs-v2/digest-vectors.json)
 as input; it does not generate the whole fixture from scratch. Its check verifies
 generated Go pins, canonical/document digest cases, and dependent guard

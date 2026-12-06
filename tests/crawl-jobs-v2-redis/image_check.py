@@ -25,7 +25,7 @@ def main():
     started = time.monotonic()
     identities, operations = harness.source_identity()
     expected = {
-        "docs/crawl-jobs-v2.md", "contracts/crawl-jobs-v2/digest-vectors.json",
+        "contracts/crawl-jobs-v2/protocol.md", "contracts/crawl-jobs-v2/digest-vectors.json",
         "scripts/generate-crawl-jobs-v2-bundle.py",
         "services/spider/internal/database/crawljobsv2/script_bundle_generated.go",
         *("services/spider/internal/database/crawljobsv2/lua/" + op.lower() + ".lua" for op in operations),

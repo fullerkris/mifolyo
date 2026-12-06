@@ -15,7 +15,7 @@ COPY services/spider/ ./
 # Preserve repository-relative paths used by the conformance tests.
 COPY contracts/crawl-jobs-v2/digest-vectors.json /app/contracts/crawl-jobs-v2/digest-vectors.json
 COPY contracts/url-canonicalization/v1.json /app/contracts/url-canonicalization/v1.json
-COPY docs/crawl-jobs-v2.md /app/docs/crawl-jobs-v2.md
+COPY contracts/crawl-jobs-v2/protocol.md /app/contracts/crawl-jobs-v2/protocol.md
 COPY seeds/manual-seeds.csv /app/seeds/manual-seeds.csv
 COPY scripts/verify-crawl-jobs-v2-digests.py scripts/crawl_jobs_v2_url.py scripts/generate-crawl-jobs-v2-lua.py /app/scripts/
 COPY scripts/generate-crawl-jobs-v2-bundle.py /app/scripts/generate-crawl-jobs-v2-bundle.py

@@ -1,5 +1,9 @@
 # Crawl Jobs V2 M4 fixture harness
 
+Current status and historical replay: [documentation guide](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope. Run reproduction scripts from
+the source revision recorded by their receipts; historical hashes are unchanged.
+
 This non-shipped harness has an offline compiler (`harness.py`) and a bounded
 closed-case execution controller (`controller.py`). The compiler starts nothing.
 The controller can create disposable infrastructure only through its explicit
@@ -14,22 +18,22 @@ admission variants and independent Go/canonical-Lua race checks pass locally.
 At Step 2, the new cases had only offline/simulated evidence. Their changed source
 scope received separate correctness/security GO from Step 3, with no actionable
 findings. Subsequent image/CI/execution results are recorded below. See the
-[current package status](../../docs/crawl-jobs-v2-plan.md#step-2-local-implementation-result-2026-09-23).
+[recorded package status](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md#step-2-local-implementation-result-2026-09-23).
 
 **Step 3 independent review: GO for image/CI preparation.** Both reviewers
 verified all 81 frozen file hashes and 15 recipes unchanged. Their independent
 checks, the correctness review's explicitly incomplete broad test invocation,
 and scope limits are in the
-[dated review](../../docs/crawl-jobs-v2-m4-bootstrap-acl-review-2026-09-23.md).
+[dated review](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-bootstrap-acl-review-2026-09-23.md).
 
 **Step 4 local image gate: PASS.** The new arm64 harness validates all 62 files
 and 15 recipes, stopped-role admission, memory and isolation. PC01 selects the
 refreshed `ledger-claim-release-v1` plan; exact cleanup was independently checked.
-See the [preparation report](../../docs/crawl-jobs-v2-m4-bootstrap-acl-image-preparation-2026-09-23.md).
+See the [preparation report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-bootstrap-acl-image-preparation-2026-09-23.md).
 PR #11 merged as `9b6b8f9`; the bootstrap/ACL checkpoint is now published as
 `6340401` on draft PR #12 with all fourteen required checks passing. Downloaded
 amd64 preparation and the complete 475-root race inventory were independently
-verified. See the [post-CI record](../../docs/crawl-jobs-v2-m4-bootstrap-acl-ci-2026-09-23.md).
+verified. See the [post-CI record](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-bootstrap-acl-ci-2026-09-23.md).
 That Step 4 handoff preceded the separate PC01 approval and execution below.
 
 **Step 5 refreshed PC01 execution: PASS.** The owner separately approved and
@@ -38,14 +42,14 @@ passed all nine claim/release calls, 46 ACL denials, complete state/expiry check
 and the actual holder-plus-exec process predicates in all five stages. All six
 credentials were revoked; four containers and two volumes were independently
 confirmed absent. Approval is consumed. See the
-[PC01 result](../../docs/crawl-jobs-v2-m4-pc01-run-2026-09-23.md).
+[PC01 result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-pc01-run-2026-09-23.md).
 
 **Step 6 PC01 evidence review (2026-09-24): accepted as scoped control.**
 All 12 case assertions and 17 partial requirement mappings are supported by the
 retained evidence; the six exact resources were rechecked absent. At that review,
 all 13 negative cases were unrun, and no full requirement/operation variant or M4-P3 gate was
 closed. PR #12 merged after PC01 as tree-identical `320bce3`. See the
-[evidence review and P01 handoff](../../docs/crawl-jobs-v2-m4-pc01-evidence-review-2026-09-24.md).
+[evidence review and P01 handoff](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-pc01-evidence-review-2026-09-24.md).
 
 **P01 separately authorized execution (2026-09-24): PASS.** Exact selected-case
 preparation and 14 protected checks passed on published `963b67b`; all 81 reviewed
@@ -53,8 +57,8 @@ sources remain unchanged. Fixture `f3c66e07c31db6d3a141c083ba70c56d` returned tw
 `CRAWL_V2_INVALID_STATE` rejections, with complete unchanged state, zero delta in
 all 33 counters and 46 authority `NOPERM` results. Six-role revocation and
 independent absence of all four containers/two volumes passed. Approval is
-consumed. See the [preparation](../../docs/crawl-jobs-v2-m4-p01-preparation-2026-09-24.md)
-and [run result](../../docs/crawl-jobs-v2-m4-p01-run-2026-09-24.md).
+consumed. See the [preparation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-p01-preparation-2026-09-24.md)
+and [run result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-p01-run-2026-09-24.md).
 P01's subsequent scoped evidence review was accepted.
 
 **Remaining twelve cases (2026-09-24): all PASS with scoped reviews accepted.**
@@ -64,8 +68,8 @@ cleanup required before continuing. Results include 62 exact negative calls,
 seven measured positive controls, three administrative prefix operations and
 368 direct ACL denials. All 77 per-case roles were revoked; all 48 containers and
 24 volumes were independently found absent. The twelve approvals are consumed.
-See the [results/coverage report](../../docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md)
-and [exact artifacts](../../docs/evidence/m4-negative-remainder-2026-09-24/README.md).
+See the [results/coverage report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md)
+and [exact artifacts](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-negative-remainder-2026-09-24/README.md).
 All 14 package Redis cases (PC01 plus 13 negatives) now have accepted scoped
 PASS evidence. Zero negatives remain unrun. The subsequent reconciliation is below.
 
@@ -74,7 +78,7 @@ correctness/security reviews accepted the fourteen-case matrix plus exact 82 H/I
 variants, seven host supplements and nine target-image predicate controls. Their
 offline/simulated/captured-metadata classifications remain explicit; no new Redis
 server was started for that reconciliation. See the
-[readiness assessment](../../docs/crawl-jobs-v2-m4-readiness-2026-09-25.md).
+[readiness assessment](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-readiness-2026-09-25.md).
 Full M4-P4/P5 acceptance remains open.
 
 **Historical recovery foundation (2026-09-25): offline only.** `recovery_oracle.py` and
@@ -100,9 +104,9 @@ stopped 654 ms after host receipt; twenty Redis-TIME observations crossed its
 60-second lease. Independent correctness/security reviews accepted the scoped
 evidence. All six roles were revoked, the 55-action journal reconciled by bytes
 and file identity, and all seven owned resources independently found absent.
-The approval is consumed. See [run](../../docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md),
-[review](../../docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md) and
-[preparation](../../docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md).
+The approval is consumed. See [run](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md),
+[review](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md) and
+[preparation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md).
 Local fakes remain simulations; full M4-P4/P5 acceptance remains open.
 
 **Request lifecycle (2026-09-28): single real run PASS; scoped evidence accepted.**
@@ -131,8 +135,8 @@ and current exact-name/label absence of four containers/two volumes are verified
 The approval is consumed. Six public response fingerprints are independently
 recomputed; sixteen reservation-bearing replies, including START permission bits,
 remain dependent on the reviewed producer's private comparisons. See the
-[run and evidence](../../docs/crawl-jobs-v2-m4-request-run-2026-09-28.md) and
-[preparation checkpoint](../../docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md).
+[run and evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-request-run-2026-09-28.md) and
+[preparation checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md).
 This zero-interval case does not prove positive-interval blocking, cross-worker
 concurrency, actual fetches, request durability or after-I/O recovery.
 
@@ -155,7 +159,7 @@ Source review covers 101 files; image checks cover 71 files/all 18 recipes.
 All six metadata resources are independently absent. Published `7431599` on
 draft PR #17 passes 14/14 protected checks, with all 478 race roots accounted for
 (477 pass/one allowed optional skip). See the
-[preparation checkpoint](../../docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md).
+[preparation checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md).
 
 The initial approval expired unused, before reservation. After explicit renewal
 and a separate execution decision, fixture `99e1a00b…` ran once in 21,736 ms:
@@ -166,7 +170,7 @@ Both independent reviewers accept the scoped evidence. Six-role revocation,
 original 33-action journal and exact name/label absence of four containers/two
 volumes pass. Ten distinct runtime envelopes cover twelve completions; two ready
 completions are journal-only. The renewed approval is consumed. See the
-[run and evidence](../../docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md).
+[run and evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md).
 Independent origin blocking, shared concurrency and policy tightening retain
 separate coverage obligations; full M4 remains open.
 
@@ -187,7 +191,7 @@ Five profiles pass **81 canonical Lua invocations under race**. The initial full
 final 11-test shared module, Go race roots and vet pass. Current discovery is 161
 Python tests/480 Go roots; a new full-161 harness invocation is not claimed.
 Both independent reviewers retain scoped offline GO on the 105-file strengthened
-inventory. See the [checkpoint/evidence](../../docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md).
+inventory. See the [checkpoint/evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md).
 
 At the offline foundation checkpoint, scenarios numbered 21 but executable cases
 remained 18 and the reader lacked the 90-position shape. Its immutable evidence
@@ -207,7 +211,7 @@ vet and pins pass. Independent correctness/security reviews are GO on 107 frozen
 files, with no actionable findings. Registry/image scope is now **19 cases / 21
 scenarios / 74 image files**. At this source-review checkpoint no real shared case
 had run; subsequent preparation, publication and execution are recorded below.
-See the [lifecycle checkpoint/evidence](../../docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md).
+See the [lifecycle checkpoint/evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md).
 
 **Shared-group selected preparation (2026-10-01): PASS.** Pinned-base,
 network-disabled arm64 build yields harness `03bf146…`; explicit shared-case plan
@@ -215,7 +219,7 @@ network-disabled arm64 build yields harness `03bf146…`; explicit shared-case p
 107-file source. Init/executor image-check memory peaks are 48,857,088 /
 48,828,416 bytes. Four metadata-role containers remained stopped; all four names
 and two volumes were independently absent. Only Python image checks and Redis
-`--version` ran. See the [preparation and exact artifacts](../../docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md).
+`--version` ran. See the [preparation and exact artifacts](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md).
 At this preparation checkpoint, scoped publication/protected CI and fresh
 artifact/execution decisions remained pending. Their completion is recorded below.
 
@@ -233,7 +237,7 @@ Redis measurement spans 4,508 ms. Independent correctness/security reviews accep
 the scoped evidence. Six-role reachable-server revocation, the original
 28-action/2,904-byte journal and exact name/label absence of four containers/two
 volumes pass. The renewed approval is consumed. See the
-[result and evidence](../../docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md).
+[result and evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md).
 
 Seven public response hashes are independently reconstructed; fourteen private
 replies and unexported START permissions remain pinned-runtime attestations.
@@ -250,7 +254,7 @@ reviewed tree. All fourteen main-push checks pass; downloaded evidence matches
 171 harness/21 script tests without Python skips, and 74 image files/all 19 recipes.
 PHP warning classifications are retained. The CI image preparer still explicitly
 selects claim/release; the original shared-group run remains bound to `c381287`.
-See the [merge checkpoint and exact exports](../../docs/evidence/m4-shared-group-merge-2026-10-03/README.md).
+See the [merge checkpoint and exact exports](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-shared-group-merge-2026-10-03/README.md).
 
 **Shared-group cancellation local implementation checkpoint (2026-10-05).**
 `ledger-shared-group-cancellation-v1` is the twentieth closed case. Its fixed
@@ -274,13 +278,13 @@ operation profiles and all ten prefix boundaries. Registry/scenario/image-path
 counts are **20/22/74**; existing image COPY inputs already contain the runtime
 modules. Source hashes changed, so new image/CI evidence is required.
 
-See the [local implementation and verification](../../docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md).
+See the [local implementation and verification](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md).
 At that implementation checkpoint independent source review was pending. The
 subsequent correctness/security reviews both return **GO for image/CI preparation**
 on the same 108-file inventory. Independent checks include 33 final-byte family
 tests, 18 canonical cancellation race calls, 22 artifact scenarios and 88 security
 controls. No final-byte full 183-test run is claimed. See the
-[review result and exact records](../../docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md).
+[review result and exact records](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md).
 At that source-review checkpoint fresh selected images were next. The subsequent
 preparation result follows; no real cancellation case has run and full M4 is open.
 
@@ -291,7 +295,7 @@ matches all 74 image files and all 20 recipes. The preparer explicitly selected
 recipe/108-file source remain unchanged. Four metadata containers stayed stopped;
 all six metadata resources are independently absent. Only networkless image
 validation and Redis `--version` executed. See the
-[preparation report and exports](../../docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md).
+[preparation report and exports](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md).
 At that preparation checkpoint, scoped publication/CI was next. Subsequent exact
 publication verification is recorded below; artifact/execution decisions remain.
 
@@ -303,7 +307,7 @@ The full **183-test harness and 21 script tests pass on the final published byte
 including the ACL guard. This supersedes the earlier local chronology only for
 that new CI observation; original records remain unchanged. Hosted-runner startup
 failures and failed-job retries are retained. See the
-[exact-revision CI result](../../docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md).
+[exact-revision CI result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md).
 No real cancellation case has run; fresh artifact approval and a separate execution
 decision are still required.
 
@@ -315,14 +319,14 @@ proposes expiry 2026-10-06 20:21:00.864 UTC. Its `approved=false` template is re
 by the runtime validator; prospective approved bytes are not materialized.
 Owner artifact approval, a separate execution decision and exclusive one-use
 reservation remain ahead. Expiry/drift requires a fresh request. See the
-[exact decision scope](../../docs/crawl-jobs-v2-m4-cancellation-artifacts-2026-10-06.md).
+[exact decision scope](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-artifacts-2026-10-06.md).
 
 **Owner artifact approval (2026-10-06): recorded; execution pending.** Explicit
 owner approval materialized the exact `8a1714be…` bytes after fresh source, CI,
 image/resource and destination checks. Expiry remains 20:21:00.864 UTC; the full
 300-second budget requires a start before 20:16:00.864 UTC. No reservation or
 invocation has occurred. See the
-[approval record](../../docs/crawl-jobs-v2-m4-cancellation-approval-2026-10-06.md).
+[approval record](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-approval-2026-10-06.md).
 
 **Cancellation single real run (2026-10-06; reviews finalized 2026-10-07): PASS,
 scoped evidence accepted.** The original approval was refused before reservation
@@ -340,7 +344,7 @@ exact names and labels. Five original outputs / 97,810 bytes scan clean. The
 renewed approval is consumed, with no automatic retry or broader M4 acceptance.
 Two public normalized response hashes are reconstructed; seven private-bearing
 responses and raw-state comparisons remain pinned-runtime attestations. See the
-[run and exact records](../../docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md).
+[run and exact records](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md).
 
 **Cancellation result publication, merge and main CI (2026-10-07): complete.**
 The 60-path result checkpoint `8fb7f59` and separately approved Query Engine
@@ -357,17 +361,17 @@ approval. Seven byte-identical checkpoint records preserve the earlier publicati
 merge and alignment states alongside the final closeout. C0 native-runtime
 admission and independent oracle/client-closure implementation are next; full M4
 remains open. See the
-[merge report](../../docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md) and
-[evidence index](../../docs/evidence/m4-cancellation-merge-2026-10-07/README.md).
+[merge report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md) and
+[evidence index](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-cancellation-merge-2026-10-07/README.md).
 
 **Final independent re-review (2026-09-21): GO for image preparation only.** The
 four original findings and a closed-peer follow-up are fixed and re-reviewed.
-See the [closure report](../../docs/crawl-jobs-v2-m4-rereview-2026-09-21.md).
-The [original NO-GO report](../../docs/crawl-jobs-v2-m4-review-2026-09-21.md) and
+See the [closure report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-rereview-2026-09-21.md).
+The [original NO-GO report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-review-2026-09-21.md) and
 reproduction scripts remain dated evidence. Image and exact-revision CI gates
-now pass; see the [bounded approval record](../../docs/crawl-jobs-v2-m4-ci-approval-2026-09-22.md)
+now pass; see the [bounded approval record](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-ci-approval-2026-09-22.md)
 for its recorded scope. The subsequent single smoke attempt
-[failed in init](../../docs/crawl-jobs-v2-m4-smoke-report-2026-09-22.md), before Redis
+[failed in init](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-smoke-report-2026-09-22.md), before Redis
 startup; cleanup was verified. The one-case approval is used and must not be reused.
 
 **Init correction (2026-09-22): GO for scoped publication and revised-image
@@ -375,15 +379,15 @@ validation.** Docker's `CAP_CHOWN` spelling is now admitted only as the equivale
 singleton init capability. Captured-metadata regressions, value-free diagnostics
 and stopped-role image-preparation checks pass independent review. The rebuilt
 image and new checkpoint CI pass; see the
-[new CI/approval record](../../docs/crawl-jobs-v2-m4-init-fix-ci-2026-09-22.md) and
-[diagnosis/review report](../../docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md).
+[new CI/approval record](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-init-fix-ci-2026-09-22.md) and
+[diagnosis/review report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md).
 
 **Bounded execution (2026-09-22): PASS.** After PR #10 merged, the owner explicitly
 requested execution at the exact approved, byte-identical revision `a02991c`.
 Fixture `f9692c58d9f07689660a97fbc70ea973` passed probe/restart, BOOT/replay,
 empty maintenance, 21 ACL denials and six-role revocation. All four containers and
 two volumes were directly confirmed absent. The approval is consumed. See the
-[passing report](../../docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md).
+[passing report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md).
 
 **Bounded claim/release execution (2026-09-23): PASS.** The owner separately
 approved and requested one `ledger-claim-release-v1` attempt on unchanged
@@ -392,7 +396,7 @@ transitions, 46 ACL denials and full typed state/absolute-expiry checks. Receipt
 retain 33 counters per snapshot and 28 controller actions, including 11 cleanup
 actions. All six credentials were revoked; four containers and two volumes were
 independently confirmed absent. Approval is consumed; see the
-[dated result](../../docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md).
+[dated result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md).
 
 ## Implemented commands
 
@@ -579,8 +583,8 @@ valid evidence. This slice provides no automatic recovery/prune command.
 ### Image and execution approval gates
 
 The corrected immutable arm64 image preparation passes; see the
-[init correction report](../../docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md) and
-[new exact artifacts](../../docs/evidence/m4-init-fix-2026-09-22/README.md).
+[init correction report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md) and
+[new exact artifacts](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-init-fix-2026-09-22/README.md).
 Preparation first verifies all four stopped container specifications using the
 runtime admission path, checks created/PID-zero state, and proves cleanup. These
 metadata containers never start; failure prevents further checks or artifact export.
@@ -750,14 +754,14 @@ At the claim checkpoint, execution-image allowlisting covered 57 files and the
 image checker validated both original recipes. `scripts/prepare-crawl-jobs-v2-images.py --case
 ledger-claim-release-v1` selects the claim case when preparing approved images.
 Independent review and follow-up re-review are GO. Corrected arm64 image validation
-also passes; see the [claim-specific preparation report](../../docs/crawl-jobs-v2-m4-claim-image-preparation-2026-09-23.md).
+also passes; see the [claim-specific preparation report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-image-preparation-2026-09-23.md).
 Checkpoint `b4bda19` is published on draft PR #11 with all fourteen required
 checks passing and claim-specific amd64 evidence verified; see the
-[CI record](../../docs/crawl-jobs-v2-m4-claim-ci-2026-09-23.md) and
-[Step 4 review report](../../docs/crawl-jobs-v2-m4-claim-review-2026-09-23.md).
+[CI record](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-ci-2026-09-23.md) and
+[Step 4 review report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-review-2026-09-23.md).
 The separately approved single real-Redis case then passed on that unchanged
 checkpoint, with independent cleanup checks and a consumed approval. Its
-[execution result](../../docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md) records
+[execution result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md) records
 the measured scope and exact evidence identities.
 
 ## Bootstrap/ACL negative implementation (next-gate Step 2)
@@ -830,9 +834,9 @@ values, and simulated results always set `case_evidence_valid=false`.
 
 ## Remaining acceptance work
 
-The [implementation plan](../../docs/crawl-jobs-v2-plan.md) owns progress.
+The [primary notebook status](../../DOCUMENTATION.md#current-status) owns progress.
 The completed bounded slice is
-[`ledger-claim-release-v1`](../../docs/crawl-jobs-v2-plan.md#next-bounded-slice-ledger-claim-release-v1):
+[`ledger-claim-release-v1`](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md#next-bounded-slice-ledger-claim-release-v1):
 one ready job, two claim/release cycles, exact replay, stale ownership, complete
 state/expiry checks and write-capable authority ACL denials. The
 [planning inventory](planning/claim-release-v1.json) records all 104 requirement
@@ -848,7 +852,7 @@ rebuilt-image content, memory and stopped-role isolation checks pass. Protected
 CI and both separately authorized real-Redis cases pass. Next are the remaining
 M4-P3 bootstrap/ACL negatives: candidate/freeze presence, valid administrator
 denial under ledger credentials, malformed gates and isolation negatives.
-Step 1's [`bootstrap-acl-negatives-v1` specification](../../docs/crawl-jobs-v2-plan.md#next-bounded-package-bootstrap-acl-negatives-v1)
+Step 1's [`bootstrap-acl-negatives-v1` specification](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md#next-bounded-package-bootstrap-acl-negatives-v1)
 and [planning packet](planning/bootstrap-acl-negatives-v1.json) define 13 new
 Redis cases, one refreshed existing positive control, and separate offline/
 admission assertions. Step 2 implements the closed cases and passes local

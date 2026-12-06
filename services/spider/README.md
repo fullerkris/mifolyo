@@ -1,5 +1,8 @@
 # Spider
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status: current V1 runtime.** The commands, Redis keys, and lifecycle below
 > describe V1 only. M1/M2 merged through PR #9 (`d914a93`). The complete dormant
@@ -8,8 +11,8 @@
 > M3 protected-PR or real-Redis acceptance. M4 still requires reviewed fixture,
 > ACL and bootstrap clarifications plus explicit approval. No V2 runtime wiring,
 > migration, deployment, rendering activation or crawling is authorized. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 The Go spider consumes the current V1 Redis crawl queue, fetches
 policy-approved web pages, extracts links and images, and writes crawl data back
@@ -18,7 +21,7 @@ production-scale web crawling service.
 
 > [!WARNING]
 > A successful build does not authorize a crawl. The bounded-run command below
-> and `docs/v1-baseline-crawl-test-checklist.md` are retained as historical V1
+> and [the archived V1 checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-checklist.md) are retained as historical V1
 > protocol context. F1, F2, F4, and F6 have not started. F5 code acceptance passed
 > protected PR #9 checks; retained-data reconciliation and V2 integration remain
 > gated. The V1 safety requirements,
@@ -161,14 +164,14 @@ rule requires that profile and cannot be combined with
 zero-redirect `brokered` rules outside baseline mode, but the checked-in render
 policy contains no rules. Images, fonts, media, data requests, and arbitrary
 third-party resources remain unsupported. See
-`docs/javascript-crawling-v1-scope.md` and `services/render-worker/README.md`
+[the JavaScript crawling scope](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/javascript-crawling-v1-scope.md) and `services/render-worker/README.md`
 for the remaining rollout gates. No checked-in policy or this implementation
 authorizes a public rendered crawl.
 
 The
-[Spider and Render Worker remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
+[Spider and Render Worker remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
 blocks another crawl until its acceptance gates pass. The
-[F3 implementation plan](../../docs/crawl-jobs-v2-plan.md) owns durable-job
+[preserved F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md) defines durable-job
 status and sequencing.
 
 ## Configuration
@@ -242,7 +245,7 @@ The service-level Compose file is a current V1 deployment artifact, not a local
 build file. It requires `MIFOLYO_SPIDER_IMAGE` to be the exact approved
 `ghcr.io/fullerkris/mifolyo/spider@sha256:<64 lowercase hex>` reference from the
 reviewed release digest artifact. The
-[legacy cutover runbook](../../docs/immutable-pipeline-release-cutover.md)
+[legacy cutover runbook](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md)
 records the retired V1 page/image procedure for historical interpretation only;
 it is not current deployment authorization. Use the root Compose file for local
 source builds.
@@ -250,7 +253,7 @@ source builds.
 A future V2 release must use one exact reviewed compatibility manifest plus
 every image field and contract, Lua source-set, guard-core, and commit-guard
 artifact required by the
-[Crawl Jobs V2 contract](../../docs/crawl-jobs-v2.md) and F3 plan. Those
+[Crawl Jobs V2 contract](../../contracts/crawl-jobs-v2/protocol.md) and F3 plan. Those
 authorities own exact membership. Its ordinary rollback boundary is the first
 successful `CJ2_START_REQUEST`, recorded before DNS, not service startup or
 first publication. No V2 release procedure is implemented here.

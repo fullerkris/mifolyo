@@ -1,5 +1,8 @@
 # Backlinks Processor
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1; F5 code accepted.** PR #9 passed all 14 protected checks,
 > including `required-tests`, and merged as `d914a93`. That acceptance covers the
@@ -7,8 +10,8 @@
 > integration, or unrelated current worktree changes. F3 runtime/consumer
 > integration has not started; these procedures are not V2 wiring or
 > authorization. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 > [!CAUTION]
 > Do not start the processor or apply reconciliation under the current F3 gates.

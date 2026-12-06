@@ -217,7 +217,7 @@ func newCanonicalSandbox(t testing.TB) string {
 	for name, file := range canonicalMapFS(t) {
 		writeCanonicalSandboxFile(t, root, canonicalLuaPackagePath+"/"+name, file.Data)
 	}
-	for _, relative := range []string{"scripts/generate-crawl-jobs-v2-bundle.py", "docs/crawl-jobs-v2.md",
+	for _, relative := range []string{"scripts/generate-crawl-jobs-v2-bundle.py", canonicalDocumentPath,
 		"contracts/crawl-jobs-v2/digest-vectors.json", canonicalLuaPackagePath + "/script_bundle_generated.go"} {
 		raw, err := os.ReadFile(canonicalDiskPath(t, relative))
 		if err != nil {
@@ -325,7 +325,7 @@ func TestCanonicalBundleGeneratorClosedPathsAndStalePins(t *testing.T) {
 			case "one_byte":
 				mutateFile(t, sourceRel, func(raw []byte) []byte { raw[0] ^= 1; return raw })
 			case "document_byte":
-				mutateFile(t, "docs/crawl-jobs-v2.md", func(raw []byte) []byte { raw[0] ^= 1; return raw })
+				mutateFile(t, canonicalDocumentPath, func(raw []byte) []byte { raw[0] ^= 1; return raw })
 			case "go_pin":
 				mutateFile(t, canonicalLuaPackagePath+"/script_bundle_generated.go", func(raw []byte) []byte {
 					return bytes.Replace(raw, []byte(canonicalBundleSealSHA256), []byte(strings.Repeat("1", 64)), 1)

@@ -111,7 +111,7 @@ class OfflineHarnessTests(unittest.TestCase):
 
     def test_stale_contract_or_source_pins_fail(self):
         actual = Path.read_bytes
-        for name in ("script_bundle_generated.go", "cj2_approve_boot.lua", "crawl-jobs-v2.md"):
+        for name in ("script_bundle_generated.go", "cj2_approve_boot.lua", "protocol.md"):
             def changed(path, target=name):
                 raw = actual(path)
                 return raw + b"\n" if path.name == target else raw

@@ -2954,9 +2954,9 @@ def contract_case_result(case_input: dict[str, object], root: Path) -> dict[str,
     document_kind = model_text(document["kind"])
     document_value = model_text(document["value"])
     if document_kind == "path":
-        if document_value != "docs/crawl-jobs-v2.md":
+        if document_value != CANONICAL_DOCUMENT_ID:
             raise FixtureError(f"contract case path is not the normative document: {document_value!r}")
-        document_bytes = (root / document_value).read_bytes()
+        document_bytes = _canonical_read_text(_canonical_closed_path(root, CANONICAL_DOCUMENT_PATH))
         try:
             document_bytes.decode("utf-8", "strict")
         except UnicodeDecodeError as error:
@@ -3002,7 +3002,9 @@ CANONICAL_LUA_OPERATIONS = (
     "CJ2_MAINTAIN_RATE_SCOPES",
 )
 CANONICAL_LUA_DIRECTORY = "services/spider/internal/database/crawljobsv2/lua"
-CANONICAL_DOCUMENT_PATH = "docs/crawl-jobs-v2.md"
+CANONICAL_DOCUMENT_PATH = "contracts/crawl-jobs-v2/protocol.md"
+# A fixture ID is not a caller-selected filesystem path.
+CANONICAL_DOCUMENT_ID = "docs/crawl-jobs-v2.md"
 CANONICAL_LUA_CASE = "canonical-lua-bundle"
 
 
@@ -3026,7 +3028,7 @@ def validate_canonical_bundle_fixture_extension(data: dict[str, object]) -> None
 
 def _canonical_bundle_input(case_input: object) -> None:
     obj = expect_keys(case_input, {"document_path", "lua_directory"}, "canonical bundle input")
-    if obj != {"document_path": CANONICAL_DOCUMENT_PATH, "lua_directory": CANONICAL_LUA_DIRECTORY}:
+    if obj != {"document_path": CANONICAL_DOCUMENT_ID, "lua_directory": CANONICAL_LUA_DIRECTORY}:
         raise FixtureError("canonical bundle requires exact closed repository paths, not caller sources")
 
 

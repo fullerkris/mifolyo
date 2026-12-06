@@ -1,5 +1,8 @@
 # MiFolyo Forum Engine
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 Laravel service for MiFolyo's community platform (communities, posts, comments, moderation).
 
 ## Requirements
@@ -174,7 +177,7 @@ complete it; removing a previously saved vote never reopens guidance. Responses
 and the Search UI's `/onboarding` gateway are private and non-cacheable.
 
 Deploy the forum migration before serving this version. See
-[`docs/search-ui-onboarding.md`](../../docs/search-ui-onboarding.md) for browser
+[Search UI Progress and Next Steps](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Search%20UI%20Progress%20and%20Next%20Steps) for browser
 behavior, rollout and local verification.
 
 ## Interests and topic discovery
@@ -202,7 +205,7 @@ with private memberships. Sort: reply count, score, publication time, ID descend
 12 results per page. The usual thread representation is accompanied by
 `meta: {topics, personalized, total, current_page, last_page}`. An empty list is
 distinct from a failed request. See
-[`docs/search-ui-onboarding-basics.md`](../../docs/search-ui-onboarding-basics.md).
+[the onboarding API contract](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Search%20UI%20Progress%20and%20Next%20Steps).
 
 ## Search UI account lifecycle
 

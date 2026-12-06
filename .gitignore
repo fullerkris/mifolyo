@@ -226,3 +226,9 @@ variables.env
 
 .vscode
 certbot
+
+# Primary prose lives in Obsidian; docs/ retains machine-readable evidence.
+/docs/**/*.md
+/docs/**/*.markdown
+/docs/**/*.mdown
+/docs/**/*.mkd

@@ -1,11 +1,14 @@
 # Image Indexer
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 downstream consumer.** The publication and deployment
 > procedures below describe V1 only. F3 runtime/consumer integration has not
 > started, and this README does not authorize Crawl Jobs V2 operation. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 The image indexer reconciles image-search state from spider-authorized metadata.
 It performs **no HTTP requests and no image-byte decoding**. Each Mongo image
@@ -61,7 +64,7 @@ so standalone Mongo is supported.
 The service-level Compose file is a current V1 deployment artifact and requires
 the exact `MIFOLYO_IMAGE_INDEXER_IMAGE` GHCR digest reference from the reviewed
 release artifact. The
-[legacy stop/drain/backup procedure](../../docs/immutable-pipeline-release-cutover.md)
+[legacy stop/drain/backup procedure](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md)
 is retained for historical V1 interpretation only and is not current cutover
 authorization. Use root Compose for local source builds; never mix old and new
 queue consumers.
@@ -69,7 +72,7 @@ queue consumers.
 A future V2 release must use one exact reviewed compatibility manifest plus
 every image field and contract, Lua source-set, guard-core, and commit-guard
 artifact required by the
-[Crawl Jobs V2 contract](../../docs/crawl-jobs-v2.md) and F3 plan. Those
+[Crawl Jobs V2 contract](../../contracts/crawl-jobs-v2/protocol.md) and F3 plan. Those
 authorities own exact membership; do not infer it from the V1 procedure. Its
 ordinary rollback boundary is the first successful `CJ2_START_REQUEST`,
 recorded before DNS. No V2 Image Indexer startup or acknowledgment procedure is

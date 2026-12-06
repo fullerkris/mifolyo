@@ -1,5 +1,8 @@
 # C0 synthetic observer preparation
 
+Current status and historical replay: [documentation guide](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 Implementation-only artifacts for the independently reviewed OBS1 design. This
 directory is separate from the Redis fixture harness and has no runtime imports
 from it. Native code is compiled for static review; the preparation build never
@@ -512,7 +515,7 @@ controls: final-poll expiry, tied timestamps, completion/error rollback and a
 fabricated cut, plus honest partial/late/reset/unresolved/non-stream outcomes.
 It uses synthetic admission/stop metadata, deterministic clocks and benign Python
 pipes/sockets. Exact review findings and verdicts are recorded in the
-[review checkpoint](../../docs/crawl-jobs-v2-m4-c0-context-oracle-review-2026-10-09.md).
+[review checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-c0-context-oracle-review-2026-10-09.md).
 
 The oracle's OCI profile admits CPython's **read-only file-backed** executable
 mapping, while anonymous executable memory, W+X, executable `mprotect`, ptrace and
@@ -608,5 +611,5 @@ experiments require separate decisions. All current Python result objects retain
 `execution_authorized=false`/`runtime_evidence=false` or equivalent preparation
 flags. The normative Redis protocol and current acceptance validators are intact.
 
-See the [design review](../../docs/crawl-jobs-v2-m4-design-review-2026-10-05.md)
-and [original calibration proposal](../../docs/evidence/m4-design-gates-2026-10-05/d01/calibration-plan.md).
+See the [design review](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-design-review-2026-10-05.md)
+and [original calibration proposal](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-design-gates-2026-10-05/d01/calibration-plan.md).

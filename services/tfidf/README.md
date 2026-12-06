@@ -1,13 +1,16 @@
 # TF-IDF Processor
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 offline postprocessor; outside F3.** TF-IDF is a
 > MongoDB-only batch job, not a Crawl Jobs V2 producer or consumer. It is not in
 > the F3 implementation path and must receive neither Crawl Jobs Redis
 > credentials nor network access to that Redis instance. The commands below do
 > not authorize V2 operation. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 The TF-IDF Processor computes TF-IDF (Term Frequency-Inverse Document
 Frequency) after the Indexer has processed crawled pages. It reads indexed data

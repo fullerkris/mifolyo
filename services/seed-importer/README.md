@@ -1,12 +1,15 @@
 # Seed Importer
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 tooling.** This service targets the V1 seed catalog and
 > three-key queue only. F1 and F2 have not started, and no V2 feeder or
 > source/audit runtime is wired. Do not use this README as Crawl Jobs V2
 > migration, feed, or crawl authorization. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 > [!CAUTION]
 > Under the current F3 gates, do not run non-dry-run bootstrap, rebuild,

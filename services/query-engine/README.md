@@ -1,12 +1,15 @@
 # Query Engine
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 search application; outside F3.** The Query Engine is
 > not a Crawl Jobs V2 producer or consumer and is not in the F3 implementation
 > path. F6 API/UI provenance work has not started. The procedures below do not
 > authorize V2 operation. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 The Query Engine is the main API and web interface for the Moogle search engine. It provides endpoints and web pages for searching web pages and images, retrieving page metadata, exploring page connections (outlinks and backlinks), and viewing search statistics. The Query Engine is built with Laravel and serves as the bridge between users and the indexed data stored in MongoDB.
 
@@ -79,7 +82,7 @@ point to the fixture server: each test checks its response marker. Screenshots
 and failure traces are written to ignored `test-results/`.
 
 For validation with the actual search and forum services, use the dedicated
-[local staging stack](../../docs/search-ui-local-staging.md) and
+[local staging stack](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FDocumentation%2FSearch%20UI%20Local%20Staging) and
 `npm run test:staging`.
 
 ### Using Docker
@@ -122,7 +125,7 @@ php artisan security:purge-legacy-search-terms
 ```
 
 The command is retained only to interpret the
-[legacy release checklist](../../docs/immutable-pipeline-release-cutover.md),
+[legacy release checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md),
 which is not executable current guidance. Any future cleanup needs a new,
 reviewed operator plan; startup, migrations, scheduling, and deployment never
 run it automatically. That checklist does not define Crawl Jobs V2 release

@@ -1,0 +1,1912 @@
+{
+  "schema": "mifolyo-docs-vault-migration-v1",
+  "date": "2026-12-05",
+  "source_main": "2251430290adf2cbcbdde0f031c93da62569cfbc",
+  "original_working_head": "b0ed5a28d348cc5b64d33e9cc548bbb7673cfe8e",
+  "primary_index": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/00 - Migration Index.md",
+  "primary_notes": [
+    "Projects/MiFolyo/Documentation/Production Operator Runbook.md",
+    "Projects/MiFolyo/Documentation/Search UI Local Staging.md",
+    "Projects/MiFolyo/Documentation/Environment Boundaries.md",
+    "Projects/MiFolyo/MiFolyo - Search UI Progress and Next Steps.md",
+    "Projects/MiFolyo/MiFolyo - Production Source Reconciliation and Release Plan - 2026-11-30.md",
+    "Projects/MiFolyo/MiFolyo - Dependency Repair Recreation - 2026-11-28.md"
+  ],
+  "verification": {
+    "method": "MCPVault readback, exact UTF-8 byte equality and independent SHA-256",
+    "previous_notes_read": 179,
+    "new_versions_written_and_read": 13,
+    "source_versions": 187,
+    "source_paths": 180,
+    "original_working_tree_markdown_verified_unchanged": 176,
+    "main_markdown_removed_from_docs": 178,
+    "remaining_docs_markdown": 0,
+    "retained_non_markdown_docs_files_verified_unchanged": 1372,
+    "agent_definitions_verified_unchanged_from_main": 233,
+    "relative_navigation_links_checked": 44,
+    "revision_pinned_document_targets_verified": 55,
+    "pr36_head": "cc2e2574050efb14a92befe5baa8c26ee499cd03",
+    "pr36_markdown_versions_verified": 65,
+    "pr36_additional_versions_written_and_read": 3
+  },
+  "race_verification": {
+    "date": "2026-12-06",
+    "status": "PASS",
+    "toolchain": "go1.26.11",
+    "platform": "linux/arm64",
+    "source_binding": "local-worktree-sha256:09b395decbb8368910cb0f9777f8a31b96b5ea0e40e1dad25dc57943d38f96e3",
+    "shards_passed": 8,
+    "top_level_cases_covered_once": 480,
+    "passed": 480,
+    "skipped": [],
+    "shard4_retry_seconds": 2009.91,
+    "source_unchanged": true,
+    "aggregate_coverage_verifier_exit_code": 0,
+    "history": "The earlier monolithic race invocation and first eight-shard batch timed out. Seven passing shard reports were retained; shard 4 passed on its isolated retry. Hosted CI on the future published migration commit remains pending."
+  },
+  "protocol_relocation": {
+    "from": "docs/crawl-jobs-v2.md",
+    "to": "contracts/crawl-jobs-v2/protocol.md",
+    "fixture_document_id": "docs/crawl-jobs-v2.md",
+    "sha256": "835e98db86e4d0cba224bc9fb9c3a3408514e4730d832773b7448f9b238a69c9"
+  },
+  "historical_replay": {
+    "rule": "Use each receipt's original source revision; old paths/hashes remain historical bindings.",
+    "pre_migration_commit": "2251430290adf2cbcbdde0f031c93da62569cfbc"
+  },
+  "files": [
+    {
+      "path": "docs/README.md",
+      "sha256": "fc26ceb3dcf52a9efd9e32b4272938407911f177cf16624702d2de01663755d0",
+      "bytes": 3550,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/pr36-cc2e257/docs/README.md",
+      "sources": [
+        "git:cc2e2574050efb14a92befe5baa8c26ee499cd03"
+      ]
+    },
+    {
+      "path": "docs/environments.md",
+      "sha256": "f33432b6ec109531526031f5fd49193d7a6088a78e6e25745362fd424a2d7bc3",
+      "bytes": 4922,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/pr36-cc2e257/docs/environments.md",
+      "sources": [
+        "git:cc2e2574050efb14a92befe5baa8c26ee499cd03"
+      ]
+    },
+    {
+      "path": "docs/search-ui-local-staging.md",
+      "sha256": "3381371a1bccbd8dbaedc88f42af7d43446586a8ea4caccbb757bff20288506b",
+      "bytes": 4662,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/pr36-cc2e257/docs/search-ui-local-staging.md",
+      "sources": [
+        "git:cc2e2574050efb14a92befe5baa8c26ee499cd03"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-foundation-status-2026-09-07.md",
+      "sha256": "bc0df188a8dd6d4fcf43fa1fbbe2a7b69e3c7303368ab4357bad1cc64c11d575",
+      "bytes": 4619,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-foundation-status-2026-09-07.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-bootstrap-acl-ci-2026-09-23.md",
+      "sha256": "d2501798479359ca1c74f5c9ab91348a42ab9a65928e0289c9d5a2baa520aa90",
+      "bytes": 6349,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-bootstrap-acl-ci-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-bootstrap-acl-image-preparation-2026-09-23.md",
+      "sha256": "a4e395a6922ecd840e09423c9b8c36f55c0381f4ae91732beb243a2cfccb2381",
+      "bytes": 5066,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-bootstrap-acl-image-preparation-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-bootstrap-acl-review-2026-09-23.md",
+      "sha256": "29a0700f0b85ff482be449982bdd715abc9f4e55847b44c3596be0ae550f56bf",
+      "bytes": 8207,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-bootstrap-acl-review-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-adapters-2026-10-06.md",
+      "sha256": "9c954ebce60edea5e86d0fbcb1de973e99ac85acdb7cc6d701cd6e7ae7e9c976",
+      "bytes": 5840,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-adapters-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-architecture-contracts-2026-10-12.md",
+      "sha256": "f96519525b3883dd38cf0f48fe0e75f95597a4ced3ea08c472a27419db0ff270",
+      "bytes": 7247,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-architecture-contracts-2026-10-12.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-architecture-remediation-2026-10-12.md",
+      "sha256": "c439b1ed75cd5c59e9bc741e9a45354938a33d4b0570877b64fae3d2f5a38b0e",
+      "bytes": 6509,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-architecture-remediation-2026-10-12.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-context-oracle-2026-10-09.md",
+      "sha256": "774feba0226d552a976ce2c23614b174b280d7a46a644d0dd66ca0b321e84e59",
+      "bytes": 8744,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-context-oracle-2026-10-09.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-context-oracle-publication-preparation-2026-10-09.md",
+      "sha256": "d1e6f935aa984497e180950f2a4d3a453bb8c28c7f7c0484f9da470eb89d77b3",
+      "bytes": 5329,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-context-oracle-publication-preparation-2026-10-09.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-context-oracle-review-2026-10-09.md",
+      "sha256": "452dffbf262897b2ae10bcf6736b76f5554f60f30f950e11cd73ca05a08ed36a",
+      "bytes": 6391,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-context-oracle-review-2026-10-09.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-context-provisioning-2026-10-11.md",
+      "sha256": "5e1671f49cefd11423361bde3576d86ed20c60a447cfe03bcdf5d88c1c726656",
+      "bytes": 6801,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-context-provisioning-2026-10-11.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-context-provisioning-review-2026-10-11.md",
+      "sha256": "07bdd970840eaee507b6cc5987a6625d4a06e260d2e709bde8a95fcdbfb31dfa",
+      "bytes": 5221,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-context-provisioning-review-2026-10-11.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-fixture-sync-2026-10-08.md",
+      "sha256": "e394740b640f304b2fb4d526fb9eeb900442519f4cd1485738bd328ddc04f823",
+      "bytes": 3986,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-fixture-sync-2026-10-08.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-foundation-2026-10-06.md",
+      "sha256": "517ec493179bd30977eacbfd879eefaadc2eb351400f7509de18ba4f9b5948f8",
+      "bytes": 6935,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-foundation-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-native-admission-2026-10-08.md",
+      "sha256": "ec4215d4773e0b324a04c93fc90fc3a1b7e33308485740869815466a8deacebe",
+      "bytes": 6585,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-native-admission-2026-10-08.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-native-admission-review-2026-10-08.md",
+      "sha256": "258cd1cb700d7395e6e7aff0e8df758b1625a387666e9caee2a6d7ef585f99ee",
+      "bytes": 6208,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-native-admission-review-2026-10-08.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-podman-review-2026-10-11.md",
+      "sha256": "ebdf8355daf5956574916bde3160bd001a7b161a9b81c4d7b422f14e7db4629c",
+      "bytes": 6611,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-podman-review-2026-10-11.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-publication-preparation-2026-10-08.md",
+      "sha256": "2f2ecba140f6c74b9912e57da42739473b3dc9f3df6f8c5922b2464b00303219",
+      "bytes": 7160,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-publication-preparation-2026-10-08.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-reconciliation-2026-10-07.md",
+      "sha256": "d502123cff5cf5587225c05d159dcd1b48a882b674ddefa04389ac9ff63d44e9",
+      "bytes": 3921,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-reconciliation-2026-10-07.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-runtime-images-2026-10-17.md",
+      "sha256": "ec112de282c287bd395c4b738f007acaa8e2ba9b66a626cb5b463b197c1c9b08",
+      "bytes": 9967,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-runtime-images-2026-10-17.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-ssh-remediation-2026-10-11.md",
+      "sha256": "ef6bc6052708209d5f81b4b553fe7c46b8a5c2dd4a2952c02512414b3bd17af9",
+      "bytes": 7171,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-ssh-remediation-2026-10-11.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-x64-runtime-2026-10-12.md",
+      "sha256": "3b44502785b5c44b72546b53687a906ed166f6f9954363c8e40ca1f7654bb929",
+      "bytes": 6525,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-c0-x64-runtime-2026-10-12.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-cancellation-approval-2026-10-06.md",
+      "sha256": "1a72ce83219451079800ad41cf762f570f828c2995454e44f872ea52b3840e19",
+      "bytes": 2456,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-cancellation-approval-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-cancellation-artifacts-2026-10-06.md",
+      "sha256": "b64e3677b727065f3e091ca6146070d576f23d07bc39d5b4341b4440d963a25a",
+      "bytes": 4344,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-cancellation-artifacts-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md",
+      "sha256": "3bedb639f6a80711cd54fbbc9849c49178a6742c5b43ff90fa4ac89b392830e0",
+      "bytes": 4941,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md",
+      "sha256": "75aff295bf3cb49d788b8f48ebd4ceada75c66b66b52734bdb01bc395b07c4a4",
+      "bytes": 6595,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md",
+      "sha256": "7267357c408913c475d4c153a28c50a4a24057612972822849e9d1e679ff90e7",
+      "bytes": 8749,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-ci-approval-2026-09-22.md",
+      "sha256": "9e8b6681020f6c42ae539aab789b49bc25b98c579cca71e62b329b0db049ec9b",
+      "bytes": 5073,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-ci-approval-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-claim-ci-2026-09-23.md",
+      "sha256": "5494fc0953e172574e3c15e47bafb7dd9ac9ef7fa4bb16b8f9b5782197e124e4",
+      "bytes": 5244,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-claim-ci-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-claim-image-preparation-2026-09-23.md",
+      "sha256": "ac13ac44389f20f0e1a041d5343f2618199e168c714ec8b766e1930d5b9d1ee3",
+      "bytes": 4244,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-claim-image-preparation-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-claim-review-2026-09-23.md",
+      "sha256": "fb3b5ea28c5b83022934224e5d11980f0cbddbe8a7b15b31955d13a9307b888f",
+      "bytes": 8037,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-claim-review-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md",
+      "sha256": "7a0da2c3da04d938160debfff5722a90f920c8a53bfe94a00c778b5de6d3b4ec",
+      "bytes": 8711,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-design-gates-2026-10-05.md",
+      "sha256": "6dbf871d27bea3237d8e6f425a0039eacce09a6330de460e31827d6f83e8305b",
+      "bytes": 10920,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-design-gates-2026-10-05.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-design-review-2026-10-05.md",
+      "sha256": "82b601feb05a0b9379d3b3e63d852fdd31c2abd2a90ef998bebdcd5516a3309b",
+      "bytes": 6272,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-design-review-2026-10-05.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-execution-request-2026-09-22.md",
+      "sha256": "ef579c707f954835d17ee6a81cf7c250739f5a0c18b78a6d4f0446b427181627",
+      "bytes": 3185,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-execution-request-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-image-preparation-2026-09-21.md",
+      "sha256": "130fb15aa7dfaa5feed6c48d565687f4a6874790f22ca9af9e832e2fa228eede",
+      "bytes": 5902,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-image-preparation-2026-09-21.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md",
+      "sha256": "3c628415b9e09f037e1fab27c292bf17fed62713c30def645e307680d3cc4392",
+      "bytes": 6255,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-init-fix-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-init-fix-ci-2026-09-22.md",
+      "sha256": "e819fafaa0386cec0c65ea75b6af628d5da9ba94d1149555612487b4addbb62e",
+      "bytes": 4649,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-init-fix-ci-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md",
+      "sha256": "02747060661a14551d9bc0e7116fead0a57799e97bf12d4889ebc98ba706888f",
+      "bytes": 11740,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-observer-and-failure-design-2026-09-25.md",
+      "sha256": "f6568eb6b322fa84fc9164d1b616d983a4f71cdc1dc85d42bccc4cb59b1479ae",
+      "bytes": 18790,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-observer-and-failure-design-2026-09-25.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-p01-preparation-2026-09-24.md",
+      "sha256": "5cb63e283b00d269924111033e61f99ec14657a4cf2f5e56c08900177604279b",
+      "bytes": 6026,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-p01-preparation-2026-09-24.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-p01-run-2026-09-24.md",
+      "sha256": "c87a4dcb2768f3d8f43e2d389062ae263add76a61d33dde2ed9aadc4609b4424",
+      "bytes": 7603,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-p01-run-2026-09-24.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-pc01-evidence-review-2026-09-24.md",
+      "sha256": "a1db3b7d3b086d89b6a55e0e6d17ce77080ed4565d4bbaac85ec67ad1630ff35",
+      "bytes": 8869,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-pc01-evidence-review-2026-09-24.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-pc01-run-2026-09-23.md",
+      "sha256": "63428402ff57273559b46cbb2ebb0e9eae9267c5e2049e097a7167c36e502347",
+      "bytes": 7708,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-pc01-run-2026-09-23.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md",
+      "sha256": "88b4d392665e6245b3239e67da0bf51300dfe4d103649ca6f6f0743664ae7e1e",
+      "bytes": 7890,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md",
+      "sha256": "5e57a39e75d5280efaf6ba9f610871775ba82c08492ccc471bb61a16a5f0c78d",
+      "bytes": 11622,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-readiness-2026-09-25.md",
+      "sha256": "eb96f5618d7549041fa468b2534bc6def8cd7597a0b83a24bc644526a66084a0",
+      "bytes": 11815,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-readiness-2026-09-25.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md",
+      "sha256": "0ca38c6d9cf2565815a19e90640fa8182aa5fcb9048b3317f983419c3a92841a",
+      "bytes": 4313,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md",
+      "sha256": "0c2ea73e3ed63214227c097b78ddd7baddea0978eda9c1ecb9204ba8dfc1bf7a",
+      "bytes": 7660,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md",
+      "sha256": "c14a467125d16e576c2f0bf424eab2e137d06a25b3b778a1e0c6c071c6fd2ef8",
+      "bytes": 8498,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md",
+      "sha256": "f100bca9ea6500c2da5eb9443bc6d5f89ec9ea4770392ad9c5131e03a0280ac5",
+      "bytes": 7389,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-request-run-2026-09-28.md",
+      "sha256": "e799fb3d97c2ef745ec1bfde02d36535e0d86d4a9217100ef89000f9cbb5626d",
+      "bytes": 9079,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-request-run-2026-09-28.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-rereview-2026-09-21.md",
+      "sha256": "9737d2315bc392d7548bea1c0523df13e3b3f4effa38d518facc0ddccf0c6aab",
+      "bytes": 9316,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-rereview-2026-09-21.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-review-2026-09-21.md",
+      "sha256": "6fe3c49f3160cdcbcb905d95393342875195abfc17ed09923836546e50cb4e88",
+      "bytes": 12088,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-review-2026-09-21.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md",
+      "sha256": "53b4ec9db7a00aec30068ff637a96971cb41b4e3f408297218a52b5a308e0f12",
+      "bytes": 7511,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md",
+      "sha256": "e6fd1999edb447550fcbc44f60ec8fc094b7f13b464ec086abe89f4c3eac30da",
+      "bytes": 5119,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md",
+      "sha256": "156ff8146a0fe09010f58a5c4c510419d479543b409007eba60a91b0f09dfb6d",
+      "bytes": 4435,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md",
+      "sha256": "3a0f04e962943f62d864a95fff44c241f9ca1c2a7d1a88dbc5abf7a972d2578a",
+      "bytes": 10091,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md",
+      "sha256": "024a447d1ac2b06a2a6ab7f2ecd509720ab569049df1f7f15370a5502b308400",
+      "bytes": 8084,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md",
+      "sha256": "d2d6c6df64ea3cf5cbb5e101f336baad979a1e7358b8c0f49baa3f932a4f18f7",
+      "bytes": 5372,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md",
+      "sha256": "648ec17833a982ed8d91309c37aa4a6f8c799c9afedbe7cbf0a98defbb670973",
+      "bytes": 11339,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md",
+      "sha256": "26e6b02d2f42b3029486cc607fc3da213d42e7a0aeebe8111787330daa328bad",
+      "bytes": 6456,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-smoke-pass-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-smoke-report-2026-09-22.md",
+      "sha256": "6ee333488a932f3a0c87a10d3d7f9ff7853b016905de386b9bba110780969552",
+      "bytes": 5152,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-m4-smoke-report-2026-09-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-plan.md",
+      "sha256": "b7c50af7c56b9ae1cb0e06f2c90099765e8dc23fdcff2d89a32bcb3c179dbf3a",
+      "bytes": 306175,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2-plan.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2.md",
+      "sha256": "835e98db86e4d0cba224bc9fb9c3a3408514e4730d832773b7448f9b238a69c9",
+      "bytes": 280260,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-jobs-v2.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/crawl-seeds-v1.md",
+      "sha256": "ab3cad725e9c0b5ee8d46b0c0291ae6572887045841ef7d6ed102ba50026636f",
+      "bytes": 5665,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/crawl-seeds-v1.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/dependency-repair-environment.md",
+      "sha256": "b92cb3badf264b0d042745cbecb172ed734ddbd8647ca8b8f432d69130e162da",
+      "bytes": 5617,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/dependency-repair-environment.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/environments.md",
+      "sha256": "69086a7cc3478f02b4d23ad47f59fb1bcbf372b3b4eb84959e8743f1f4487dc9",
+      "bytes": 25625,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/environments.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/environments.md",
+      "sha256": "7083e1bcc119c458dc99b20049ed8a5c60f7070fa58bfcf3b8f187834a6aaf42",
+      "bytes": 26017,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/environments.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-bootstrap-acl-image-prep-2026-09-23/README.md",
+      "sha256": "34337164ba5354a6b2f1727a19b6a031b83bbbf0ddb9502350238421947a022c",
+      "bytes": 1677,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-bootstrap-acl-image-prep-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-bootstrap-acl-review-2026-09-23/README.md",
+      "sha256": "02d7b768cebaba94c920b490e0fddf9133abb2f4371f5503500200f57747b95f",
+      "bytes": 1974,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-bootstrap-acl-review-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-adapters-2026-10-06/README.md",
+      "sha256": "992544a313cb2bff0a594f859e41643dd9058339045c5686513c1607cfa3b8b3",
+      "bytes": 1312,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-adapters-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-contracts-2026-10-12/README.md",
+      "sha256": "d2255b31e6ba96bf45cdf14bd777bb89816a85fba5f595ed090ed7ddcb2c105e",
+      "bytes": 2262,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-contracts-2026-10-12/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-contracts-2026-10-12/correctness-review.md",
+      "sha256": "f1920eb21d1d2d50584746fc43086db375af6ca02f2e7f7b9f715ffb625b30ff",
+      "bytes": 15050,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-contracts-2026-10-12/correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-contracts-2026-10-12/security-review.md",
+      "sha256": "112354ced20cc42afcf27c02d805bb4297ac467f89a3912aced73755b582d4ed",
+      "bytes": 12478,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-contracts-2026-10-12/security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-merge-2026-10-12/README.md",
+      "sha256": "f362cdcbe439579f4ac6fec1aee35e6ac042e05a05090e112f681de91ca0a0dc",
+      "bytes": 1569,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-merge-2026-10-12/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-remediation-2026-10-12/README.md",
+      "sha256": "d77ebd93de8f480b75b5b4b99ad02cba0355a45741f8e0b4f173538979f2ea57",
+      "bytes": 2120,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-remediation-2026-10-12/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-remediation-2026-10-12/correctness-review.md",
+      "sha256": "eba49e8c36da01fa35640619ef417f3c54ecba7721963f4a2bfd3816f87f9893",
+      "bytes": 14360,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-remediation-2026-10-12/correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-architecture-remediation-2026-10-12/security-review.md",
+      "sha256": "f7218530a813adf7e5f5e822fa04ce2d2bc1bd2835c6e8b1d036c011c82c9fa0",
+      "bytes": 18306,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-architecture-remediation-2026-10-12/security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-context-oracle-2026-10-09/README.md",
+      "sha256": "5c766f4b573189bbc7894139636ac71e123347692e9945ef4871eea021b8c603",
+      "bytes": 1516,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-context-oracle-2026-10-09/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-context-oracle-publication-preparation-2026-10-09/README.md",
+      "sha256": "bc8b4ff95a2ac70f75b839eae0ed543e5bbdf6f3d304c014e98a3a3bb0ea29d4",
+      "bytes": 1326,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-context-oracle-publication-preparation-2026-10-09/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-context-oracle-review-2026-10-09/README.md",
+      "sha256": "6aa009eecc78b132fd1e737fc90ef6d3d3b0f1271682585901bea74671d9f89e",
+      "bytes": 2577,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-context-oracle-review-2026-10-09/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-context-provisioning-2026-10-11/README.md",
+      "sha256": "b5e72dd4fcaa1f0ab754938356238e7ad9ebf43355956152a07d292985657a4f",
+      "bytes": 1374,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-context-provisioning-2026-10-11/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-context-provisioning-review-2026-10-11/README.md",
+      "sha256": "c6d77fe462a3842b3c5008dc48a03493b6747dc3c61533c4a8af9a3e42e648fb",
+      "bytes": 1126,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-context-provisioning-review-2026-10-11/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-fixture-sync-2026-10-08/README.md",
+      "sha256": "837b5b01784954a0c8a1f1e05b63f0753322400fe95387b7c8b135a3f7a8cae8",
+      "bytes": 1835,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-fixture-sync-2026-10-08/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-foundation-2026-10-06/README.md",
+      "sha256": "14816f534896b45d12b061ef56a71ecc263edb4c62a7e9faafa55aa61d5c16e3",
+      "bytes": 1679,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-foundation-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-admission-2026-10-08/README.md",
+      "sha256": "f20d69a657cf6487d76ca3ad6bf716035d535bfb5abc735e01ddbb61f322bd8d",
+      "bytes": 2456,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-native-admission-2026-10-08/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-admission-review-2026-10-08/README.md",
+      "sha256": "bb1ecb6f32887d9393068f9a95390b0526ed80c25b6610ddb95c1a9e9410a54f",
+      "bytes": 2427,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-native-admission-review-2026-10-08/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-podman-review-2026-10-11/README.md",
+      "sha256": "f8e9362f1431a79844400463c46547e2254e07b695c2acc472939f4fc6760a8c",
+      "bytes": 2418,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-podman-review-2026-10-11/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-podman-review-2026-10-11/correctness-initial-review.md",
+      "sha256": "9fb29ce22f285ecded90fb4c1a2a8eb6d89a62a866f2af3a90d86bd319de1ea9",
+      "bytes": 17726,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-podman-review-2026-10-11/correctness-initial-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-podman-review-2026-10-11/security-initial-review.md",
+      "sha256": "fb01f244cc197fcfa5083711963bd95860dec40eb15ad1f09282067ded50686c",
+      "bytes": 9586,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-podman-review-2026-10-11/security-initial-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-publication-preparation-2026-10-08/README.md",
+      "sha256": "37743cd748345ad73519749e402f997b11e0f312090ffaddbab0b4b800854941",
+      "bytes": 1867,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-publication-preparation-2026-10-08/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-reconciliation-2026-10-07/README.md",
+      "sha256": "73723013b73606154df9f097a64a95abf24803d5f749f08a5f293362c1d793ba",
+      "bytes": 2121,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-reconciliation-2026-10-07/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-2026-10-17/README.md",
+      "sha256": "c5e40ad218e485ed0b55fcb4d580c53fed93e2385e111e2ad7e7a6f4221e8c2a",
+      "bytes": 1238,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-2026-10-17/initial-correctness-review.md",
+      "sha256": "d1797be1beea2bb3e2c3bfd00209bc30613aba80f950ad070d82daa22785ae59",
+      "bytes": 15232,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-2026-10-17/initial-correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-2026-10-17/initial-security-review.md",
+      "sha256": "7ad721556be8fb019fde0a74a00e306f8efbcf43ae53dafcf4b45753bd5c4ced",
+      "bytes": 14176,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-2026-10-17/initial-security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-closure-2026-10-17/README.md",
+      "sha256": "aa697f8231d61289778e4d55b76c912e8e7b7c7c4618cd96a06f44be38f2a641",
+      "bytes": 1863,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-closure-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-closure-2026-10-17/final-correctness-review.md",
+      "sha256": "05f19c3efd77cb99e9e7f9f531bf2d130122134e820aa96d5fb146792b0cfde5",
+      "bytes": 8066,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-closure-2026-10-17/final-correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-closure-2026-10-17/final-security-review.md",
+      "sha256": "9b9b669f9aa9a166f4f1dadbd761d851bc2020ddaf9dcb1a47e4004a6aec87fa",
+      "bytes": 9696,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-closure-2026-10-17/final-security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-completion-2026-10-17/README.md",
+      "sha256": "55d43e76c45c29515703a74904b1536e713ecfac42357455cc2fcabaafe84d3a",
+      "bytes": 1047,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-completion-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-completion-2026-10-17/first-correctness-review.md",
+      "sha256": "dfe5244d0f31175f64be9e68e9dc5682853204b754e735827dcd93fa6cb60ebf",
+      "bytes": 8133,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-completion-2026-10-17/first-correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-completion-2026-10-17/first-security-review.md",
+      "sha256": "9bff16a9a8fc05ca834406f4be10e051ac9adb78d47f9fa9b673e538f89af16d",
+      "bytes": 10220,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-completion-2026-10-17/first-security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-final-2026-10-17/README.md",
+      "sha256": "755aad563aaf30117ca5b85427309a0550c3540df122bbc9510f2d1c80328c88",
+      "bytes": 2091,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-final-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-final-2026-10-17/first-correctness-review.md",
+      "sha256": "92a6252a192b290e0f7f497b5e3e519b1f1fc37a713ac7f028687e5053cb0eb7",
+      "bytes": 11265,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-final-2026-10-17/first-correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-final-2026-10-17/first-security-review.md",
+      "sha256": "80318947a8b181289b3d844abeb47eafbd491665a3e8ea15b84c3eac83480d65",
+      "bytes": 11064,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-final-2026-10-17/first-security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/README.md",
+      "sha256": "aa5ca330c805e39e87fab44b6a7663f6e4ecef95b3a43f2e7cdecec30102dfac",
+      "bytes": 2033,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-build.md",
+      "sha256": "f822651043f74de583f383bc0607bbe76b301568081efee5be1591f251666533",
+      "bytes": 19965,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-build.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-mount.md",
+      "sha256": "ea0bd661df78b2cd9ea7f8ef5634d7242d7920f6f5d1f6be2f8e956d3224efb2",
+      "bytes": 2253,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-mount.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-unmount.md",
+      "sha256": "8c8812e5d54e449bfce969c0f5b57482cbdaa8f36ec8c6e73f693120e47817a1",
+      "bytes": 1693,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-unmount.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-unshare.md",
+      "sha256": "431879f7361c1517aacc2df80eaedd37b7097cd814b592a8bb694ec4846c017f",
+      "bytes": 3653,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-podman-4.9.3-unshare.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-review.md",
+      "sha256": "8486224d01c379958a31e0da03f3660e52f1af59de294d64904616681e3ced3d",
+      "bytes": 13743,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-ubuntu-24-arm-runner.md",
+      "sha256": "5f690fc5532acf9fe63f0738e26a02767d3455f37cf4b0c2d554f717d0c55412",
+      "bytes": 1944,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-ubuntu-24-arm-runner.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-ubuntu-24-runner.md",
+      "sha256": "3911b4bc1aa423be7b7469a75f3093f51306c02f2638f2a8b4f5ed31f3ffe791",
+      "bytes": 16327,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-correctness-ubuntu-24-runner.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-security-review.md",
+      "sha256": "d0b8a56c8b489648927bfd5fba85e5906da676ba12e8107c061fb77639109783",
+      "bytes": 13591,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-runtime-images-remediation-2026-10-17/first-security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-ssh-remediation-2026-10-11/README.md",
+      "sha256": "7d80a96f4f2a978a7eab91e9e2141d8aa22e617f0005e748cd848d297e19f3f3",
+      "bytes": 2436,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-ssh-remediation-2026-10-11/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-ssh-remediation-2026-10-11/correctness-review.md",
+      "sha256": "da63cfa9a6004635e1b273520d2ebdec382153a70d3d5991b238612dfc8098c4",
+      "bytes": 14261,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-ssh-remediation-2026-10-11/correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-ssh-remediation-2026-10-11/security-review.md",
+      "sha256": "5d8f2d617c989623e59990147a7ce9baf909645c23b9341b50dfd030bf0f47e9",
+      "bytes": 10111,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-ssh-remediation-2026-10-11/security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-x64-main-2026-10-17/README.md",
+      "sha256": "4aca75afa218d77b0abd9825334779d49a4df9e0db41efd35e78af5c6fdb50bf",
+      "bytes": 1407,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-x64-main-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-x64-publication-2026-10-17/README.md",
+      "sha256": "0ca3d96114cce61197130291d74758eb5d49d8285c3a2a8edf4c8906e09df8d1",
+      "bytes": 1619,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-x64-publication-2026-10-17/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-x64-runtime-2026-10-12/README.md",
+      "sha256": "38e2ac757ac4828295a8e71544a2fe37c98b31218b555ea3d133f5c341f2a784",
+      "bytes": 2710,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-x64-runtime-2026-10-12/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-x64-runtime-2026-10-12/correctness-review.md",
+      "sha256": "2b583d1f8c5c4fdd168eae86e13e115aff7aef41f7775c76f295e6567cc4a26f",
+      "bytes": 10510,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-x64-runtime-2026-10-12/correctness-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-x64-runtime-2026-10-12/security-review.md",
+      "sha256": "143f727a2fdbad70ab8a89f266ee18ad7bb7fc351a17a02a936a8fcda240bab0",
+      "bytes": 13522,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-c0-x64-runtime-2026-10-12/security-review.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-cancellation-approval-2026-10-06/README.md",
+      "sha256": "7f5897f59c77580c07e36c1d4ab41d92baa4a5dbc25a6dba9c2fe1d80c826eca",
+      "bytes": 967,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-cancellation-approval-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-cancellation-artifacts-2026-10-06/README.md",
+      "sha256": "2753b55d6576e67265f08585b7450b40ad1452bf2ea9a0b450500f4efc48c362",
+      "bytes": 1543,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-cancellation-artifacts-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-cancellation-ci-2026-10-06/README.md",
+      "sha256": "3dcceb59af0ddc9df4ebfa83b82f89e0e0ba7312980ab25d246e7775328d3b01",
+      "bytes": 1767,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-cancellation-ci-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-cancellation-merge-2026-10-07/README.md",
+      "sha256": "aefa5dd0c43fcf604d602063b7bfaaa5e652de5d93e01f42835974e22953bf48",
+      "bytes": 3589,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-cancellation-merge-2026-10-07/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-cancellation-run-2026-10-06/README.md",
+      "sha256": "3c0d33c950dcae0ea1099542bc465d8c88db6f0fb66c62341dd68f924a11d26a",
+      "bytes": 2518,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-cancellation-run-2026-10-06/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-claim-image-prep-2026-09-23/README.md",
+      "sha256": "b0634b3ad77377061d3d1f05ccb6f0854f9a02efda9ae2d9d727e1593b54b85a",
+      "bytes": 1854,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-claim-image-prep-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-claim-review-2026-09-23/README.md",
+      "sha256": "05b66b34c7c1f10441ad07d22af0b853ac71742d41b1949e33da49ed77e5711a",
+      "bytes": 1010,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-claim-review-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-claim-run-2026-09-23/README.md",
+      "sha256": "cc66b9d8dd69f2205a13fc42b34a0af1fa678880fafa80659c348ce3fec408a9",
+      "bytes": 2222,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-claim-run-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-design-gates-2026-10-05/README.md",
+      "sha256": "bbcc1c407742950a5c77aca9f0c709d4750a6be8c8a5c4db78de8ef2f5601ea8",
+      "bytes": 3270,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-design-gates-2026-10-05/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-design-gates-2026-10-05/d01/calibration-plan.md",
+      "sha256": "c56f45bc632022266651842a1a6ed6a1e00b95f58f24edb866ae9f735ccaf24d",
+      "bytes": 20309,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-design-gates-2026-10-05/d01/calibration-plan.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-design-gates-2026-10-05/d01/proposal.md",
+      "sha256": "2826d5f9597566136bf62352671600fc523c237bba5df8d0142334afea56769e",
+      "bytes": 26497,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-design-gates-2026-10-05/d01/proposal.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-design-gates-2026-10-05/d02/proposal.md",
+      "sha256": "5ed45c53619cd042752a041e96583d90ca0876e2439407b29fa0df89f88b57c2",
+      "bytes": 57127,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-design-gates-2026-10-05/d02/proposal.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-design-review-2026-10-05/README.md",
+      "sha256": "0f0d014bcd873860dfd73f26d0dba1009b078194b2667290a436d47040f5906d",
+      "bytes": 1668,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-design-review-2026-10-05/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-image-prep-2026-09-21/README.md",
+      "sha256": "11d1c3442fc4e54f331ac5a61f3b52a56ad9feb2f3e15887846dfd902ec40511",
+      "bytes": 2259,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-image-prep-2026-09-21/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-init-fix-2026-09-22/README.md",
+      "sha256": "6d02997761f65477ff2663b24f59b5df0e02eefd619d0ff7e48ee834a2c8ea4a",
+      "bytes": 2476,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-init-fix-2026-09-22/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-negative-remainder-2026-09-24/README.md",
+      "sha256": "bc6237ca0e16496975fc9fccf6d916494e49230127151d9d5a667147a662513f",
+      "bytes": 8010,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-negative-remainder-2026-09-24/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-p01-image-prep-2026-09-24/README.md",
+      "sha256": "cbcc187b2d8d2193834ce81436742b66854334a29ccc960574dbf6d8461a5a9b",
+      "bytes": 1643,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-p01-image-prep-2026-09-24/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-p01-run-2026-09-24/README.md",
+      "sha256": "715fa1d3add1222e5d6fee52a8a8cc759756f08ea95de3faed3fb13961631c11",
+      "bytes": 2397,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-p01-run-2026-09-24/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-pc01-review-2026-09-24/README.md",
+      "sha256": "89f030b33fc286d310db4c184f5f7f5c1f8b7923e721b973a39e3182e478fbb7",
+      "bytes": 1715,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-pc01-review-2026-09-24/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-pc01-run-2026-09-23/README.md",
+      "sha256": "9bdc22edb884fbd4e3ae145f74fde19a0a0b1fe21554b6d536935ba2de38fb05",
+      "bytes": 2127,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-pc01-run-2026-09-23/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-positive-interval-2026-09-29/README.md",
+      "sha256": "d934b1dc3f9784bd0123a4cd36b03e396b39a6a85fae81f963cedf95d71a834d",
+      "bytes": 1857,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-positive-interval-2026-09-29/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-positive-run-2026-09-30/README.md",
+      "sha256": "5baef6f39b810d6e054a8c79369bbaac20c311844524358a9fd23b555b8ab0c1",
+      "bytes": 3198,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-positive-run-2026-09-30/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-readiness-2026-09-25/README.md",
+      "sha256": "dee46676b95a8c0f767b95f43d156f045c3595fca2263502cfa168550e207620",
+      "bytes": 4240,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-readiness-2026-09-25/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-recovery-image-prep-2026-09-27/README.md",
+      "sha256": "c2008952022ea36e258f1240953d4ce83d4efdded0f35a908b6896f4720e02bb",
+      "bytes": 2017,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-recovery-image-prep-2026-09-27/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-recovery-review-2026-09-27/README.md",
+      "sha256": "6e283190ec86857b10eb5cd41881f49e5e2b853a5d5e97d73ef10d2f66d96131",
+      "bytes": 1648,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-recovery-review-2026-09-27/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-recovery-run-2026-09-27/README.md",
+      "sha256": "a78b0e87d3cca7993efd78badae68d45c544f302a5fb8c6c0f95628f93c7de20",
+      "bytes": 2289,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-recovery-run-2026-09-27/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-request-lifecycle-2026-09-28/README.md",
+      "sha256": "78cbb75ced163f65c10a7f11550286d2353de0fbb512bf9f95ab82210ae1cb27",
+      "bytes": 1854,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-request-lifecycle-2026-09-28/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-request-run-2026-09-28/README.md",
+      "sha256": "de95a0d9971eefa9d8e58f8f439aa229a949884b7d2eeb6a06129bab3d01fe5c",
+      "bytes": 2188,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-request-run-2026-09-28/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-cancellation-2026-10-05/README.md",
+      "sha256": "6880a7bdca914b99abc3285c728445818422c227a5590f757abc1309b298e7b3",
+      "bytes": 1989,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-cancellation-2026-10-05/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-cancellation-preparation-2026-10-05/README.md",
+      "sha256": "fcfea5ec611b8057a068e4907751ef1e8a8fca95c9be562f2a2253ded249eef8",
+      "bytes": 1747,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-cancellation-preparation-2026-10-05/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-cancellation-review-2026-10-05/README.md",
+      "sha256": "589ad9cc794b2c812c1006bdf36f6caa22e2dff40016b4a1054fde3fa4f78f39",
+      "bytes": 1315,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-cancellation-review-2026-10-05/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-capacity-2026-10-01/README.md",
+      "sha256": "9bd04042a149e6bc84706e0baeb6fb92361fbd6137c16c440ee833c128fee3fc",
+      "bytes": 2319,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-capacity-2026-10-01/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-lifecycle-2026-10-01/README.md",
+      "sha256": "dc11dbd8bc18b826840a6dc8a3dd4fa59b455c188313ecd17b41d357a1aa0951",
+      "bytes": 2120,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-lifecycle-2026-10-01/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-merge-2026-10-03/README.md",
+      "sha256": "fe8f24495ea864f5ffde09bac07459ca4963d85936d0c2458828b0ee3e4dcdcd",
+      "bytes": 5514,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-merge-2026-10-03/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-preparation-2026-10-01/README.md",
+      "sha256": "af70793c8ac8016b16c140c59d3d6ebc6372f29bb6eb630543c0cdf12eb29e23",
+      "bytes": 1759,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-preparation-2026-10-01/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-shared-group-run-2026-10-02/README.md",
+      "sha256": "b871fda716f0c283b811498bd65a385aa424b17c90e8defbd5fa1ce1e75dc346",
+      "bytes": 3340,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-shared-group-run-2026-10-02/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-smoke-pass-2026-09-22/README.md",
+      "sha256": "79cd434ad8c70b135650d03199523205d2bfdaca656c62289830f3f38501fdb2",
+      "bytes": 1490,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/evidence/m4-smoke-pass-2026-09-22/README.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/forum-service-architecture.md",
+      "sha256": "295dab1f9bb9722b42f39b8cb424efe66ceb58c44ddcf1ee9890d2ec8f24f8d9",
+      "bytes": 4323,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/forum-service-architecture.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/forum-service-implementation-plan.md",
+      "sha256": "54448c7e07e2a052cc9994753ad35a9c84d36e14d3c108b5ff05622bc8283fd5",
+      "bytes": 5472,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/forum-service-implementation-plan.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/forum-service-scaffold-checklist.md",
+      "sha256": "71ca1747c4c628102aa86c9135ffcca2af3cb7718a5c78b36b9b70caa9ae4c5f",
+      "bytes": 2549,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/forum-service-scaffold-checklist.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/go-http2-security-2026-10-09.md",
+      "sha256": "b8a0c5ac9fe89b81397f0a90e462a5e074cb63e71f167a81aa46083b9764885b",
+      "bytes": 5280,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/go-http2-security-2026-10-09.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/go-x509-security-2026-10-22.md",
+      "sha256": "a80561eab00b626482e12f21a197dd6b361b4fe12e595caff88d8f8eb9546bb7",
+      "bytes": 3152,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/go-x509-security-2026-10-22.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/immutable-pipeline-release-cutover.md",
+      "sha256": "33a51bd0bf3b95f288ad692b19897b5a969b7d2ac3d77f7c743448c11e19e80c",
+      "bytes": 20415,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/immutable-pipeline-release-cutover.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/javascript-crawling-v1-scope.md",
+      "sha256": "884e5755dba0ab8bf9f6d36dc63321e5063626afca44654ef7fc1b99d76a5aba",
+      "bytes": 15409,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/javascript-crawling-v1-scope.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/newsapi-integration-plan.md",
+      "sha256": "76dcfe97f780ee4e10205623130c77c01100179ede3cd7047a1088f67bb3b269",
+      "bytes": 7058,
+      "vault_path": "Projects/MiFolyo/Documentation/docs/newsapi-integration-plan.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/page-vote-search-ranking-implementation-plan.md",
+      "sha256": "39c38690c5fc57a334bcf9274af46bf5a370e6426f323e551dcd70b64ed5933c",
+      "bytes": 19012,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/page-vote-search-ranking-implementation-plan.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/production-operator.md",
+      "sha256": "5dafe96525e8a79d1a9b50f03d3c20140d3dd900dc2e7fd93eb5d16eaeab8954",
+      "bytes": 7999,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/production-operator.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/production-release-plan-2026-11-30.md",
+      "sha256": "1e1d4334468d9b5341713d7c106d390e31db8eacd5d3cfab568594cb27052638",
+      "bytes": 18552,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/production-release-plan-2026-11-30.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/scrapped&ChangedPlannings.md",
+      "sha256": "1f9f1576522b5df5b25a77041d482255fe305cd30fc3605197cb253918d17f22",
+      "bytes": 49313,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/scrapped&ChangedPlannings.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/search-ui-captured-review-2026-10-17.md",
+      "sha256": "aca28b59a02b201acee5f6ef6bbeb9d170e419c323cc1fa34c7bbbfdba924dad",
+      "bytes": 7676,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/search-ui-captured-review-2026-10-17.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/search-ui-local-staging.md",
+      "sha256": "060d012a804fe3a9708579bddbede625968f63233948775ff518a816a0d58c71",
+      "bytes": 41397,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/search-ui-local-staging.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/search-ui-local-staging.md",
+      "sha256": "97a1b0a94c16e725b164b1cbeb883ef036008a8347a98d114c5c46b1f3243387",
+      "bytes": 40391,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/working-b0ed5a2/docs/search-ui-local-staging.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/search-ui-onboarding-basics.md",
+      "sha256": "7d11191e4000b9b3c35df58553af3b05e47e54d1226460e38e049e496409e42b",
+      "bytes": 12961,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/search-ui-onboarding-basics.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/search-ui-onboarding-basics.md",
+      "sha256": "f243481cda16560992cb4481c0c57dfaf3284b543af40a6f3150fb9fefeac2f4",
+      "bytes": 8411,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/working-b0ed5a2/docs/search-ui-onboarding-basics.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/search-ui-onboarding.md",
+      "sha256": "89f294a503c9cabf3fc9f69e6b507b1b721c329564157cb1e5fda7c07d1bf76c",
+      "bytes": 8298,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/main-2251430/docs/search-ui-onboarding.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/search-ui-onboarding.md",
+      "sha256": "c509980392901042a6c6a6c3809211e40b037460995c6bd381c6d2778939c1ae",
+      "bytes": 8173,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-12-05/snapshots/working-b0ed5a2/docs/search-ui-onboarding.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/seed-sources.md",
+      "sha256": "5e069692d8bb0f0a6151ac0fde6fb8a4cdc87de09a9191ae2633458e2e836004",
+      "bytes": 8143,
+      "vault_path": "Projects/MiFolyo/Documentation/docs/seed-sources.md",
+      "sources": [
+        "working-tree"
+      ]
+    },
+    {
+      "path": "docs/seed-sources.md",
+      "sha256": "72d32986516c61d8751094a6d4abc7bc979a21a9897cd0cf797748d26a137d11",
+      "bytes": 7156,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/seed-sources.md",
+      "sources": [
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/spider-render-remediation-plan-2026-09-01.md",
+      "sha256": "7eecdbd6017dce7b4e2d5ac57e98ba7c6a7fdc6e75a5b07a1bd7f3fb96528ecc",
+      "bytes": 40530,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/spider-render-remediation-plan-2026-09-01.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/url-canonicalization-v1.md",
+      "sha256": "bbb0315cc6090c2502c66af0a0816328bb1b73628e5c29a55fff749d718ad84b",
+      "bytes": 3078,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/url-canonicalization-v1.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/v1-baseline-crawl-test-checklist.md",
+      "sha256": "1cd48c2b9f7931707a5e8ef045bcbf5154f3cc6e82bd4563b84838a172f1b027",
+      "bytes": 33971,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/v1-baseline-crawl-test-checklist.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    },
+    {
+      "path": "docs/v1-baseline-crawl-test-report-2026-08-18.md",
+      "sha256": "eb5603822121df4750776849a0772aa89cbde86e83306df7c4d3d21c4787c65d",
+      "bytes": 11617,
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/main-9a5b762/docs/v1-baseline-crawl-test-report-2026-08-18.md",
+      "sources": [
+        "working-tree",
+        "git:2251430290adf2cbcbdde0f031c93da62569cfbc"
+      ]
+    }
+  ]
+}

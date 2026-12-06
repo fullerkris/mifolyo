@@ -17,6 +17,10 @@ import (
 
 const canonicalBundleCaseName = "canonical-lua-bundle"
 const canonicalLuaPackagePath = "services/spider/internal/database/crawljobsv2"
+const canonicalDocumentPath = "contracts/crawl-jobs-v2/protocol.md"
+
+// The sealed fixture retains its logical ID independently of the disk location.
+const canonicalDocumentID = "docs/crawl-jobs-v2.md"
 
 type canonicalBundleEntryResult struct {
 	Index        int    `json:"index"`
@@ -77,7 +81,7 @@ func canonicalDiskBundle(t testing.TB) (ScriptBindingSet, []byte) {
 			t.Fatalf("embedded/disk/literal-oracle identity mismatch at protocol index %d", index)
 		}
 	}
-	document, err := os.ReadFile(canonicalDiskPath(t, "docs/crawl-jobs-v2.md"))
+	document, err := os.ReadFile(canonicalDiskPath(t, canonicalDocumentPath))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +140,7 @@ func verifyCanonicalLuaBundleCase(t testing.TB, vector digestVectorCase) canonic
 		DocumentPath string `json:"document_path"`
 		LuaDirectory string `json:"lua_directory"`
 	}](t, vector.Input, vector.Name+".input")
-	if input.DocumentPath != "docs/crawl-jobs-v2.md" || input.LuaDirectory != canonicalLuaPackagePath+"/lua" {
+	if input.DocumentPath != canonicalDocumentID || input.LuaDirectory != canonicalLuaPackagePath+"/lua" {
 		t.Fatal("canonical bundle fixture cannot choose source/document paths")
 	}
 	object := fixtureRawObject(t, vector.Expected, vector.Name+".expected", "entries", "lua_source_order", "source_set_sha256", "contract_sha256", "bundle_seal_sha256")

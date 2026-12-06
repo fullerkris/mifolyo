@@ -5,6 +5,12 @@ MiFolyo is a community-first search and discussion platform. This repository cur
 - Built off of IonelPopJara's Moogle search engine stack for crawling, indexing, ranking, and querying web pages.
 - A Laravel based forum/community service scaffold for posts, comments, voting, reports, moderation, and search integration.
 
+## Documentation
+
+The [documentation guide](DOCUMENTATION.md) links the primary Obsidian status,
+roadmap and operational runbooks, plus the verified archive and historical replay
+instructions. Dated checkpoints below retain their original evidence scope.
+
 ## Search Engine Foundation
 
 The search stack is based on Moogle, an educational search engine inspired by early web architecture. It uses Redis for crawl queues and temporary pipeline data, MongoDB for indexed search data, PostgreSQL for MiFolyo application/community data, and Laravel for the query engine.
@@ -47,7 +53,7 @@ approved `ledger-claim-release-v1` case also **passes**: nine transitions,
 independently confirmed absent and its approval consumed. It ran on unchanged
 checkpoint `b4bda19`, published with all fourteen required CI checks passing and
 subsequently merged through PR #11 as tree-identical `9b6b8f9`. See the
-[claim/release result](docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md).
+[claim/release result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-claim-run-2026-09-23.md).
 The remaining M4-P3 bootstrap/ACL negative package is implemented and locally
 verified: 95 harness tests and independent Go/Lua race checks pass. Independent
 correctness/security reviews now both return GO with no actionable findings.
@@ -64,7 +70,7 @@ P01's scoped evidence review passed. The remaining twelve cases were then
 individually approved and run sequentially: **all PASS**, with 62 exact negative
 calls, seven measured positive controls, 368 ACL denials and independently
 verified cleanup. All approvals are consumed; **zero negative Redis cases remain
-unrun** in the package. See the [results and coverage](docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md).
+unrun** in the package. See the [results and coverage](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-negative-remainder-2026-09-24.md).
 The September 25 admission reconciliation and independent reviews accept
 **M4-P3 bootstrap readiness** within the frozen checkpoint scope. The full
 104-requirement/43-operation/52-variant M4 inventory is recorded. The reviewed
@@ -74,17 +80,17 @@ all fourteen protected checks passing. Its separately approved single real case
 lease expiry after worker termination. Correctness/security evidence reviews
 accepted the scoped result; all six credentials were revoked, all seven resources
 independently found absent, and its one-use approval consumed. See the
-[recovery result](docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md),
-[source review](docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md) and
-[image preparation](docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md).
+[recovery result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-run-2026-09-27.md),
+[source review](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-review-2026-09-27.md) and
+[image preparation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-recovery-preparation-2026-09-27.md).
 The bounded request lifecycle is now **accepted for its single real-run scope**:
 robots then document under one lease, 22 calls, 33 counters, first/document
 history, exact expiry and 46 authority denials. It ran once in 12,944 ms on
 merged `561774f`, after passing main CI and separate artifact/execution decisions.
 Independent correctness/security reviews accepted the evidence; six-role
 revocation, the 28-action journal and absence of all six resources were verified.
-Its approval is consumed. See the [request run](docs/crawl-jobs-v2-m4-request-run-2026-09-28.md)
-and [implementation/preparation checkpoint](docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md).
+Its approval is consumed. See the [request run](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-request-run-2026-09-28.md)
+and [implementation/preparation checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-request-lifecycle-2026-09-28.md).
 The positive-interval slice now has **accepted scoped real evidence** at published
 `7431599`, retained through merged PR #17, after all fourteen protected checks passed. Its single
 21,736-ms invocation verifies 24 calls, an exact 8-second group-first block,
@@ -93,8 +99,8 @@ Independent correctness/security reviews accept the result; six-role revocation,
 the original 33-action journal and exact six-resource absence pass. The initial
 approval expired unused; a separately approved renewal and execution decision
 preceded the run. The renewed approval is consumed. See the
-[positive-interval result](docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md) and
-[preparation checkpoint](docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md).
+[positive-interval result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-positive-run-2026-09-30.md) and
+[preparation checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-positive-interval-2026-09-29.md).
 PR #17 merged as `7da55b1` with tree continuity and passing main CI. The
 shared-group-capacity case has **accepted scoped real evidence** at executed
 `c381287`, preserved through result publication `c8c5ee2` and PR #18's merge as
@@ -107,15 +113,15 @@ The initial approval expired unused; explicit renewal and a separate execution
 decision preceded the run. The renewed approval is consumed. That checkpoint's
 reviewed scope covers 107 files, with 171 harness/21 script tests and 81 canonical race calls;
 selected arm64 preparation binds 74 image files/19 recipes. See the
-[shared-group result](docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md),
-[image preparation](docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md),
-[lifecycle checkpoint](docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md)
-and [offline foundation](docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md).
+[shared-group result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-run-2026-10-02.md),
+[image preparation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-preparation-2026-10-01.md),
+[lifecycle checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-lifecycle-2026-10-01.md)
+and [offline foundation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-capacity-2026-10-01.md).
 **PR #18 publication, merge and main-CI gates are complete.** The October 3
 squash merge has the same tree as reviewed `c8c5ee2`; all fourteen main-push checks
 pass, with 480 race roots accounted for (479 passes/one allowed optional skip),
 171 harness/21 script tests and 74-file/19-recipe image evidence. The
-[merge checkpoint](docs/evidence/m4-shared-group-merge-2026-10-03/README.md)
+[merge checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/evidence/m4-shared-group-merge-2026-10-03/README.md)
 retains the exact records. PR #19 subsequently merged documentation/CI cleanup as
 `e80d005`, with exact main CI verified and the historical branches archived.
 **`ledger-shared-group-cancellation-v1` now has accepted scoped real evidence** at
@@ -132,25 +138,25 @@ with the same tree as reviewed final head `4e699ec`. All fourteen required
 merged-main checks and twenty-three workflow jobs pass. Downloaded evidence
 verifies 480 Go roots, the final-source 183-test harness/21 scripts and 74 image
 files/all 20 recipes. See the
-[merge/main-CI checkpoint](docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md),
-[original source-publication CI](docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md) and
-[cancellation image preparation](docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md).
-See the [cancellation implementation checkpoint](docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md).
-The [source-review result](docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md)
+[merge/main-CI checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-merge-2026-10-07.md),
+[original source-publication CI](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-ci-2026-10-06.md) and
+[cancellation image preparation](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-preparation-2026-10-05.md).
+See the [cancellation implementation checkpoint](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-2026-10-05.md).
+The [source-review result](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-shared-group-cancellation-review-2026-10-05.md)
 retains the final-byte checks and the pre-/post-ACL-guard verification chronology.
 The first approval was refused before reservation when its full-budget window no
 longer fit. An explicitly approved renewal and separate execution decision then
 authorized one 14,130-ms run. Independent correctness/security reviews accept the
 result; six-role revocation, the original 28-action journal and exact six-resource
 absence pass. The renewed approval is consumed. See the
-[cancellation run/evidence](docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md).
+[cancellation run/evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md).
 The owner-selected C0 worktree now includes the
 owned-resource, bounded-stream and watchdog layer. Its 22-file package passes
 78 tests, with final correctness/security GO for continued implementation after
 remediation. Native runtime admission, oracle/client integration and full trial
 dispatch remain next; observer feasibility and D02 owner decisions remain open.
 Full M4 acceptance and application integration remain pending. The
-[Crawl Jobs V2 plan](docs/crawl-jobs-v2-plan.md) owns current progress. Historical
+[primary notebook status](DOCUMENTATION.md#current-status) owns current progress. Historical
 V1 commands below do not authorize another crawl.
 
 Current plan state: F1, F2, F4, and F6 are not started. F5's idempotency repair
@@ -158,8 +164,8 @@ passed protected PR #9 checks and merged; retained-data reconciliation and V2
 consumer integration remain separately gated.
 Render Stages 0, 1, and 2a are implemented but disabled. Stage 3 is not
 approved. Use the
-[parent remediation plan](docs/spider-render-remediation-plan-2026-09-01.md)
-and [Crawl Jobs V2 plan](docs/crawl-jobs-v2-plan.md) for current status and
+[primary roadmap and current delivery notes](DOCUMENTATION.md#current-status)
+for current status and
 gates.
 
 ### Future V2 release compatibility
@@ -178,7 +184,7 @@ operation and dual-read compatibility are prohibited. Root Compose builds
 remain local development artifacts and are not production release inputs.
 
 The legacy digest-env cutover is preserved only as historical V1 context in
-[`docs/immutable-pipeline-release-cutover.md`](docs/immutable-pipeline-release-cutover.md).
+[`docs/immutable-pipeline-release-cutover.md`](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md).
 Parent-plan Phase 6 and F3 milestones M6-M7 own its future replacement. For V2,
 the first successful `CJ2_START_REQUEST`, recorded before DNS, is the ordinary
 rollback boundary; Spider startup or first page publication is not.
@@ -189,9 +195,9 @@ The forum/community scaffold lives in `services/forum-engine` and provides the f
 
 Planning docs:
 
-- `docs/forum-service-architecture.md`
-- `docs/forum-service-implementation-plan.md`
-- `docs/forum-service-scaffold-checklist.md`
+- [`docs/forum-service-architecture.md`](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/forum-service-architecture.md)
+- [`docs/forum-service-implementation-plan.md`](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/forum-service-implementation-plan.md)
+- [`docs/forum-service-scaffold-checklist.md`](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/forum-service-scaffold-checklist.md)
 
 Supporting scripts:
 
@@ -200,7 +206,7 @@ Supporting scripts:
 - `scripts/smoke-forum.sh`
 
 Environment boundaries and production access policy are documented in
-`docs/environments.md`.
+[Environment Boundaries](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FDocumentation%2FEnvironment%20Boundaries).
 
 ## Historical V1 Baseline Test Procedure (Blocked)
 
@@ -221,7 +227,7 @@ not use the commands below against it; follow the linked parent and F3 plans for
 the blocked work and future documentation replacement.
 
 These reference commands are not an execution transcript. The
-[2026-08-18 report](docs/v1-baseline-crawl-test-report-2026-08-18.md) records 70
+[2026-08-18 report](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-report-2026-08-18.md) records 70
 enabled seeds and a strict FAIL. The later 67-enabled/3-disabled target below
 has not been accepted as a fresh retained baseline.
 
@@ -278,7 +284,7 @@ docker inspect \
 `mifolyo-v1-baseline-test-query-engine:local`; `query-engine` is the sole build
 owner and `query-assets` consumes that image. Recreate both services after a
 query image build and compare their running image IDs as required by
-`docs/v1-baseline-crawl-test-checklist.md`; a mutable tag alone does not prove
+[the archived V1 checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-checklist.md); a mutable tag alone does not prove
 that existing containers use the same image build.
 
 `/up` was HTTP/PHP liveness only, not dependency readiness. The historical
@@ -376,7 +382,7 @@ docker compose --project-name mifolyo-v1-baseline-test \
 
 Do not run the crawl or cleanup commands. Their V1 context, lifecycle,
 network-isolation, and verification details remain in the historical checklist
-and `docs/environments.md`.
+and [Environment Boundaries](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FDocumentation%2FEnvironment%20Boundaries).
 The query image's npm remediation record, deterministic build rule, and
 non-root asset ownership model are documented in
 `services/query-engine/README.md`.
@@ -456,7 +462,7 @@ guards.
 
 This subsection preserves the later, unexecuted 67-enabled/3-disabled V1 target
 for the 70-record catalog, not the recorded August 18 execution. The checklist remains at
-`docs/v1-baseline-crawl-test-checklist.md`; completing its old checkboxes does
+[the archived V1 checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-checklist.md); completing its old checkboxes does
 not permit execution. A future crawl requires the accepted V2 procedure and a
 new explicit authorization.
 
@@ -494,7 +500,7 @@ docker compose --profile crawl run --rm spider \
 Do not start the development Image Indexer for this baseline either. The current
 service has no outbound image fetch or decoder path and reconciles only
 Spider-authorized metadata. That implementation does not reactivate the
-historical procedure; see `docs/environments.md`.
+historical procedure; see [Environment Boundaries](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FDocumentation%2FEnvironment%20Boundaries).
 
 For a historical one-off development target, `STARTING_URL` was an explicit
 per-run override rather than a stack default. This command is not authorized:
@@ -569,7 +575,7 @@ docker compose --profile batch run --rm page-rank \
 ```
 
 The isolated baseline historically used the stricter procedure in
-`docs/v1-baseline-crawl-test-checklist.md` instead of the root Compose project;
+[the archived V1 checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-checklist.md) instead of the root Compose project;
 neither path grants current execution authority.
 
 The local spider identifies itself as `MiFolyoBot/1.0`. Its root Compose

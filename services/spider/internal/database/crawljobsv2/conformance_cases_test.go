@@ -291,10 +291,10 @@ func verifyContractDigestCase(t testing.TB, vector digestVectorCase) contractCas
 	var documentBytes []byte
 	switch input.Document.Kind {
 	case "path":
-		if input.Document.Value != "docs/crawl-jobs-v2.md" {
+		if input.Document.Value != canonicalDocumentID {
 			t.Fatalf("contract path %q is not the normative V2 document", input.Document.Value)
 		}
-		path := filepath.Join(fixtureRepositoryRoot(t), filepath.FromSlash(input.Document.Value))
+		path := canonicalDiskPath(t, canonicalDocumentPath)
 		var err error
 		documentBytes, err = os.ReadFile(path)
 		if err != nil {

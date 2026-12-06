@@ -3,7 +3,7 @@
 !services/spider/**
 !contracts/crawl-jobs-v2/digest-vectors.json
 !contracts/url-canonicalization/v1.json
-!docs/crawl-jobs-v2.md
+!contracts/crawl-jobs-v2/protocol.md
 !seeds/manual-seeds.csv
 !scripts/verify-crawl-jobs-v2-digests.py
 !scripts/crawl_jobs_v2_url.py

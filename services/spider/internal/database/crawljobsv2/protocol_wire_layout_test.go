@@ -20,7 +20,7 @@ func TestProtocolWireLayoutReviewedOracle(t *testing.T) {
 	if !ok {
 		t.Fatal("locate protocol document")
 	}
-	document, err := os.ReadFile(filepath.Join(filepath.Dir(file), "../../../../../docs/crawl-jobs-v2.md"))
+	document, err := os.ReadFile(filepath.Join(filepath.Dir(file), "../../../../../contracts/crawl-jobs-v2/protocol.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

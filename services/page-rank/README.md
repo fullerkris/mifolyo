@@ -1,11 +1,14 @@
 # PageRank
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 offline ranking job; outside F3.** PageRank is not a
 > Crawl Jobs V2 producer or consumer and is not in the F3 implementation path.
 > Its commands and image do not authorize a V2 run. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md).
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md).
 
 The PageRank service computes authority scores for searchable pages in MongoDB.
 It is a one-shot batch job, not a long-running or horizontally scaled service.
@@ -80,14 +83,14 @@ on internal networks.
 The service-level Compose file is a current V1 deployment artifact. The
 PageRank image remains digest-pinned, but its validation alongside the legacy
 page/image pipeline does not make PageRank a Crawl Jobs V2 participant. The
-[legacy cutover runbook](../../docs/immutable-pipeline-release-cutover.md)
+[legacy cutover runbook](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md)
 records the retired V1 procedure for historical interpretation only; it is not
 current deployment or publication authorization.
 
 A future V2 release must use one exact reviewed compatibility manifest plus
 every image field and contract, Lua source-set, guard-core, and commit-guard
 artifact required by the
-[Crawl Jobs V2 contract](../../docs/crawl-jobs-v2.md) and F3 plan. Those
+[Crawl Jobs V2 contract](../../contracts/crawl-jobs-v2/protocol.md) and F3 plan. Those
 authorities determine exact membership; do not derive it from this README. The
 future ordinary rollback boundary is the first successful
 `CJ2_START_REQUEST`, recorded before DNS.
@@ -108,7 +111,7 @@ alternate repositories, wrong services, and malformed digests are rejected.
 ## Historical V1 isolated baseline run
 
 The following command is retained as V1 protocol context from
-`docs/v1-baseline-crawl-test-checklist.md`; it is not authorization to rerun the
+[the archived V1 checklist](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/v1-baseline-crawl-test-checklist.md); it is not authorization to rerun the
 failed baseline. The old local path used the isolated Compose project's
 `ranking` profile:
 

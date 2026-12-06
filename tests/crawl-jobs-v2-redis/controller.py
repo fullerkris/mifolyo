@@ -157,7 +157,7 @@ def command(argv, data=b"", timeout=30):
 
 
 def scope_paths():
-    return ["docs/crawl-jobs-v2.md", "contracts/crawl-jobs-v2/digest-vectors.json",
+    return ["contracts/crawl-jobs-v2/protocol.md", "contracts/crawl-jobs-v2/digest-vectors.json",
             "scripts/generate-crawl-jobs-v2-bundle.py",
             "services/spider/internal/database/crawljobsv2/script_bundle_generated.go",
             *["tests/crawl-jobs-v2-redis/" + name for name in case.FILES],

@@ -1,13 +1,16 @@
 # Indexer
 
+Current status and runbooks: [primary Obsidian notes](../../DOCUMENTATION.md).
+Dated reports below retain their historical scope.
+
 > [!IMPORTANT]
 > **Status — current V1 downstream consumer.** The queue and deployment
 > procedures below describe V1 only. F3 runtime/consumer integration has not
 > started; the complete, dormant M3 Lua bundle provides no Indexer wiring.
 > Local M3 verification is not protected-PR acceptance. This README does not
 > authorize Crawl Jobs V2 operation. See the
-> [parent remediation plan](../../docs/spider-render-remediation-plan-2026-09-01.md)
-> and [F3 implementation plan](../../docs/crawl-jobs-v2-plan.md) for the published
+> [parent remediation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/spider-render-remediation-plan-2026-09-01.md)
+> and [F3 implementation plan](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-plan.md) for the published
 > M3 checkpoint and the pending M4 protocol/fixture clarifications and approval.
 
 The Indexer is a core service in the Moogle search engine pipeline. Its job is to process crawled web pages from the Spider, extract and index relevant data, and store it in MongoDB for fast retrieval by other services. The Indexer builds the inverted index, manages metadata, and prepares data for ranking and querying.
@@ -157,7 +160,7 @@ the exact
 `MIFOLYO_INDEXER_IMAGE=ghcr.io/fullerkris/mifolyo/indexer@sha256:<64 lowercase
 hex>` reference from the reviewed release digest artifact. This queue protocol
 does not permit a rolling or mixed-version deployment. The
-[legacy cutover runbook](../../docs/immutable-pipeline-release-cutover.md)
+[legacy cutover runbook](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/immutable-pipeline-release-cutover.md)
 records the retired V1 procedure for historical interpretation only; do not use
 it as current deployment authorization. Root Compose remains the local
 source-build path.
@@ -165,7 +168,7 @@ source-build path.
 A future V2 release must use one exact reviewed compatibility manifest plus
 every image field and contract, Lua source-set, guard-core, and commit-guard
 artifact required by the
-[Crawl Jobs V2 contract](../../docs/crawl-jobs-v2.md) and F3 plan. Those
+[Crawl Jobs V2 contract](../../contracts/crawl-jobs-v2/protocol.md) and F3 plan. Those
 authorities own exact membership; do not infer it from the V1 procedure. Its
 ordinary rollback boundary is the first successful `CJ2_START_REQUEST`,
 recorded before DNS. No V2 Indexer startup or acknowledgment procedure is

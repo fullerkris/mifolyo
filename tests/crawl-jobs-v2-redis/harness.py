@@ -180,7 +180,7 @@ def operation_inventory(operations: tuple) -> list[dict]:
 
 def requirement_inventory() -> list[dict]:
     """Retain each section-17 requirement verbatim and hash it; never claim tests."""
-    text = (ROOT / "docs/crawl-jobs-v2.md").read_text(encoding="utf-8")
+    text = (ROOT / "contracts/crawl-jobs-v2/protocol.md").read_text(encoding="utf-8")
     section = text.split("## 17. Required tests and acceptance evidence\n", 1)[1].split("## 18.", 1)[0]
     rows, current, subsection = [], [], "17"
 

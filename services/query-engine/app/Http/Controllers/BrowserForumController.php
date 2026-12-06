@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ForumApi;
 use App\Support\SearchContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BrowserForumController extends Controller
@@ -45,6 +46,7 @@ class BrowserForumController extends Controller
             'title' => ['required', 'string', 'max:300'],
             'body' => ['nullable', 'string', 'max:50000'],
             'source_url' => ['required', 'url:http,https', 'max:2048'],
+            'community_slug' => ['sometimes', 'required', 'string', Rule::in(array_keys(config('topics')))],
         ]);
         $request->session()->put('forum_thread_draft', $input);
         $context = SearchContext::parameters($request);

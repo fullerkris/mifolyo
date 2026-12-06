@@ -1,0 +1,414 @@
+{
+  "plan_date": "2026-11-30",
+  "capture_utc": "2026-12-01T01:34:31.170198+00:00",
+  "main": {
+    "commit": "78602b809f329e545f281d881cb7e6b6954ca44d",
+    "tree": "a3a878ba0323c535270d003a3d8b241f1a2449a5"
+  },
+  "owner_decisions": {
+    "recorded_for_plan_date": "2026-11-30",
+    "source_export": "Owner authorized read-only source-only SSH export from /home/moogleMain/mifolyo, excluding live secrets, database contents and runtime data.",
+    "release_target": {
+      "selected": "Preserve deployed layout (Recommended)",
+      "meaning": "Retain production data/configuration contracts; bring over useful startup checks and add onboarding migration/topic seeding."
+    },
+    "next_milestone": {
+      "selected": "Operator rehearsal first (Recommended)",
+      "meaning": "Prepare and verify the application release locally; keep SMTP and beta access decisions for the following milestone."
+    },
+    "implementation_status": "Next work package P1; this checkpoint completes reconciliation and release planning.",
+    "c0_runtime": "paused"
+  },
+  "deployed_checkout": {
+    "observation": "Read-only SSH source provenance, 2026-12-01 UTC",
+    "repository": "/home/moogleMain/mifolyo",
+    "head": "e8a0a415ac2b370319cd57f4c5262ce616a536fb",
+    "branch": "main",
+    "status_before_and_after_export": [
+      " M docs/environments.md",
+      "?? docs/production.md",
+      "?? scripts/docker/php-production.Dockerfile",
+      "?? scripts/docker/production-postgres-init.sh",
+      "?? scripts/docker/production.Caddyfile",
+      "?? scripts/docker/production.compose.yml",
+      "?? scripts/production-backup.sh",
+      "?? scripts/production-forum-init.php",
+      "?? scripts/production.sh"
+    ],
+    "compose_source_label_on_all_eight_containers": "/home/moogleMain/mifolyo/scripts/docker/production.compose.yml",
+    "running_application_tags": {
+      "query-engine": "mifolyo-production-query:20261108-e8a0a41",
+      "forum-engine": "mifolyo-production-forum:20261108-e8a0a41"
+    },
+    "container_image_ids": {
+      "gateway": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+      "query-assets": "sha256:222ccf418c1671709f23651059144b42e910e6b7d3165ea90f15f03b39a97572",
+      "forum-assets": "sha256:43f3c3e9c58483e5c63e27d01a848a1e50fc8de951a0d6ed94cad46271542d5e",
+      "query-engine": "sha256:222ccf418c1671709f23651059144b42e910e6b7d3165ea90f15f03b39a97572",
+      "forum-engine": "sha256:43f3c3e9c58483e5c63e27d01a848a1e50fc8de951a0d6ed94cad46271542d5e",
+      "postgres": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+      "redis": "sha256:c5d34a98396a4775e223c74e929162c35c5a2182901ba26b50ade939941ce14b",
+      "mongo": "sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4"
+    },
+    "app_asset_image_pairs_match": true,
+    "scope": "Host checkout export and selective container metadata; not a full running-image source binding or a fresh health/backup/restore assessment.",
+    "remote_writes": false,
+    "collection_attempts": [
+      {
+        "method": "Initial heredoc inventory",
+        "result": "FAILED: SSH heredoc handling; Python NameError; no host writes"
+      },
+      {
+        "method": "Single-line inventory",
+        "result": "PASS"
+      },
+      {
+        "method": "Detailed export command",
+        "result": "REJECTED: command exceeds SSH tool's 1000-character limit"
+      },
+      {
+        "method": "Short allowlisted export",
+        "result": "PASS: nine exact source files"
+      }
+    ]
+  },
+  "deployed_files": [
+    {
+      "path": "docs/environments.md",
+      "bytes": 25774,
+      "mode": 420,
+      "sha256": "b34f3a535bde636554110690bce749731bed7791b9a489527a0f6c7d9e439b0f"
+    },
+    {
+      "path": "docs/production.md",
+      "bytes": 6298,
+      "mode": 420,
+      "sha256": "6c7198bddddc9ba423d7c95058ac78022754d36ba6cbec4143544aa10f51de91"
+    },
+    {
+      "path": "scripts/docker/php-production.Dockerfile",
+      "bytes": 1545,
+      "mode": 420,
+      "sha256": "7bc7bcdd45ced573e672c91dbe2e4e2d69ae0d4ac65d72eb1618ad88580899e6"
+    },
+    {
+      "path": "scripts/docker/production-postgres-init.sh",
+      "bytes": 249,
+      "mode": 420,
+      "sha256": "b0f1fba2acc9cc77c70c1251aa46729ae27247b46d1c4db94ca39c2aaf4d4c9a"
+    },
+    {
+      "path": "scripts/docker/production.Caddyfile",
+      "bytes": 862,
+      "mode": 420,
+      "sha256": "86a3b5a9cebb3bf7f13061a68ef3f20027dc7617554f80ed0d3b45c0aff8527a"
+    },
+    {
+      "path": "scripts/docker/production.compose.yml",
+      "bytes": 6240,
+      "mode": 420,
+      "sha256": "3dba1680fe1474a09f1767d82215f7278b5711c65eb565967011699047c43d9f"
+    },
+    {
+      "path": "scripts/production-backup.sh",
+      "bytes": 1924,
+      "mode": 420,
+      "sha256": "1ac2cc4cf71bfd7a454bccc42bc03a4909c82795d3ff197754fc4853dcb72411"
+    },
+    {
+      "path": "scripts/production-forum-init.php",
+      "bytes": 622,
+      "mode": 420,
+      "sha256": "9f8ef81263b77f7b058a4e5d6e4711d0dd41e068c750cccba4309a7cf7a2b349"
+    },
+    {
+      "path": "scripts/production.sh",
+      "bytes": 339,
+      "mode": 420,
+      "sha256": "a999a0ec60a53f5fb328bf52077615a41ac6ebeb6b33650742b22877c8f93d42"
+    }
+  ],
+  "published_sources": {
+    "preparation": {
+      "branch": "feature/production-deploy-2026-11-01",
+      "head": "d37fe91d49e3a59392401a38d1300b434c9fdfe7",
+      "merge_base": "9a5b7625c640c6a4d3678378aed1549821a429b3",
+      "files": [
+        {
+          "path": "docs/production-deployment-2026-11-01.md",
+          "bytes": 6234,
+          "mode": "100644",
+          "sha256": "3a0f7eabc104d90861ccb83a91f236d1aed7e76f02d5cf887ec6155a35fd76ee"
+        },
+        {
+          "path": "docs/production-deployment.md",
+          "bytes": 6271,
+          "mode": "100644",
+          "sha256": "074292f84e2c5cd238e70a63abfbd9f16afe64d915f78eaaa5bb65560f0bc5ea"
+        },
+        {
+          "path": "scripts/docker/php-production.Dockerfile",
+          "bytes": 1545,
+          "mode": "100644",
+          "sha256": "7bc7bcdd45ced573e672c91dbe2e4e2d69ae0d4ac65d72eb1618ad88580899e6"
+        },
+        {
+          "path": "scripts/docker/production-postgres-backup.sh",
+          "bytes": 508,
+          "mode": "100644",
+          "sha256": "16313ec9b6880fe0328f51a869912ff1a5d878e9cd0bc1ff11d6690a60f9aab7"
+        },
+        {
+          "path": "scripts/docker/production-postgres-init.sh",
+          "bytes": 249,
+          "mode": "100644",
+          "sha256": "b0f1fba2acc9cc77c70c1251aa46729ae27247b46d1c4db94ca39c2aaf4d4c9a"
+        },
+        {
+          "path": "scripts/docker/production.Caddyfile",
+          "bytes": 862,
+          "mode": "100644",
+          "sha256": "86a3b5a9cebb3bf7f13061a68ef3f20027dc7617554f80ed0d3b45c0aff8527a"
+        },
+        {
+          "path": "scripts/docker/production.compose.yml",
+          "bytes": 5709,
+          "mode": "100644",
+          "sha256": "05fd3af27530a327a1d5c4a465f8f7d7273b066239ca839f78700d209e2d39b3"
+        },
+        {
+          "path": "scripts/docker/production.env.example",
+          "bytes": 388,
+          "mode": "100644",
+          "sha256": "81a035e4157abf6b1a90af4fa70e6171bee514e28cfed199b3eb41f50b0713cf"
+        },
+        {
+          "path": "services/forum-engine/database/seeders/ProductionCommunitySeeder.php",
+          "bytes": 517,
+          "mode": "100644",
+          "sha256": "920b8ac0ef386f0c0ff9b7b1e98b20da2ae8926bb1e8f083d0165a37f22b5618"
+        }
+      ]
+    },
+    "startup": {
+      "branch": "feature/environment-startup-scripts",
+      "head": "5de41fa19e82ac673cf77e988d193a476d12f4e8",
+      "merge_base": "e8a0a415ac2b370319cd57f4c5262ce616a536fb",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 30018,
+          "mode": "100644",
+          "sha256": "0bf88dc31a17a13977a955ea00d38d6ba91bde9ad5b66b95aacb4467a5278fee"
+        },
+        {
+          "path": "docs/environment-scripts.md",
+          "bytes": 10755,
+          "mode": "100644",
+          "sha256": "a1abc72b20ae06ffb52664059841cc1897ed07cb53c54fcfef61cdc7b0feffe3"
+        },
+        {
+          "path": "scripts/docker/production-mongo-init.js",
+          "bytes": 251,
+          "mode": "100644",
+          "sha256": "a21edd93984e3efe4ef07b270686ed2940cfd95b5f7640345aee2d8c210f1a6d"
+        },
+        {
+          "path": "scripts/docker/production.Caddyfile",
+          "bytes": 458,
+          "mode": "100644",
+          "sha256": "25d9bb83f67d089f9ff7db61ab213e12952843ad91e35f286383c93450172b88"
+        },
+        {
+          "path": "scripts/docker/production.compose.yml",
+          "bytes": 6579,
+          "mode": "100644",
+          "sha256": "a10b6c90797dd8b73519758266b941f9f518234c0af4602bb8928fe56d112e2b"
+        },
+        {
+          "path": "scripts/docker/production.env.example",
+          "bytes": 844,
+          "mode": "100644",
+          "sha256": "05c787f0db8845e25c0fd6c70e088d2059cdfbdd0a8d9d031bd2ff8a303b1c67"
+        },
+        {
+          "path": "scripts/docker/search-ui-staging.compose.yml",
+          "bytes": 5722,
+          "mode": "100644",
+          "sha256": "52c5fb595917e0bc5bb152c2c33a295bf8d97ce36a96c4d0f10dd98d3f92893d"
+        },
+        {
+          "path": "scripts/lib/environment.sh",
+          "bytes": 1179,
+          "mode": "100644",
+          "sha256": "3f106bed168016e471d7e0082ec08a041c39c80f9b29421bde155923258ae968"
+        },
+        {
+          "path": "scripts/production-env.sh",
+          "bytes": 5648,
+          "mode": "100755",
+          "sha256": "6f10e39381f2085b52ca03d00785b7690cb00d5e516538c5aeacc1349a73d25c"
+        },
+        {
+          "path": "scripts/search-ui-staging-seed.php",
+          "bytes": 8816,
+          "mode": "100644",
+          "sha256": "012e2c8f7726b87cc87d97214930a88d92f5088bb40869721f3ba881dfd4a6fd"
+        },
+        {
+          "path": "scripts/test-env.sh",
+          "bytes": 3717,
+          "mode": "100755",
+          "sha256": "3522332d6d2d87045591eb995cd38f44707523fa197eb3ded8ea90198393c05b"
+        },
+        {
+          "path": "scripts/tests/production-smoke.php",
+          "bytes": 3033,
+          "mode": "100644",
+          "sha256": "20f44ea860651987696e7b3c401d0b7ca6e80991aedd628ef5c88bf902fdc920"
+        },
+        {
+          "path": "scripts/tests/test_environment_scripts.py",
+          "bytes": 10956,
+          "mode": "100644",
+          "sha256": "95a8dee4df51229f096c5c2f1fcb699741740ff491cc7e866fac9b2fc6f09e5e"
+        },
+        {
+          "path": "scripts/validate-production-config.py",
+          "bytes": 3241,
+          "mode": "100644",
+          "sha256": "b90e4092ab102bc72d8255044fbfa4eb6907e582ab54db6030c38aecf6afc68f"
+        },
+        {
+          "path": "services/forum-engine/Dockerfile.production",
+          "bytes": 1153,
+          "mode": "100644",
+          "sha256": "6762d1fbe9026feb45c1691ad5573ad8c365f8883678c239dc5e5dff09f7a339"
+        }
+      ]
+    }
+  },
+  "common_files": {
+    "deployed_vs_preparation": [
+      {
+        "path": "scripts/docker/php-production.Dockerfile",
+        "identical": true
+      },
+      {
+        "path": "scripts/docker/production-postgres-init.sh",
+        "identical": true
+      },
+      {
+        "path": "scripts/docker/production.Caddyfile",
+        "identical": true
+      },
+      {
+        "path": "scripts/docker/production.compose.yml",
+        "identical": false
+      }
+    ],
+    "deployed_vs_startup": [
+      {
+        "path": "scripts/docker/production.Caddyfile",
+        "identical": false
+      },
+      {
+        "path": "scripts/docker/production.compose.yml",
+        "identical": false
+      }
+    ],
+    "preparation_vs_startup": [
+      {
+        "path": "scripts/docker/production.Caddyfile",
+        "identical": false
+      },
+      {
+        "path": "scripts/docker/production.compose.yml",
+        "identical": false
+      },
+      {
+        "path": "scripts/docker/production.env.example",
+        "identical": false
+      }
+    ]
+  },
+  "infrastructure": {
+    "observation": "Read-only Docker image metadata, 2026-12-01 UTC",
+    "platform": "linux/amd64",
+    "images": {
+      "mongo": {
+        "tag": "mongo:7",
+        "image_id": "sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4",
+        "repository_digest": "mongo@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4"
+      },
+      "postgres": {
+        "tag": "postgres:16-alpine",
+        "image_id": "sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139",
+        "repository_digest": "postgres@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+      },
+      "redis": {
+        "tag": "redis:7-alpine",
+        "image_id": "sha256:c5d34a98396a4775e223c74e929162c35c5a2182901ba26b50ade939941ce14b",
+        "repository_digest": "redis@sha256:c5d34a98396a4775e223c74e929162c35c5a2182901ba26b50ade939941ce14b"
+      },
+      "caddy": {
+        "image_id": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "repository_digest": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9"
+      }
+    },
+    "scope": "Current image metadata; patch-version interrogation and candidate runtime acceptance remain release work."
+  },
+  "checks": {
+    "compose_renderings": 3,
+    "bash_syntax_files": 8,
+    "php_syntax_files": 4,
+    "unchanged_startup_offline_tests_passed": 15,
+    "individual_merges": "both conflict-free",
+    "combined_published_source_conflicts": [
+      "scripts/docker/production.Caddyfile",
+      "scripts/docker/production.compose.yml",
+      "scripts/docker/production.env.example"
+    ],
+    "shellcheck": "not run: not installed on this Mac",
+    "production_rehearsal": "pending implementation of the selected contract"
+  },
+  "evidence_root": "/Users/kfuller/Documents/MiFolyo-Backups/20261201T013202Z-production-source-reconciliation",
+  "input_bundle": {
+    "path": "reconciliation-inputs.bundle",
+    "bytes": 8094054,
+    "sha256": "8194e9c971ec23a4f2bbe20f2fecc4846cf8ffc35ad0903d3c2af425903b98c8",
+    "independent_restore": "PASS"
+  },
+  "host_only_source_archive": {
+    "verified_at": "2026-12-01T01:45:24.470034+00:00",
+    "status": "PASS",
+    "archive": "deployed-source.tar.gz",
+    "bytes": 15964,
+    "sha256": "ec1e721ea7def0f51748515fa9cb0a374ad1bc4795ec85377e445aff5ba2ded3",
+    "independently_restored_files": 9,
+    "file_bytes_and_modes_match": true
+  },
+  "reports": {
+    "source-capture.json": {
+      "sha256": "03672d217912d46deb5e46c0533f8fa48d789eecef68a98b273450bdd6da8195"
+    },
+    "comparison-verification.json": {
+      "sha256": "9b698682f5c0922f90749f79c497efa8628650cc8937a90b7e7f8ddd2f0b9836"
+    },
+    "combined-source-merge-analysis.json": {
+      "sha256": "43a8a689209b90ddc27aeed680dff07425dfb18162dc0335966c77f485e3f186"
+    },
+    "host-source-binding.json": {
+      "sha256": "6b2beaa57d0a8bdeaf43958905106e001c082bac3bc73db6b1ff3cfb2dd92404"
+    },
+    "infrastructure-image-identities.json": {
+      "sha256": "379370fa78eb4892aac3e653b72929e8ba48567d501756ddd84f5818c274fae4"
+    },
+    "owner-decisions.json": {
+      "sha256": "dd8e5cab96bfe5e1f6a0dcf953030bde9eaf8601f946ee41dfd1f65390104a8e"
+    },
+    "deployed-source-archive.json": {
+      "sha256": "c80c782fbb6abf57f570e1f338a5bdb5c59bc09cb44b88caa85e5af5445c24c0"
+    }
+  }
+}

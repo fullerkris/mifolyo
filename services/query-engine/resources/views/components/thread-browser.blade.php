@@ -7,6 +7,10 @@
         <label for="{{ $prefix }}-sort" data-thread-sort-label hidden>Sort <select id="{{ $prefix }}-sort" data-thread-sort><option value="top">Top</option><option value="new">Newest</option></select></label>
     </div>
     <div class="mf-thread-status" role="status" aria-live="polite" data-thread-status>Enable JavaScript to load community discussions.</div>
+    <div class="mf-discussion-empty" data-thread-empty hidden>
+        <p>What makes this source useful? Is there a claim worth checking? A specific question and a link to evidence are a good place to start.</p>
+        <a class="mf-text-link" data-topic-browse href="{{ route('topics', $searchContext) }}">Explore discussions by topic →</a>
+    </div>
     <button type="button" class="mf-button mf-secondary" data-thread-retry hidden>Try again</button>
     <div class="mf-thread-list" data-thread-list></div>
     <nav class="mf-thread-pagination" aria-label="Discussion pages" data-thread-pagination hidden>
@@ -27,6 +31,8 @@
             @if ($searchReturn)<input type="hidden" name="from" value="{{ $searchReturn }}">@endif
             <input type="hidden" name="source_url" value="{{ $sourceUrl }}">
             <p>Attach your question or perspective to this source.</p>
+            <label for="{{ $prefix }}-topic">Discussion topic</label>
+            <select id="{{ $prefix }}-topic" name="community_slug">@foreach (config('topics') as $slug => $name)<option value="{{ $slug }}" @selected(($draft['community_slug'] ?? config('services.forum.default_community_slug')) === $slug)>{{ $name }}</option>@endforeach</select>
             <label for="{{ $prefix }}-title">Discussion title</label>
             <input id="{{ $prefix }}-title" name="title" type="text" maxlength="300" placeholder="What should people discuss?" value="{{ $draft['title'] ?? '' }}" required>
             <label for="{{ $prefix }}-body">Body <span>optional</span></label>
@@ -37,4 +43,5 @@
         </form>
     </details>
     @endif
+    <p class="mf-thread-guidelines"><a class="mf-text-link" data-thread-guidelines href="{{ route('guidelines', ['return_to' => \App\Services\ForumApi::returnTo(request()->getRequestUri())]) }}">Community guidelines</a> · Be specific, cite evidence, and critique ideas rather than people.</p>
 </section>

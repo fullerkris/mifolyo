@@ -153,7 +153,7 @@ test('sign-in, thread creation, nested replies and expired-session drafts persis
         expect(response.request().headers()['x-csrf-token']).toBeTruthy();
         await page.getByRole('link', { name: 'Open your conversation →' }).click();
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-        await expect(page.getByText('No replies yet. Add the first perspective.')).toBeVisible();
+        await expect(page.getByText('No replies yet. Add the first perspective: point to useful evidence, ask about a claim, or explain a limitation of the source.', { exact: true })).toBeVisible();
         const csrfRejected = await page.request.post(`/threads/${thread.id}/comments`, { data: { body: 'CSRF must reject this' }, headers: { Accept: 'application/json' } });
         expect(csrfRejected.status()).toBe(419);
         await page.getByLabel('Your reply').fill('A root perspective from the browser.');

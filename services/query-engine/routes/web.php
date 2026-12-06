@@ -8,6 +8,7 @@ use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\QuerySearchController;
 use App\Http\Controllers\ThreadPageController;
 use App\Http\Controllers\ThreadVoteController;
+use App\Http\Controllers\TopicPageController;
 use App\Http\Middleware\FuzzySearch;
 use App\Http\Middleware\StoreSearchTerm;
 use Illuminate\Http\Request;
@@ -18,6 +19,11 @@ use Illuminate\Validation\Rule;
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/guidelines', function (Request $request) {
+    return view('guidelines', ['returnTo' => \App\Services\ForumApi::returnTo($request->query('return_to'))]);
+})->name('guidelines');
+Route::get('/topics', [TopicPageController::class, 'index'])->middleware('throttle:60,1,topic-read')->name('topics');
 
 Route::get('/sign-in', [ForumAccountController::class, 'form'])->name('account.sign-in');
 Route::post('/sign-in', [ForumAccountController::class, 'authenticate'])->middleware('throttle:10,1,forum-auth')->name('account.sign-in.submit');
@@ -31,6 +37,7 @@ Route::post('/forgot-password', [PasswordRecoveryController::class, 'send'])->mi
 Route::get('/reset-password', [PasswordRecoveryController::class, 'form'])->name('account.password.reset');
 Route::post('/reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:5,1,account-reset')->name('account.password.update');
 Route::get('/account', [AccountSettingsController::class, 'show'])->name('account.show');
+Route::put('/account/interests', [AccountSettingsController::class, 'interests'])->middleware('throttle:10,1,account-interests')->name('account.interests');
 Route::delete('/account', [AccountSettingsController::class, 'destroy'])->middleware('throttle:5,1,account-delete')->name('account.destroy');
 Route::get('/threads/{thread}', [ThreadPageController::class, 'show'])->whereNumber('thread')->name('threads.show');
 Route::post('/threads/{thread}/comments', [ThreadPageController::class, 'comment'])->whereNumber('thread')->middleware('throttle:30,1,forum-write')->name('threads.comment');

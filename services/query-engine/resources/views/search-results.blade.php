@@ -31,10 +31,11 @@
                     <div class="mf-empty-state">
                         <x-search-icon />
                         <h2>{{ $query === '' ? 'Start with a search' : ($total > 0 ? 'No results on this page' : 'No results found') }}</h2>
-                        <p>{{ $total > 0 ? 'Go back to the first page to explore the available results.' : 'Try a different phrase or fewer words. You can edit your search above.' }}</p>
+                        <p>{{ $total > 0 ? 'Go back to the first page to explore the available results.' : ($query === '' ? 'Enter a topic, a question, or a few keywords in the search box above.' : 'No indexed pages matched this search. Check the spelling, try a broader phrase, or use fewer words in the search box above.') }}</p>
                         @if ($total > 0)
                             <a class="mf-button mf-primary" href="{{ request()->url().'?'.http_build_query(['q' => $originalQuery ?? $query, 'page' => 1], '', '&', PHP_QUERY_RFC3986) }}">Back to first page</a>
                         @endif
+                        @if ($total === 0)<a class="mf-button mf-secondary" href="{{ route('topics', ['from' => \App\Support\SearchContext::url(request()->getRequestUri())]) }}">Explore discussions by topic</a>@endif
                     </div>
                 @endif
                 <x-pagination-bar :total-results="$total" />

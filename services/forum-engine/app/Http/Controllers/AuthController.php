@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -23,7 +24,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'],
         ]);
-        $user->forceFill(['onboarding_started_at' => now()])->save();
+        $user->forceFill(['onboarding_started_at' => now(), 'interests' => $validated['interests'] ?? []])->save();
 
         return response()->json($this->authenticatedPayload($user), 201);
     }
@@ -49,7 +50,10 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'data' => $request->user()->toArray() + ['onboarding' => $request->user()->onboardingState()],
+            'data' => array_merge($request->user()->toArray(), [
+                'onboarding' => $request->user()->onboardingState(),
+                'interests' => $request->user()->interests ?? [],
+            ]),
         ])->header('Cache-Control', 'private, no-store');
     }
 
@@ -88,6 +92,23 @@ class AuthController extends Controller
         ]);
     }
 
+    public function interests(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'interests' => ['present', 'array', 'list', 'max:3'],
+            'interests.*' => ['required', 'string', 'distinct:strict', Rule::in(array_keys(config('topics')))],
+        ]);
+        DB::transaction(function () use ($request, $input): void {
+            $user = User::query()->lockForUpdate()->find($request->user('api')->id);
+            abort_unless($user && $user->api_token && $request->bearerToken()
+                && hash_equals($user->api_token, hash('sha256', $request->bearerToken()))
+                && ! $user->api_token_expires_at?->isPast(), 401);
+            $user->forceFill(['interests' => $input['interests']])->save();
+        }, 3);
+
+        return response()->json(['data' => ['interests' => $input['interests']]])->header('Cache-Control', 'private, no-store');
+    }
+
     public function refresh(Request $request): JsonResponse
     {
         return DB::transaction(function () use ($request): JsonResponse {
@@ -106,7 +127,7 @@ class AuthController extends Controller
 
         return [
             'data' => [
-                'user' => $user->fresh()->toArray() + ['onboarding' => $user->onboardingState()],
+                'user' => $user->fresh()->toArray() + ['onboarding' => $user->onboardingState(), 'interests' => $user->interests ?? []],
                 'token' => $token,
                 'token_type' => 'Bearer',
                 'expires_at' => $user->api_token_expires_at?->toJSON(),

@@ -21,8 +21,9 @@
             <div class="mf-empty-state">
                 <x-search-icon name="image" />
                 <h2>{{ trim($displayQuery) === '' ? 'Start with an image search' : ($total > 0 ? 'No images on this page' : 'No images found') }}</h2>
-                <p>{{ $total > 0 ? 'Return to the first page to browse the available images.' : 'Try a different phrase or fewer words. You can switch to Web to explore indexed pages.' }}</p>
+                <p>{{ $total > 0 ? 'Return to the first page to browse the available images.' : (trim($displayQuery) === '' ? 'Enter a subject or a few descriptive words in the search box above.' : 'No indexed images matched this search. Try fewer or broader words, or look for pages about the same subject.') }}</p>
                 @if ($total > 0)<a class="mf-button mf-primary" href="{{ route('search.images', $parameters) }}">Back to first page</a>@endif
+                @if ($total === 0 && trim($displayQuery) !== '')<a class="mf-button mf-secondary" href="{{ route('search', ['q' => $displayQuery]) }}">Search the web for this subject</a>@endif
             </div>
         @endif
         <x-pagination-bar :total-results="$total" :parameters="$parameters" label="Image result pages" />

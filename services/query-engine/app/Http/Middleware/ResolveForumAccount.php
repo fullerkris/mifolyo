@@ -34,7 +34,7 @@ class ResolveForumAccount
                 app(Onboarding::class)->complete($request, 'discuss');
             }
         }
-        if ($request->is('forgot-password', 'reset-password', 'account')) {
+        if ($request->is('forgot-password', 'reset-password', 'account', 'account/*')) {
             $response->headers->set('Referrer-Policy', 'no-referrer');
         }
 

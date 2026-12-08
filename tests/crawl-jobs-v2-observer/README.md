@@ -163,6 +163,52 @@ name collisions. The dependency model uses RUNPATH precedence, resolves director
 links and refuses active legacy RPATH or ambiguous library candidates; dynamic
 loader execution and broader loader search behavior remain native acceptance work.
 
+### Native host preflight (C0-ARCH-05)
+
+Run on a proposed **native Linux host**, choosing its matching architecture and
+the same local Docker endpoint used by the runtime adapter:
+
+```sh
+python3 -B scripts/preflight-crawl-jobs-v2-native-host.py --architecture aarch64
+# On native x64 instead:
+python3 -B scripts/preflight-crawl-jobs-v2-native-host.py --architecture x86_64
+```
+
+The preflight reads fixed Linux observations and public collector-path metadata.
+Its plugin-free `engine_metadata.py` transport permits only HTTP `GET /info` and
+`GET /version` through `/var/run/docker.sock`. It does not launch the Docker CLI,
+read client configuration/credentials, inherit proxy/header settings, resolve DNS
+or start subprocesses. Kernel and selected daemon observations are sampled twice.
+
+HTTP headers are capped at 8 KiB / 64 fields, the private response body at 256 KiB,
+and total wire data/chunk count are bounded under a shared deadline. Content-length,
+simple chunked and close-delimited JSON responses are supported. Ambiguous framing,
+redirects, compression, trailers, extra data and incomplete/late closure reject.
+Unselected API fields, including possible proxy configuration, are discarded in
+memory; only checked selected metadata is exported. Raw response/error bodies are
+not logged, and sockets close on successful and failed reads.
+
+The bounded JSON report retains unavailable observations and known blockers:
+non-native ABI, changed kernel/daemon identity, nonzero Yama scope, missing cgroup
+controllers/limits, unsupported confinement or namespace mapping, missing local
+Docker socket and absent collector paths. Collector-path presence is only
+`PRESENT_UNVERIFIED`; installation, source integrity and authentication still need
+verification. The probe never falls back to Podman or another endpoint.
+
+Exit 1 means `BLOCKED`. Exit 0 means only `HOST_CANDIDATE`, with explicit pending
+obligations and `host_admitted=false`, `execution_authorized=false`,
+`runtime_evidence=false`. Matching architecture/kernel-release metadata does not
+prove daemon/collector kernel and namespace placement. Live image/actor admission,
+whole-trial confinement, hardware breakpoints, timing, failure cases and independent
+cleanup remain required. Injected probes are labelled simulated.
+
+The local ARM64 Mac is the interim development/test machine. Its Linux execution
+route and collector pairing need assessment before native calibration; a macOS
+probe or an ordinary Docker test container cannot establish that admission.
+See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
+[October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
+retains its historical host and evidence scope.
+
 ## Implemented artifact components
 
 - `contracts.py`: fixed 276-trial C0 registry, immutable preparation identities,
@@ -206,6 +252,14 @@ loader execution and broader loader search behavior remain native acceptance wor
   healthcheck commands are rejected, and container creation disables healthchecks
   explicitly. Cleanup uses the supported Docker CLI wait command plus independent
   stopped-state/PID-zero inspection.
+- `engine_metadata.py` / `host_preflight.py`: bounded read-only local Engine API
+  transport and native-host discovery. Lifecycle operations use a verified
+  root-owned `/usr/bin/docker`, fixed local socket, closed builtin command set,
+  private empty mode-0700 CLI configuration, allowlisted environment and `/` cwd.
+  Help/completion/plugin dispatch and endpoint overrides are rejected.
+- `local_process.py`: Linux `waitid(WNOWAIT)` keeps the owned session leader's PID
+  reserved until its process group is signalled, including normal EOF with surviving
+  descendants. Reaping occurs afterward; repeated stream cleanup retains failures.
 - `streams.py`: bounded NDJSON framing, shared 64-frame/64-KiB input budget,
   fixed native case/nonce/start/arm/resume writes, stderr refusal and owned local process
   handling. EOF/reaping a Docker CLI is not remote-container or process-group
@@ -558,8 +612,20 @@ rejects N controls and failure trials as successful final-state results.
 
 ## Build and offline checks
 
+Run the Python controls on Linux: owned-process cleanup uses
+`waitid(WNOWAIT)`. Install Python 3 and the OpenSSH client at `/usr/bin/ssh`
+for the offline `ssh -G` configuration checks. The controls exercise fixtures
+and benign Python children, and do not require a Docker socket or start C0 actors.
+Run under both supported umasks and retain the source-bound reports:
+
 ```sh
-python3 -B -W error::ResourceWarning -m unittest discover -s tests/crawl-jobs-v2-observer -v
+(umask 022; python3 -B -W error::ResourceWarning scripts/test-crawl-jobs-v2-observer.py --report /absolute/results/c0-offline-tests.json)
+(umask 077; python3 -B -W error::ResourceWarning scripts/test-crawl-jobs-v2-observer.py --report /absolute/results/c0-offline-tests-077.json)
+```
+
+Static build preparation:
+
+```sh
 docker build --network none --pull=false --platform linux/arm64 \
   --target artifacts --output type=local,dest=/absolute/private/empty-directory \
   tests/crawl-jobs-v2-observer

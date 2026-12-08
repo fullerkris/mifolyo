@@ -1,0 +1,260 @@
+{
+  "schema": "mifolyo-docs-vault-migration-v1",
+  "date": "2026-12-08",
+  "source_main": "332d85b0a3e90fc9a77c4d3a047e12338434e89c",
+  "source_candidate": "0ba792cd25441747ccb95e5ceed7c7a1acc3d03a",
+  "previous_ledger": "docs/vault-migration-2026-12-05.json",
+  "primary_notes": [
+    "Projects/MiFolyo/Crawler - C0 - notes and reports/MiFolyo - C0 Native Runtime Admission - 2026-10-17.md"
+  ],
+  "verification": {
+    "method": "Exact filesystem/Git byte equality and independent MCPVault read_note UTF-8 SHA-256 readback",
+    "source_versions": 26,
+    "source_paths": 26,
+    "existing_archive_versions_verified": 26,
+    "new_archive_versions_written": 0,
+    "remaining_docs_markdown": 0,
+    "candidate_non_markdown_evidence_files_verified_unchanged": 286
+  },
+  "historical_replay": {
+    "rule": "Replay dated source/evidence from its original revision. Preserved status flags are historical, not current acceptance.",
+    "candidate_commit": "0ba792cd25441747ccb95e5ceed7c7a1acc3d03a",
+    "reviewed_checkpoint": "358173c5784d5b1ef7717ef8e78aae094fe8c647"
+  },
+  "files": [
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md",
+      "bytes": 15338,
+      "sha256": "ef20e803d86d412bf30b68170d61325a586641d6cc0ee14f52615b4c17df03dd",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-m4-c0-runtime-images-2026-10-17.md",
+      "bytes": 11121,
+      "sha256": "a60fb4696eb0e5cb9581285131c75ad071415bfb9e88aab2a893c755355bb1f9",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/crawl-jobs-v2-m4-c0-runtime-images-2026-10-17.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/crawl-jobs-v2-plan.md",
+      "bytes": 310645,
+      "sha256": "df3678d7616a6b7a536b4415fc99fb88d74c2e87c6bb40a3156719552ecbe895",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/crawl-jobs-v2-plan.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/README.md",
+      "bytes": 5862,
+      "sha256": "5d5a80932f31ee306cfaaa8b7ea8f9ebe5de3830d5995a5cc46634ba0aef6ab8",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/README.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/correctness-remediation/report.md",
+      "bytes": 8566,
+      "sha256": "a6bf1b333929809dbb56a4a6427842aed3247e2a87475e082bf5260bb4acd004",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/correctness-remediation/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/final-correctness/api-schema-notes.md",
+      "bytes": 1596,
+      "sha256": "001128888121d0ea4751f65178d00a8d31a5d5cd1f529049530bc64cfce75462",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/final-correctness/api-schema-notes.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/final-correctness/report.md",
+      "bytes": 9962,
+      "sha256": "026b93f044e7bff8cc6d3c859d0a43aa2b5dba03c59c06a384d72b90a60fe4ef",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/final-correctness/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/final-security/SECURITY-REVIEW.md",
+      "bytes": 17366,
+      "sha256": "741ef45475dfd4d0faaebcb93c2cff7ba5901452aae3f383ba1da0a98cc3d7bc",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/final-security/SECURITY-REVIEW.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/final-security/documentation-lookups.md",
+      "bytes": 1837,
+      "sha256": "973e4b8781813309737458f5da76003b1f412a622eb34023f8f6b3a3c597db6d",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/final-security/documentation-lookups.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/initial-correctness/report.md",
+      "bytes": 9738,
+      "sha256": "a60fcf36b52b382bc5b896884c2e370370a989c3add04796682a7762e60ed8d2",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/initial-correctness/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/initial-correctness/upstream-security-options.md",
+      "bytes": 1855,
+      "sha256": "03c356da005c371fa252780d66edf9f8b5acdf23e0509fc0331274aad6905d3a",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/initial-correctness/upstream-security-options.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/initial-security/SECURITY-REVIEW.md",
+      "bytes": 18471,
+      "sha256": "ebb837d373e4ebc72e7c788fda56e82cb74f117258d514d12c7eb04873efa645",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/initial-security/SECURITY-REVIEW.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-native-preflight-2026-10-17/initial-security/public-source-evidence.md",
+      "bytes": 4227,
+      "sha256": "79254b0c151b413dbf2435b929080abac14ad14ffe387b3581ce78a10246410a",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-native-preflight-2026-10-17/initial-security/public-source-evidence.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-post-merge-2026-10-24/README.md",
+      "bytes": 6508,
+      "sha256": "c78534ffb087cb6f2adbd69c3152d64912529651260044ed0cc89588ad81ff50",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-post-merge-2026-10-24/README.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-post-merge-2026-10-24/correctness/report.md",
+      "bytes": 11026,
+      "sha256": "7427494278b29b87ddaa68a3bf1b050126b149f0745c1ad9f9fd393fd96d5f7f",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-post-merge-2026-10-24/correctness/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-post-merge-2026-10-24/security/report.md",
+      "bytes": 15106,
+      "sha256": "32a044d9902b425bc18c4dda9068e70949b4cef84bb52d1a3c4e7cc63d5db346",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-post-merge-2026-10-24/security/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/README.md",
+      "bytes": 9214,
+      "sha256": "4034546f01b69d19c22db90c93f902f682032fca195226072275cd676d6dc1c6",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/README.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/documentation-notes.md",
+      "bytes": 1741,
+      "sha256": "3e7fcb7ad43ca87bc86a23df20d72f9034f99702e415948d5d96276822fecc09",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/documentation-notes.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/final-correctness/report.md",
+      "bytes": 8808,
+      "sha256": "29e3b0d595c732eb138582998457aeee35313c4e2ead0b444b779d6bb023a1ab",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/final-correctness/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/final-security/report.md",
+      "bytes": 8194,
+      "sha256": "4fc16e9b5c5a2c737922674461a629ce148bbf34372a7ccbcdff48f2c5bd2342",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/final-security/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-correctness/documentation-crosscheck.md",
+      "bytes": 2557,
+      "sha256": "9c56d4b292240fc7e692e1903c7b2ccea953731b29320af144da66385dd50b16",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-correctness/documentation-crosscheck.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-correctness/report.md",
+      "bytes": 9284,
+      "sha256": "f0fdb199cac0cc03d70a0a7a08146a49148953492bc052e88b8f0f53bf8655e3",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-correctness/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-security/report.md",
+      "bytes": 12074,
+      "sha256": "354da2ebc5ea696ff83127ea554a82a7e48d9784d44a96e640ddbc70381df19c",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-security/report.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-security/upstream-notes.md",
+      "bytes": 4139,
+      "sha256": "a75e5733ebf9d3b398dfe340a725033a5f6390af3dd58a7951affcb8614df7b9",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/initial-security/upstream-notes.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/evidence/m4-c0-runtime-adapter-2026-10-24/remediation/README.md",
+      "bytes": 738,
+      "sha256": "888698c149186cccaa7193f0a38310e8c44d96666c63f8c49c655a820188aaa0",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/evidence/m4-c0-runtime-adapter-2026-10-24/remediation/README.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    },
+    {
+      "path": "docs/repository-reconciliation-2026-11-15.md",
+      "bytes": 10085,
+      "sha256": "53f92a16ae246ea8a8ca4c54bdf4183bf7414b690ff31558a8eb8a6de6b3fa97",
+      "vault_path": "Projects/MiFolyo/Archive/Archive-GitHub Docs/2026-11-15/snapshots/pr-35-5a91921/docs/repository-reconciliation-2026-11-15.md",
+      "sources": [
+        "git:0ba792cd25441747ccb95e5ceed7c7a1acc3d03a"
+      ]
+    }
+  ]
+}

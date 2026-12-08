@@ -150,12 +150,15 @@ authorized one 14,130-ms run. Independent correctness/security reviews accept th
 result; six-role revocation, the original 28-action journal and exact six-resource
 absence pass. The renewed approval is consumed. See the
 [cancellation run/evidence](https://github.com/fullerkris/mifolyo/blob/2251430290adf2cbcbdde0f031c93da62569cfbc/docs/crawl-jobs-v2-m4-cancellation-run-2026-10-06.md).
-The owner-selected C0 worktree now includes the
-owned-resource, bounded-stream and watchdog layer. Its 22-file package passes
-78 tests, with final correctness/security GO for continued implementation after
-remediation. Native runtime admission, oracle/client integration and full trial
-dispatch remain next; observer feasibility and D02 owner decisions remain open.
-Full M4 acceptance and application integration remain pending. The
+C0 includes source/tooling, context/oracle support, architecture contracts and
+ARM64/x64 image preparation. The preserved host-preflight and runtime-adapter
+hardening from `0ba792c` is integrated here on main baseline `332d85b`, with its
+historical evidence and vault documentation mapped separately. See the
+[observer package](tests/crawl-jobs-v2-observer/README.md) for Linux offline checks.
+The local ARM64 Mac is the interim test machine; local Linux assessment,
+installed-runtime/collector/image admission, full trial assembly and native
+calibration remain open. Full M4 acceptance and application integration remain
+pending. The
 [primary notebook status](DOCUMENTATION.md#current-status) owns current progress. Historical
 V1 commands below do not authorize another crawl.
 

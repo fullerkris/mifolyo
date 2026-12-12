@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "canonical_bundle": {
+      "exit_code": 0,
+      "command": "python3 -B scripts/generate-crawl-jobs-v2-bundle.py --check",
+      "operations": 43,
+      "positive_cases": 40,
+      "negative_cases": 157,
+      "contract_sha256": "394d4bdbd9c800e167cd20a6ccb5435b2a170cded207d3856810ab5e038151e0",
+      "bundle_seal_sha256": "c19086df95454484f00b1865f5bafcdecde3907eeea1a937d546de94f79f9309"
+    },
+    "protocol_digests": {
+      "exit_code": 0,
+      "command": "python3 -B scripts/verify-crawl-jobs-v2-digests.py",
+      "stdout": "crawl-jobs-v2 digest vectors verified (fixture v2)\n"
+    },
+    "preflight_help": {
+      "exit_code": 0,
+      "command": "python3 -B scripts/preflight-crawl-jobs-v2-native-host.py --help",
+      "architectures": [
+        "aarch64",
+        "x86_64"
+      ]
+    },
+    "workflow_lint": {
+      "exit_code": 0,
+      "command": "actionlint -color .github/workflows/c0-runtime-images.yml",
+      "container_image": "rhysd/actionlint:latest",
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "environment": {
+    "python": "3.13.14",
+    "os": "Linux",
+    "architecture": "aarch64",
+    "ssh": "OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.6 7 Apr 2026"
+  },
+  "test_image": "sha256:e77c40db4da1b80f6f67399ed953f484432d1492d6b9c74a0c55207cb297b406",
+  "test_image_recipe": "FROM python@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91\nRUN apt-get update \\\n    && apt-get install --yes --no-install-recommends openssh-client \\\n    && rm -rf /var/lib/apt/lists/*\n",
+  "initial_environment_failure": {
+    "cause": "The first Python slim container lacked /usr/bin/ssh, required by offline configuration tests.",
+    "assertion_failures": 0,
+    "retained_at": "validation/ under the local integration backup",
+    "resolution": "Installed openssh-client in the test image and reran all 338 controls under both umasks."
+  }
+}

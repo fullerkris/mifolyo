@@ -11,6 +11,7 @@ through MCPVault:
 
 - [Current Delivery Status](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Current%20Delivery%20Status)
 - [Master Roadmap](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Master%20Roadmap)
+- [C0 Source and Native Runtime Handoff](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FCrawler%20-%20C0%20-%20notes%20and%20reports%2FMiFolyo%20-%20C0%20Native%20Runtime%20Admission%20-%202026-10-17)
 - [Search UI Progress and Next Steps](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Search%20UI%20Progress%20and%20Next%20Steps)
 - [Production Source Reconciliation and Release Plan](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Production%20Source%20Reconciliation%20and%20Release%20Plan%20-%202026-11-30)
 
@@ -35,6 +36,14 @@ path/content versions, including the original checkout's uncommitted documents
 and three additional versions from PR #36's older head.
 Exact copies were read back through MCPVault before removal.
 
+The additive [C0 path/hash ledger](docs/vault-migration-c0-2026-12-08.json)
+maps another 26 historical Markdown versions from candidate `0ba792c` to their
+existing exact-byte vault archive. Its 286 non-Markdown evidence files retain
+their original repository paths and bytes. These dated reports describe the
+preserved candidate; the [current-main integration record](docs/evidence/m4-c0-current-main-2026-12-08/integration.json)
+binds fresh 338-test Linux offline runs under umasks 022/077, source continuity
+and protocol checks.
+
 Historical documentation links use immutable Git revisions. Existing evidence
 JSON, hash inventories and review/reproduction scripts retain their original
 paths and identities. Replay a record from its own source revision in a separate
@@ -49,10 +58,9 @@ The complete pre-migration main is
 `2251430290adf2cbcbdde0f031c93da62569cfbc`. Its source tree and the vault ledger
 provide recovery for documentation removed by this migration. Older cleanup
 PR #36 was closed without merging on December 2 and reopened on December 5, 2026.
-Its existing branch still contains the older cleanup proposal. The owner selected
-this documentation migration as the updated PR scope, preserving all 233
-`.opencode/agents/` definitions. Updating the PR requires integrating this
-migration and restoring those definitions from main.
+The owner selected this documentation migration as the updated PR scope and
+squash-merged it on December 6 as `332d85b`, preserving all 233
+`.opencode/agents/` definitions and the dependency repairs.
 
 ## Functional protocol
 

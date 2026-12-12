@@ -8,6 +8,7 @@ on:
       - "tests/crawl-jobs-v2-observer/**"
       - "scripts/prepare-crawl-jobs-v2-observer-images.py"
       - "scripts/test-crawl-jobs-v2-observer.py"
+      - "scripts/preflight-crawl-jobs-v2-native-host.py"
       - ".github/workflows/c0-runtime-images.yml"
   push:
     branches: ["main"]
@@ -15,6 +16,7 @@ on:
       - "tests/crawl-jobs-v2-observer/**"
       - "scripts/prepare-crawl-jobs-v2-observer-images.py"
       - "scripts/test-crawl-jobs-v2-observer.py"
+      - "scripts/preflight-crawl-jobs-v2-native-host.py"
       - ".github/workflows/c0-runtime-images.yml"
 
 permissions:
@@ -43,7 +45,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Run source-bound offline controls
-        run: python -B -W error::ResourceWarning scripts/test-crawl-jobs-v2-observer.py --report "${RUNNER_TEMP}/c0-offline-tests.json"
+        run: |
+          (umask 022; python -B -W error::ResourceWarning scripts/test-crawl-jobs-v2-observer.py --report "${RUNNER_TEMP}/c0-offline-tests.json")
+          (umask 077; python -B -W error::ResourceWarning scripts/test-crawl-jobs-v2-observer.py --report "${RUNNER_TEMP}/c0-offline-tests-077.json")
       - name: Verify rootless image builder
         run: |
           podman --remote=false version
@@ -67,6 +71,7 @@ jobs:
           compression-level: 6
           path: |
             ${{ runner.temp }}/c0-offline-tests.json
+            ${{ runner.temp }}/c0-offline-tests-077.json
             ${{ runner.temp }}/c0-debug-probe.log
             ${{ runner.temp }}/c0-images/image-set.json
             ${{ runner.temp }}/c0-images/*-content.json

@@ -24,7 +24,7 @@ services:
 
   tools:
     profiles: ["tools"]
-    image: mifolyo-dependency-repair-tools:2026-11-28
+    image: mifolyo-dependency-repair-tools:2026-12-13
     build:
       context: .
       dockerfile: dependency-repair.Dockerfile

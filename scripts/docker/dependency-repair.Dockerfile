@@ -1,5 +1,5 @@
-FROM golang:1.26.10-bookworm AS go_baseline
-FROM golang:1.26.11-bookworm AS go_patched
+FROM golang:1.26.11-bookworm AS go_baseline
+FROM golang:1.26.12-bookworm AS go_patched
 FROM node:22.18.0-bookworm-slim AS node
 FROM composer:2.10.3 AS composer
 
@@ -22,7 +22,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 
 COPY --from=go_baseline /usr/local/go /opt/go-baseline
 COPY --from=go_patched /usr/local/go /opt/go-patched
-ENV PATH="/opt/go-baseline/bin:${PATH}" \
+ENV PATH="/opt/go-patched/bin:${PATH}" \
     GOTOOLCHAIN=local
 RUN GOBIN=/usr/local/bin go install golang.org/x/vuln/cmd/govulncheck@v1.7.0 \
     && go clean -cache -modcache

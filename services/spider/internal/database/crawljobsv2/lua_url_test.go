@@ -39,8 +39,8 @@ type urlLuaVM struct {
 
 func urlLuaNew(t *testing.T, internals bool) *urlLuaVM {
 	t.Helper()
-	if runtime.Version() != "go1.26.11" || unicode.Version != "15.0.0" || norm.Version != "15.0.0" || bidi.UnicodeVersion != "15.0.0" || idna.UnicodeVersion != "15.0.0" {
-		t.Fatal("URL oracle requires pinned Go 1.26.11 and Unicode 15.0.0")
+	if runtime.Version() != "go1.26.12" || unicode.Version != "15.0.0" || norm.Version != "15.0.0" || bidi.UnicodeVersion != "15.0.0" || idna.UnicodeVersion != "15.0.0" {
+		t.Fatal("URL oracle requires pinned Go 1.26.12 and Unicode 15.0.0")
 	}
 	vm := primitiveLuaNew(t, true) // Includes this test's context and deadline.
 	load := func(source []byte, name string, args ...lua.LValue) lua.LValue {
@@ -272,7 +272,15 @@ func rawALabel(t *testing.T, s string) string {
 	t.Helper()
 	a, err := idna.Punycode.ToASCII(s)
 	if err != nil {
-		t.Fatalf("raw punycode %q: %v", s, err)
+		// x/net v0.64 also flags leading marks in the raw Punycode profile.
+		// Keep those negative inputs in both differential corpora, but only
+		// with a lossless encoding that the real URL validator rejects.
+		first, _ := utf8.DecodeRuneInString(s)
+		decoded, decodeErr := idna.Punycode.ToUnicode(a)
+		_, urlErr := utils.CanonicalizeURLV1("https://" + a + ".example/")
+		if !unicode.IsMark(first) || !strings.HasPrefix(a, "xn--") || decoded != s || decodeErr == nil || urlErr == nil {
+			t.Fatalf("raw punycode %q: %v", s, err)
+		}
 	}
 	return a
 }
@@ -497,8 +505,8 @@ func TestURLLuaUnicodeGenerationAndExhaustiveProperties(t *testing.T) {
 // in a separate interpreter; neither implementation supplies its own oracle.
 func TestPythonURLGoOracle(t *testing.T) {
 	t.Parallel()
-	if runtime.Version() != "go1.26.11" || unicode.Version != "15.0.0" || norm.Version != "15.0.0" || idna.UnicodeVersion != "15.0.0" || bidi.UnicodeVersion != "15.0.0" {
-		t.Fatal("Python differential oracle requires Go 1.26.11 / Unicode 15.0.0")
+	if runtime.Version() != "go1.26.12" || unicode.Version != "15.0.0" || norm.Version != "15.0.0" || idna.UnicodeVersion != "15.0.0" || bidi.UnicodeVersion != "15.0.0" {
+		t.Fatal("Python differential oracle requires Go 1.26.12 / Unicode 15.0.0")
 	}
 	var urls, normalizations, chunks []map[string]any
 	seen := make(map[string]bool)

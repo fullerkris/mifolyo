@@ -14,7 +14,12 @@ class ResolveForumAccount
     {
         if ($request->session()->has('forum.token')) {
             try {
+                $actor = $request->session()->get('forum.user.id');
                 $response = app(ForumApi::class)->call($request, 'get', '/api/auth/me');
+                if ($response->status() === 401) {
+                    // ForumApi cleared the session. This ID can scope a draft, never authorize a write.
+                    $request->attributes->set('expired_forum_actor', $actor);
+                }
                 if ($response->successful() && is_array($response->json('data')) && $response->json('data.id')) {
                     $request->session()->put('forum.user', array_intersect_key($response->json('data'), array_flip(['id', 'username', 'name'])));
                     Onboarding::receive($request, $response->json('data.onboarding'));

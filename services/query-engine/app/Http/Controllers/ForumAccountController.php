@@ -59,6 +59,12 @@ class ForumAccountController extends Controller
             'token' => Crypt::encryptString($token),
             'user' => array_intersect_key($user, array_flip(['id', 'username', 'name'])),
         ]);
+        $pending = $request->session()->pull('pending_contribution');
+        if (! $register && $pending && $pending['feedback']['actor'] === $user['id'] && $pending['return_to'] === $returnTo) {
+            $request->session()->flash('contribution', $pending['feedback'] + [
+                'error' => 'Your edit wasn’t saved. Review your changes before saving again.',
+            ]);
+        }
 
         return redirect($returnTo)->with('notice', $register ? 'Your account is ready.' : 'Welcome back.');
     }

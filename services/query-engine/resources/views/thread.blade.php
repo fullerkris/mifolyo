@@ -9,9 +9,6 @@
                 @endif
             </nav>
         @endif
-        @if (session('contribution.thread') === $post['id'] && session('contribution.actor') === session('forum.user.id'))
-            <p class="mf-form-error" role="alert">{{ session('contribution.error') }}</p>
-        @endif
         <article class="mf-thread mf-thread-detail">
             <p class="mf-eyebrow">{{ data_get($post, 'community.name', 'Community discussion') }}</p>
             <h1>{{ $post['title'] }}</h1>
@@ -31,6 +28,9 @@
         </article>
         <section class="mf-comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments &amp; replies</h2>
+            @if ($missingComment)
+                <p id="comment-{{ $missingComment }}" class="mf-form-error" role="alert">{{ session('contribution.error') }} The reply is not visible here.</p>
+            @endif
             @if ($commentsUnavailable)
                 <p class="mf-form-error" role="alert">Replies are temporarily unavailable. <a href="{{ route('threads.show', ['thread' => $post['id']] + $searchContext) }}">Try again</a></p>
             @elseif (count($comments) === 0)

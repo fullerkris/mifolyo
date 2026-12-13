@@ -15,10 +15,6 @@ class ContributionController extends Controller
     {
         $back = ThreadContext::url($request, $thread, $comment);
         $actor = $request->session()->get('forum.user.id');
-        if (! $actor || ! $request->session()->has('forum.token')) {
-            return redirect()->route('account.sign-in', ['return_to' => $back]);
-        }
-
         $delete = $request->isMethod('delete');
         $rules = ['content_revision' => ['required', 'integer', 'min:1']];
         if ($delete) {
@@ -41,11 +37,16 @@ class ContributionController extends Controller
             }
         }
         $validator = Validator::make($request->all(), $rules, ['confirm_delete.accepted' => 'Confirm deletion before continuing.']);
-        if ($validator->fails()) {
-            if (! $validator->errors()->has('content_revision')) {
-                $feedback['revision'] = (int) $request->input('content_revision');
-            }
+        $invalid = $validator->fails();
+        if (! $validator->errors()->has('content_revision')) {
+            $feedback['revision'] = (int) $request->input('content_revision');
+        }
+        if (! $actor || ! $request->session()->has('forum.token')) {
+            $feedback['actor'] ??= $request->attributes->get('expired_forum_actor');
 
+            return $this->signIn($request, $back, $feedback);
+        }
+        if ($invalid) {
             return redirect($back)->with('contribution', $feedback + ['error' => $validator->errors()->first()]);
         }
 
@@ -70,8 +71,7 @@ class ContributionController extends Controller
             $status = 503;
         }
         if ($status === 401) {
-            return redirect()->route('account.sign-in', ['return_to' => $back])
-                ->with('notice', 'Please sign in again and review the conversation before retrying.');
+            return $this->signIn($request, $back, $feedback);
         }
         $message = match ($status) {
             403, 404 => 'This contribution is no longer available for you to change.',
@@ -82,6 +82,19 @@ class ContributionController extends Controller
             default => 'Could not confirm the change. Check the conversation before trying again.',
         };
 
-        return redirect($back)->with('contribution', $feedback + ['error' => $message, 'revision' => $revision]);
+        return redirect($back)->with('contribution', $feedback + ['error' => $message]);
+    }
+
+    private function signIn(Request $request, string $back, array $feedback): RedirectResponse
+    {
+        $request->session()->forget(['forum', 'pending_contribution']);
+        if (! $feedback['delete'] && is_int($feedback['actor']) && $feedback['actor'] > 0
+            && isset($feedback['revision'], $feedback['draft'])) {
+            // Keep a single bounded edit through the sign-in form and any failed login attempts.
+            $request->session()->put('pending_contribution', ['return_to' => $back, 'feedback' => $feedback]);
+        }
+
+        return redirect()->route('account.sign-in', ['return_to' => $back])
+            ->with('notice', 'Please sign in again and review the conversation before retrying.');
     }
 }

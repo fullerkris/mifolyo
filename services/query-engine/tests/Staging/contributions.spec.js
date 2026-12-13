@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { assertStaging, forumURL } from './helpers.js';
+import { assertStaging, forumURL, signIn } from './helpers.js';
 import { createVotingConversation, votingOrigin } from './voting-helpers.js';
 import { api, createAccount, createAccountThread } from './account-helpers.js';
 
@@ -29,6 +29,37 @@ test('stale deletion requires a fresh confirmation and the source listing shows 
 
 test.describe('author forms without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
+
+    test('an expired edit returns to the right reply and a stale tab gets one inline error', async ({ page, request, context }) => {
+        const { child } = await createVotingConversation(page, true);
+        const reply = page.locator(`#comment-${child} > article`);
+        await reply.getByText('Edit reply', { exact: true }).click();
+        await reply.getByLabel('Reply text').fill('Recover this draft after sign-in');
+        const rotation = await api(request, 'post', '/auth/login', {
+            email: 'reader@staging.mifolyo.test', password: 'local-staging-only-password',
+        });
+        expect(rotation.ok()).toBe(true);
+        await reply.getByRole('button', { name: 'Save reply' }).click();
+        await expect(page).toHaveURL(/\/sign-in\?/);
+        await signIn(page);
+        expect(new URL(page.url()).hash).toBe(`#comment-${child}`);
+        expect(new URL(page.url()).searchParams.get('from')).toBe(votingOrigin);
+        await expect(reply.getByLabel('Reply text')).toHaveValue('Recover this draft after sign-in');
+        await expect(reply.locator('.mf-comment-body')).toHaveText('A nested voting test comment.');
+        const older = await context.newPage();
+        await older.goto(page.url());
+        const stale = older.locator(`#comment-${child} > article`);
+        await stale.getByText('Edit reply', { exact: true }).click();
+        await stale.getByLabel('Reply text').fill('Another change');
+        await reply.getByRole('button', { name: 'Save reply' }).click();
+        await expect(reply.locator('.mf-comment-body')).toHaveText('Recover this draft after sign-in');
+        await stale.getByRole('button', { name: 'Save reply' }).click();
+        await expect(stale.getByRole('alert')).toContainText('changed elsewhere');
+        await expect(older.getByRole('alert')).toHaveCount(1);
+        await expect(stale.locator('blockquote')).toContainText('Another change');
+        await expect(stale.getByLabel('Reply text')).toHaveValue('Recover this draft after sign-in');
+        await older.close();
+    });
 
     test('edit a thread and a nested reply, resolve a conflict and preserve descendants on deletion', async ({ page, request, context }) => {
         const { thread, root, child, source } = await createVotingConversation(page, true);

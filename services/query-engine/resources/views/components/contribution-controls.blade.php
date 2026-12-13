@@ -6,7 +6,13 @@
     $editable = is_int($actor) && $actor > 0 && $actor === data_get($item, 'author.id')
         && is_int($revision) && $revision > 0 && empty($thread['is_locked']) && empty($thread['is_removed'])
         && empty($item['is_locked']) && empty($item['is_removed']) && empty($item['author_deleted_at']);
+    $feedback = session('contribution', []);
+    $matched = is_int($actor) && ($feedback['actor'] ?? null) === $actor && ($feedback['thread'] ?? null) === $thread['id']
+        && ($feedback['comment'] ?? null) === ($comment['id'] ?? null);
 @endphp
+@if ($matched)
+    <p class="mf-form-error" role="alert">{{ $feedback['error'] }}</p>
+@endif
 @if ($editable)
     @php
         $label = $comment ? 'reply' : 'thread';
@@ -14,9 +20,6 @@
         $path = $comment ? route('threads.comments.change', [$thread['id'], $comment['id']]) : route('threads.change', $thread['id']);
         $context = \App\Support\SearchContext::parameters(request());
         $replyTo = filter_var(request('reply_to'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
-        $feedback = session('contribution', []);
-        $matched = ($feedback['actor'] ?? null) === $actor && ($feedback['thread'] ?? null) === $thread['id']
-            && ($feedback['comment'] ?? null) === ($comment['id'] ?? null);
         $editing = $matched && ! $feedback['delete'];
         $stale = $editing && ($feedback['revision'] ?? null) !== $revision;
         $draft = $editing && ! $stale ? ($feedback['draft'] ?? []) : [];

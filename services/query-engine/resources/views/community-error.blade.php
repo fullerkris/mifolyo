@@ -5,7 +5,9 @@
             <x-search-icon name="chat" />
             <h1>{{ $heading }}</h1>
             <p>{{ $message }}</p>
-            @if (request()->routeIs('threads.vote'))
+            @if (request()->routeIs('threads.change', 'threads.comments.change'))
+                <a class="mf-button mf-primary" href="{{ \App\Support\ThreadContext::url(request(), (int) request()->route('thread'), (int) request()->route('comment') ?: null) }}">Return to conversation</a>
+            @elseif (request()->routeIs('threads.vote'))
                 <a class="mf-button mf-primary" href="{{ \App\Support\ThreadContext::url(request(), (int) request()->route('thread'), request('votable_type') === 'comment' ? (filter_var(request('votable_id'), FILTER_VALIDATE_INT) ?: null) : null) }}">Return to conversation</a>
             @elseif (request()->is('onboarding'))
                 @php($back = \App\Services\ForumApi::returnTo(request()->input('return_to')))

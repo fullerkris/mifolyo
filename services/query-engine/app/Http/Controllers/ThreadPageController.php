@@ -28,7 +28,7 @@ class ThreadPageController extends Controller
         $reply = null;
         $find = function (array $nodes) use (&$find, &$reply, $replyTo): void {
             foreach ($nodes as $node) {
-                if (($node['id'] ?? null) === $replyTo && ! ($node['is_removed'] ?? false) && ! ($node['is_locked'] ?? false) && ($node['depth'] ?? 0) < 8) {
+                if (($node['id'] ?? null) === $replyTo && empty($node['author_deleted_at']) && ! ($node['is_removed'] ?? false) && ! ($node['is_locked'] ?? false) && ($node['depth'] ?? 0) < 8) {
                     $reply = $node;
                 }
                 $find($node['children'] ?? []);

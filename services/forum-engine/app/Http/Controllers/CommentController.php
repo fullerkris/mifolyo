@@ -17,7 +17,7 @@ class CommentController extends Controller
     public function index(Request $request, Post $post): JsonResponse
     {
         abort_if($post->is_removed, 404);
-        if (! $this->canAccessPost($request, $post)) {
+        if (! $post->accessibleTo($request->user('api'))) {
             return response()->json([
                 'message' => 'This post is in a private community.',
             ], 403);
@@ -40,8 +40,9 @@ class CommentController extends Controller
                 ->map(function (Comment $comment) use (&$buildTree, $votes): array {
                     $node = $comment->toArray();
                     $node['author'] = $comment->is_removed ? null : $comment->author?->only(['id', 'username', 'name', 'level']);
-                    $node['viewer_vote'] = $comment->is_removed ? 0 : (int) $votes->get($comment->id, 0);
+                    $node['viewer_vote'] = $comment->is_removed || $comment->author_deleted_at ? 0 : (int) $votes->get($comment->id, 0);
                     if ($comment->is_removed) {
+                        $node['author_user_id'] = null;
                         $node['body'] = '[Comment removed]';
                     }
                     $node['children'] = $buildTree((string) $comment->id);
@@ -59,56 +60,28 @@ class CommentController extends Controller
 
     public function store(StoreCommentRequest $request, Post $post): JsonResponse
     {
-        if (! $this->canAccessPost($request, $post)) {
-            return response()->json([
-                'message' => 'You must be a member to comment in this private community.',
-            ], 403);
-        }
-
-        if ($post->is_locked) {
-            return response()->json([
-                'message' => 'This post is locked and cannot receive new comments.',
-            ], 423);
-        }
-
-        if ($post->is_removed) {
-            return response()->json([
-                'message' => 'This post has been removed and cannot receive new comments.',
-            ], 403);
-        }
-
         $validated = $request->validated();
+        $comment = DB::transaction(function () use ($request, $post, $validated) {
+            $actor = $this->lockedActor($request);
+            $post = Post::query()->lockForUpdate()->findOrFail($post->id);
+            abort_unless($post->accessibleTo($actor), 403, 'You must be a member to comment in this private community.');
+            abort_if($post->is_locked || $post->author_deleted_at, 423, 'This post is closed to new comments.');
+            abort_if($post->is_removed, 403, 'This post has been removed and cannot receive new comments.');
 
-        $parentComment = null;
-        $depth = 0;
-
-        if (! empty($validated['parent_comment_id'])) {
-            $parentComment = Comment::query()->findOrFail($validated['parent_comment_id']);
-
-            if ($parentComment->post_id !== $post->id) {
-                return response()->json([
-                    'message' => 'Parent comment does not belong to this post.',
-                ], 422);
+            $parentComment = null;
+            $depth = 0;
+            if (! empty($validated['parent_comment_id'])) {
+                $parentComment = $post->comments()->lockForUpdate()->find($validated['parent_comment_id']);
+                abort_unless($parentComment, 422, 'Parent comment does not belong to this post.');
+                abort_if($parentComment->is_locked || $parentComment->is_removed || $parentComment->author_deleted_at, 423, 'This comment is closed to replies.');
+                $depth = $parentComment->depth + 1;
+                abort_if($depth > self::MAX_DEPTH, 422, 'Maximum comment depth reached.');
             }
 
-            if ($parentComment->is_locked || $parentComment->is_removed) {
-                return response()->json(['message' => 'This comment is closed to replies.'], 423);
-            }
-
-            $depth = $parentComment->depth + 1;
-
-            if ($depth > self::MAX_DEPTH) {
-                return response()->json([
-                    'message' => 'Maximum comment depth reached.',
-                ], 422);
-            }
-        }
-
-        $comment = DB::transaction(function () use ($request, $post, $validated, $parentComment, $depth) {
             $comment = Comment::query()->create([
                 'post_id' => $post->id,
                 'parent_comment_id' => $parentComment?->id,
-                'author_user_id' => $request->user()->id,
+                'author_user_id' => $actor->id,
                 'body' => $validated['body'],
                 'depth' => $depth,
             ]);
@@ -116,29 +89,12 @@ class CommentController extends Controller
             Post::query()->whereKey($post->id)->increment('comment_count');
 
             return $comment;
-        });
+        }, 3);
 
         $comment->load(['author', 'parent']);
 
         return response()->json([
             'data' => $comment,
         ], 201);
-    }
-
-    private function canAccessPost(Request $request, Post $post): bool
-    {
-        $community = $post->community;
-
-        if (! $community || ! $community->is_private) {
-            return true;
-        }
-
-        $user = $request->user('api');
-
-        if (! $user) {
-            return false;
-        }
-
-        return $community->memberships()->where('user_id', $user->id)->exists();
     }
 }

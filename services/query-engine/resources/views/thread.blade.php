@@ -9,20 +9,32 @@
                 @endif
             </nav>
         @endif
+        @if (session('contribution.thread') === $post['id'] && session('contribution.actor') === session('forum.user.id'))
+            <p class="mf-form-error" role="alert">{{ session('contribution.error') }}</p>
+        @endif
         <article class="mf-thread mf-thread-detail">
             <p class="mf-eyebrow">{{ data_get($post, 'community.name', 'Community discussion') }}</p>
             <h1>{{ $post['title'] }}</h1>
-            <p class="mf-thread-meta"><x-forum-author :author="$post['author'] ?? null" /> · {{ $post['comment_count'] ?? 0 }} {{ ($post['comment_count'] ?? 0) == 1 ? 'reply' : 'replies' }}</p>
+            <p class="mf-thread-meta">
+                @if (! empty($post['author_deleted_at']))
+                    Deleted by author
+                @else
+                    <x-forum-author :author="$post['author'] ?? null" />
+                    @if (! empty($post['edited_at'])) · Edited @endif
+                @endif
+                · {{ $post['comment_count'] ?? 0 }} {{ ($post['comment_count'] ?? 0) == 1 ? 'reply' : 'replies' }}
+            </p>
             @if ($sourceUrl)<p class="mf-thread-body"><a class="mf-source-link" href="{{ $sourceUrl }}" target="_blank" rel="noopener noreferrer">{{ $sourceUrl }} <x-search-icon name="external" /></a></p>@endif
             <p class="mf-thread-body">{{ $post['body'] ?? '' }}</p>
             <x-vote-controls :item="$post" :thread="$post" />
+            <x-contribution-controls :thread="$post" />
         </article>
         <section class="mf-comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments &amp; replies</h2>
             @if ($commentsUnavailable)
                 <p class="mf-form-error" role="alert">Replies are temporarily unavailable. <a href="{{ route('threads.show', ['thread' => $post['id']] + $searchContext) }}">Try again</a></p>
             @elseif (count($comments) === 0)
-                <p class="mf-thread-status">No replies yet. {{ ($post['is_locked'] ?? false) ? 'This conversation is closed to new replies. You can still read the source and explore its other discussions.' : 'Add the first perspective: point to useful evidence, ask about a claim, or explain a limitation of the source.' }}</p>
+                <p class="mf-thread-status">No replies yet. {{ (($post['is_locked'] ?? false) || ! empty($post['author_deleted_at'])) ? 'This conversation is closed to new replies. You can still read the source and explore its other discussions.' : 'Add the first perspective: point to useful evidence, ask about a claim, or explain a limitation of the source.' }}</p>
             @else
                 <ol class="mf-comment-list">
                     @foreach ($comments as $comment)
@@ -36,7 +48,7 @@
             <p class="mf-thread-guidelines">Help the next reader understand the source. <a class="mf-text-link" href="{{ route('guidelines', ['return_to' => \App\Services\ForumApi::returnTo(request()->getRequestUri())]) }}">Community guidelines</a></p>
             @error('body')<p class="mf-form-error" role="alert">{{ $message }}</p>@enderror
             @error('parent_comment_id')<p class="mf-form-error" role="alert">{{ $message }}</p>@enderror
-            @if ($post['is_locked'] ?? false)
+            @if (($post['is_locked'] ?? false) || ! empty($post['author_deleted_at']))
                 <p>This conversation is closed to new replies.</p>
             @elseif ($replyUnavailable)
                 <p>The selected comment is unavailable for replies. @if ($draft) Your draft is saved. @endif <a class="mf-text-link" href="{{ route('threads.show', ['thread' => $post['id'], 'reply_to' => 0] + $searchContext) }}#reply-form">Reply to the thread instead</a></p>

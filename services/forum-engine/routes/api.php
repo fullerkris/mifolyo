@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ModerationController;
@@ -55,6 +56,8 @@ Route::middleware(['auth:api', 'auth.token.fresh', 'throttle:api-write'])->group
     Route::post('/threads', [ThreadController::class, 'store']);
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
+    Route::match(['patch', 'delete'], '/posts/{post}', ContributionController::class)->whereNumber('post');
+    Route::match(['patch', 'delete'], '/posts/{post}/comments/{comment}', ContributionController::class)->whereNumber(['post', 'comment']);
     Route::post('/votes', [VoteController::class, 'store']);
     Route::post('/reports', [ReportController::class, 'store']);
 });

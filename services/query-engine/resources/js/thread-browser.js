@@ -139,6 +139,7 @@ export class ThreadBrowser {
             if (username && Number.isSafeInteger(thread.author.level) && thread.author.level > 0) {
                 meta.append(' ', textElement('span', 'mf-author-level', `Level ${thread.author.level}`));
             }
+            if (thread.edited_at) meta.append(' · Edited');
             meta.append(` · ${replies} ${replies === 1 ? 'reply' : 'replies'} · ${count(thread.score)} score`);
             article.append(meta);
             if (typeof thread.body === 'string' && thread.body.trim()) {

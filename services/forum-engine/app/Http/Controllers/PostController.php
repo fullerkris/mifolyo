@@ -20,11 +20,11 @@ class PostController extends Controller
         abort_if($post->is_removed, 404);
         $post->load(['community', 'author']);
         $user = $request->user('api');
-        abort_if($post->community->is_private && (! $user || ! $post->community->memberships()->where('user_id', $user->id)->exists()), 403);
+        abort_unless($post->accessibleTo($user), 403);
 
         $data = $post->toArray();
         $data['author'] = $post->author?->only(['id', 'username', 'name', 'level']);
-        $data['viewer_vote'] = $user ? (int) ($post->votes()->where('user_id', $user->id)->value('value') ?? 0) : 0;
+        $data['viewer_vote'] = $user && ! $post->author_deleted_at ? (int) ($post->votes()->where('user_id', $user->id)->value('value') ?? 0) : 0;
 
         return response()->json([
             'data' => $data,

@@ -70,8 +70,8 @@ raise SystemExit(worker.main())
 
 
 class OraclePair(PipePair):
-    def __init__(self, wrong_source=False, *, architecture="aarch64", case="P1.pre.1.1", fixed_cut=False, cut_bytes=0):
-        super().__init__(8, 8, architecture=architecture, case=case)
+    def __init__(self, wrong_source=False, *, architecture="aarch64", case="P1.pre.1.1", fixed_cut=False, cut_bytes=0, invocation="1" * 32):
+        super().__init__(8, 8, architecture=architecture, case=case, invocation=invocation)
         self.preparation = preparation(architecture)
         self.clock_origin = time.monotonic_ns()
         self.preparation["artifacts"]["oracle_worker_source"] = wire.source_digest()

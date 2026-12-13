@@ -36,6 +36,26 @@ while time.monotonic() < until:
         mode = trigger.read_text()
         if mode == "eof":
             os.close(1)
+        elif mode == "backpressure":
+            # Saturate a private receipt pipe. No filler bytes on the protocol
+            # channel; the observing peer gets EOF, never a delayed HELD.
+            import fcntl
+            reader, writer = os.pipe()
+            try:
+                size = fcntl.fcntl(writer, fcntl.F_SETPIPE_SZ, 4096)
+                assert 0 < size <= 65536
+                os.set_blocking(writer, False)
+                assert os.write(writer, bytes(size)) == size
+                try:
+                    os.write(writer, b"\n")
+                except BlockingIOError:
+                    (root / "blocked").touch()
+                    os.close(1)
+                else:
+                    raise AssertionError("receipt did not block")
+            finally:
+                os.close(reader)
+                os.close(writer)
         elif mode == "stderr":
             os.write(2, b"private-diagnostic-canary\n")
         elif mode == "partial":
@@ -68,13 +88,13 @@ while time.monotonic() < until:
 
 
 class PipePair:
-    def __init__(self, target_seconds=5, observer_seconds=5, *, architecture="aarch64", case="P1.pre.1.1"):
+    def __init__(self, target_seconds=5, observer_seconds=5, *, architecture="aarch64", case="P1.pre.1.1", invocation="1" * 32):
         self.architecture = architecture
         self.directory = tempfile.TemporaryDirectory(prefix="admission-dispatch-")
         self.root = Path(self.directory.name)
         self.script = self.root / "actor.py"
         self.script.write_text(ACTOR)
-        self.registry, self.fake, self.history, _ = prepared(architecture, case=case)
+        self.registry, self.fake, self.history, _ = prepared(architecture, case=case, invocation=invocation)
         self.streams, self.folders, self.events = {}, {}, []
         self.deadlines = {"target": Deadline(target_seconds), "observer": Deadline(observer_seconds)}
         self.auth_hook = self.meta_hook = None

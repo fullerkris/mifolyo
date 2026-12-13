@@ -29,7 +29,8 @@ def plan(case):
     if parts[0] == "N":
         return {"kind": "validator_only", "control": CONTROLS[int(parts[1]) - 1]}
     if parts[0] == "F":
-        return {"kind": "invalid_experiment", "fault": parts[1], "after": FAILURES[parts[1]]}
+        return {"kind": "invalid_experiment", "fault": parts[1], "after": FAILURES[parts[1]],
+            "ordinal": 129, "boundary": "P1.pre.129"}
     ordinal = 1
     if parts[0] == "P1":
         ordinal = int(parts[2])
@@ -44,7 +45,7 @@ def held_receipt(peers, preparation, message):
     target = peers["target"]
     case = target["case_id"]
     selected = plan(case)
-    require(selected["kind"] == "positive" and message["ordinal"] == selected["ordinal"], "BOUNDARY_ORDINAL")
+    require(selected["kind"] != "validator_only" and message["ordinal"] == selected["ordinal"], "BOUNDARY_ORDINAL")
     # The fixed implementation has an initial stop, a hit at each ordinal
     # and a step for each *earlier* hit. Every hit reads at least the pointer,
     # magic and ordinal, plus one instruction word and the selected pre-witness.
@@ -58,6 +59,14 @@ def held_receipt(peers, preparation, message):
         "stop": "hardware_execution_breakpoint", **{key: message[key] for key in ("events", "ordinal", "read_bytes")}}
     raw = canonical({**binding, "domain": DOMAIN, "version": 1, "phase": "held", "payload": payload})
     return receipt(raw, **binding)
+
+
+def resume_stamp(context, start, lower, upper, now):
+    clock_ns(now, clock_ns(upper, clock_ns(lower, clock_ns(start, context["not_before_ns"]))))
+    error = 2 * context["resolution_ns"]
+    require(now < context["not_after_ns"] and now - lower + error < LIMITS["hold_ns"] and
+        now - start + error < LIMITS["pause_ns"], "TRIAL_DEADLINE")
+    return now
 
 
 def timing(context, armed_from_ns, held, dispatch_ns, final, finished_ns):
@@ -254,11 +263,7 @@ class Rehearsal:
         lower, upper = cut["payload"]["lower_ns"], cut["payload"]["upper_ns"]
         require(start <= lower <= seen <= upper, "TRIAL_CUT_ORDER")
         def check_resume():
-            now = self._now(upper)
-            error = 2 * self.context["resolution_ns"]
-            require(now < self.context["not_after_ns"] and now - lower + error < LIMITS["hold_ns"] and
-                now - start + error < LIMITS["pause_ns"], "TRIAL_DEADLINE")
-            return now
+            return resume_stamp(self.context, start, lower, upper, self._now(upper))
         dispatch = observer.resume_observer(dispatch_check=check_resume)
         self._event("RESUME_DISPATCHED", {"dispatch_ns": dispatch, "response": observer.receive("CONTINUATION_DISPATCHED")})
         target.receive("FINISHED")

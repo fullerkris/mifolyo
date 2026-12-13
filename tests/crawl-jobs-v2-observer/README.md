@@ -714,11 +714,42 @@ events, unexpected tasks, OOMs, restarts or policy/identity changes. Its fixture
 inputs and the explicitly simulated clock do not prove live monitoring.
 Loss receipts always remain invalid experiments, even with complete cleanup.
 
+### Full offline exercise
+
+`rehearse_suite.py` runs the fixed ARM64 **fixture** registry in order. On
+Linux with Python 3.13, use a fresh absolute destination outside the source
+directory. No Docker socket, network or native C0 executables are needed:
+
+```sh
+python3 -B -W error::ResourceWarning tests/crawl-jobs-v2-observer/rehearse_suite.py \
+  --output /absolute/private/new-rehearsal
+```
+
+The supervisor reserves a full 17-second case window before starting each
+case within the 90-minute ceiling. Each pipe case has a fresh scope, three
+benign Python peers, and a separate watchdog with a copy of the simulated
+Docker inventory. It exercises all 240 positive cases, the eight loss paths
+three times each (including owner-channel EOF, a full private pipe and an
+expired synthetic hold), and all 12 inert validator controls. The loss cases
+must be **INVALID** and close with verified simulated cleanup. Controls never
+activate a peer. A failed or interrupted run cannot skip, retry or resume.
+
+The private output contains a source-bound intent, a digest-linked record per
+case, and 264 watchdog journals. The supervisor rereads them before creating
+`summary.json`. Successful totals are 240 `REHEARSED`, 24 `INVALID`, and 12
+`REJECTED_AS_EXPECTED`. Only the supervisor's elapsed times are measured;
+synthetic actor clocks, policy, memory, lifetimes and namespace data provide
+no calibration credit. This longer exercise is separate from CI's offline
+unit suite, which checks representative cases, the complete witness matrix,
+loss injection and abort semantics.
+
+### Outstanding native work
+
 The resource, stream, watchdog, independently authenticated context acquisition,
 three-role admission and oracle/client-closure components now exist. Remaining
 work includes trusted Linux-source provisioning/transport in the actual Docker
 kernel domain, reviewed runtime images and admission, a trusted whole-lifetime
-monitor and common clock, native dispatch, actual failure injection and suite
+monitor and common clock, native dispatch, actual failure injection, live suite
 supervision, and retention and review of independent per-trial evidence.
 The outer authorizer must be bound to the separate reviewed approval/execution
 decision; no approval issuer or complete `run` CLI is provided by this layer.

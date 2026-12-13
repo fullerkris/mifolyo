@@ -35,6 +35,15 @@ def cleaned(snapshot, backend, trigger="requested"):
         "journal_identity_sha256": c.sha(b"identity"), "result": cleanup(snapshot, backend, Deadline(1))}
 
 
+def send_held(pair, sample):
+    pair.set_state(sample)
+    ordinal = sample["ordinal"]
+    (pair.folders["observer"] / "held.json").write_bytes(c.canonical({
+        "events": ordinal * 2, "ordinal": ordinal, "phase": "HELD",
+        "read_bytes": 8 * (5 * ordinal + 2), "version": 1}))
+    pair.fault("observer", "held")
+
+
 def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     """Only the peers are stand-ins; all controller sends and receives use pipes."""
     target, observer = pair.pair()
@@ -46,13 +55,7 @@ def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     original_start, original_resume, original_close = target.start_target, observer.resume_observer, session.close
     def start():
         original_start()
-        sample = at_cut or held(pre=3500000)
-        pair.set_state(sample)
-        ordinal = sample["ordinal"]
-        (pair.folders["observer"] / "held.json").write_bytes(c.canonical({
-            "events": ordinal * 2, "ordinal": ordinal, "phase": "HELD",
-            "read_bytes": 8 * (5 * ordinal + 2), "version": 1}))
-        pair.fault("observer", "held")
+        send_held(pair, at_cut or held(pre=3500000))
     def resume(**kwargs):
         when = original_resume(**kwargs)
         pair.set_state(at_end or final(pre=5500000))
@@ -75,8 +78,9 @@ def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture), lambda: next(ticks), lambda: monitor(peers))
 
 
-class TrialTests(unittest.TestCase):
-    def test_closed_negative_controls_use_only_inert_inputs_and_the_real_validators(self):
+class NegativeControls:
+    """Fixed, inert validator inputs shared by the suite and unit regressions."""
+    def __init__(self):
         from build_tools import target_manifest
         from profiles import target_filter_program
         from test_architecture_review import inert_elf
@@ -108,9 +112,10 @@ class TrialTests(unittest.TestCase):
         def filtered():
             program = target_filter_program()
             # Offline interpretation, no syscall or live process selector.
-            self.assertEqual(interpret(program, args=(7, 2, 0, 0, 0, 0)), 0x50001)
-            self.assertEqual(interpret(program, args=(0x4205, 1, 1, 0, 0, 0)), 0x50001)
-        controls = {
+            c.require(interpret(program, args=(7, 2, 0, 0, 0, 0)) == 0x50001 and
+                interpret(program, args=(0x4205, 1, 1, 0, 0, 0)) == 0x50001, "FILTER_CONTROL")
+        self.message, self.peers = message, peers
+        self.controls = {
             "executable": [lambda: join(0, executable_sha256=c.sha(b"other"))],
             "process_generation": [lambda: c.same_identity(process, process | {"start_ticks": 1})],
             "namespace": [lambda: join(0, pid_ns=context()["host_pid_ns"]), lambda: join(0, user_ns=1)],
@@ -125,18 +130,33 @@ class TrialTests(unittest.TestCase):
             "wire_disclosure": [lambda: check(canary="PRIVATE"), lambda: c.receipt(c.canonical(selected)[:-1], **binding),
                 lambda: c.receipt(b"x" * 1025, **binding)],
         }
+    def run(self, case):
+        selected = plan(case)
+        c.require(selected["kind"] == "validator_only" and selected["control"] in self.controls, "CONTROL_CASE")
+        checks = self.controls.pop(selected["control"])
+        c.require(checks, "EMPTY_CONTROL")
+        for check in checks:
+            if selected["control"] == "request_scope":
+                check()
+                continue
+            try:
+                check()
+            except c.Invalid:
+                continue
+            raise c.Invalid("CONTROL_ACCEPTED")
+        return {"control": selected["control"], "checks": len(checks)}
+
+
+class TrialTests(unittest.TestCase):
+    def test_closed_negative_controls_use_only_inert_inputs_and_the_real_validators(self):
+        controls = NegativeControls()
         for case in (item for item in c.TRIALS if item.startswith("N.")):
-            for reject in controls.pop(plan(case)["control"]):
-                with self.subTest(case=case):
-                    if reject is filtered:
-                        filtered()
-                    else:
-                        with self.assertRaises(c.Invalid):
-                            reject()
-        self.assertFalse(controls)
+            with self.subTest(case=case):
+                self.assertGreater(controls.run(case)["checks"], 0)
+        self.assertFalse(controls.controls)
         for update in ({"events": 1}, {"events": 3}, {"read_bytes": 32}, {"read_bytes": 41}, {"extra": "private"}):
             with self.subTest(update=update), self.assertRaises(c.Invalid):
-                held_receipt(peers, preparation(), message | update)
+                held_receipt(controls.peers, preparation(), controls.message | update)
 
     def test_registry_has_no_generic_native_fallback(self):
         kinds = Counter(plan(case)["kind"] for case in c.TRIALS)

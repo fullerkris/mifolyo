@@ -112,8 +112,8 @@ class FakeDocker:
             del self.volumes[ref["name"]]
 
 
-def prepared(architecture="aarch64"):
-    value = fixture_scope(architecture=architecture)
+def prepared(architecture="aarch64", *, case="P1.pre.1.1"):
+    value = fixture_scope(case, architecture)
     history = []
     registry = owned.Registry(value, lambda row: history.append(copy.deepcopy(row)))
     backend = FakeDocker(value)

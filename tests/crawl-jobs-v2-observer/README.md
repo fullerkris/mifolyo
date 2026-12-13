@@ -513,6 +513,12 @@ the existing outer authorizers and selected-daemon checks, and returns the
 existing expiring lease with a secret-free provisioning receipt. Actual host
 installation/SSH admission is not inferred from possession of bundle files.
 
+The Docker actor adapter requires this provisioned exchange before activation.
+It rechecks the exact lease, scope, kernel context, transport, original deadline
+and shared wire budget after authorization and at writes. A public receipt or
+an unprovisioned context does not satisfy this gate. Only fully simulated
+metadata **and** stream adapters can use the offline fixture path.
+
 SSH uses fixed `/usr/bin/ssh`, explicit pinned known-host data, the supplied
 identity, isolated configuration, no agent/password/interactive authentication,
 no proxy/control sockets/local command/forwarding, one connection attempt and
@@ -681,8 +687,9 @@ test suite. It does not launch containers, authorize execution, or count trials.
 The case registry partitions 240 positive cases, 24 invalid experiments and
 12 validator-only controls. Only positive cases enter the simulated stream
 driver; failures have explicit phase/trigger/cleanup checks, and validator
-controls use inert data. `test_trial_runner.py` also drives a positive case
-through benign pipes, the oracle protocol and a separate watchdog process.
+controls use inert data. `test_trial_runner.py` exercises both loop boundaries,
+a nested VM cut, all four async families, pre-write expiry and transport loss
+through benign pipes. One positive path uses a separate watchdog process.
 
 The controller retains a bounded event chain and joins the selected ordinal,
 manifest, role, invocation and client closure. It charges the entire interval
@@ -692,6 +699,14 @@ post-continuation witness, conservatively including subsequent work. Both
 include clock resolution at both ends. The heartbeat worker now requires
 counter movement between stable held snapshots; regenerate the oracle image
 and preparation before considering this source for admission.
+
+The receive time must fall between the pre-witness and the oracle's causal
+upper bound. Every resume write attempt rechecks the observation deadline,
+peer state, hold and aggregate pause, including retries after backpressure.
+Monitor intervals cannot end in the future. On failure the controller keeps
+the last phase and a value-free invalid chain. An absence event may follow
+an invalid event only when cleanup was independently reconciled in time;
+it never turns the experiment into a successful sample.
 
 The lifetime inventory validator requires an interval enclosing admission
 through observed exit, bounded memory peaks, exact task peaks, and zero lost

@@ -3,9 +3,11 @@
 Only already-admitted benign fixture streams may be driven here. Independent
 production of the whole-lifetime measurements is still a live-host obligation.
 """
+import copy
+
 from contracts import DOMAIN, LIMITS, TRIALS, Invalid, canonical, clock_ns, decode, digest, exact, hold_bound, integer, receipt, require, sha
-from controller import Coordinator
-from docker_backend import trial_admission
+from controller import Coordinator, native_message
+from docker_backend import DockerProcessStream, command, trial_admission
 from owned_resources import ACTORS, VOLUMES, admit_container, container_spec, validate_snapshot
 from runtime_admission import native_frame, validate_context
 from watchdog import validate_cleanup
@@ -38,10 +40,17 @@ def plan(case):
 
 def held_receipt(peers, preparation, message):
     """Wrap only a validated, stream-bound HELD; no raw addresses or witness data."""
+    message = native_message(canonical(message), "HELD")
     target = peers["target"]
     case = target["case_id"]
     selected = plan(case)
     require(selected["kind"] == "positive" and message["ordinal"] == selected["ordinal"], "BOUNDARY_ORDINAL")
+    # The fixed implementation has an initial stop, a hit at each ordinal
+    # and a step for each *earlier* hit. Every hit reads at least the pointer,
+    # magic and ordinal, plus one instruction word and the selected pre-witness.
+    ordinal = selected["ordinal"]
+    require(message["events"] == 2 * ordinal and message["read_bytes"] % 8 == 0 and
+        message["read_bytes"] >= 8 * (3 * ordinal + 2), "BOUNDARY_ACCOUNTING")
     boundary = {"id": selected["boundary"], "manifest": preparation["artifacts"]["instruction_manifest"]}
     binding = {"case_id": case, "role": "observer", "invocation_sha256": target["invocation_sha256"],
         "artifacts_sha256": sha(canonical(preparation["artifacts"])), "sequence": 0, "previous": None}
@@ -77,9 +86,10 @@ def timing(context, armed_from_ns, held, dispatch_ns, final, finished_ns):
         "arm_begin_ns": start, "finished_observed_ns": end}
 
 
-def confinement(raw, admission, frames, start, end):
+def confinement(raw, admission, frames, start, end, collected):
     """Validate a separate lifetime inventory, not just a startup cgroup sample."""
     exact(raw, ACTORS)
+    clock_ns(collected, clock_ns(end, clock_ns(start, 1)))
     peaks = {}
     for role in ACTORS:
         row = decode(raw[role], LIMITS["receipt_bytes"])
@@ -90,7 +100,7 @@ def confinement(raw, admission, frames, start, end):
             require(row[key] == admission[role][key], "MONITOR_BINDING")
         sample = native_frame(frames[role][2], "RESOURCES")
         require(clock_ns(row["from_ns"], 1) <= start, "MONITOR_INTERVAL")
-        clock_ns(row["until_ns"], end)
+        require(clock_ns(row["until_ns"], end) <= collected, "MONITOR_FUTURE")
         for key in ("restarts", "oom_events", "unexpected_tasks", "policy_changes", "identity_changes", "lost_events"):
             integer(row[key], 0, 0)
         expected = 2 if role == "target" and admission[role]["case_id"].startswith("P3.heartbeat.") else 1
@@ -139,44 +149,61 @@ class Rehearsal:
     inventory. They are never accepted as live runtime or calibration evidence.
     """
     def __init__(self, backend, watchdog, preparation, context, clock, monitor):
-        require(backend.evidence_kind == "simulated", "LIVE_RUNNER_UNAVAILABLE")
+        require(backend.evidence_kind == "simulated" and backend.runner is not command and
+            backend.stream_factory is not DockerProcessStream, "LIVE_RUNNER_UNAVAILABLE")
         self.snapshot = validate_snapshot(watchdog.state.current)
         require(self.snapshot["scope"] == backend.scope and not watchdog.closed, "WATCHDOG_SCOPE")
         self.backend, self.watchdog = backend, watchdog
         self.case = backend.scope["case_id"]
         require(plan(self.case)["kind"] == "positive", "NOT_POSITIVE")
         self.context = validate_context(context)
-        self.preparation = preparation
+        self.preparation = copy.deepcopy(preparation)
         self.clock, self.monitor = clock, monitor
         self.model = Coordinator(self.case, sha(canonical(self.snapshot["scope"])))
-        self.receipts, self.used = [], False
+        self.receipts, self.used, self.failure = [], False, None
+        self.last_ns = self.context["not_before_ns"]
+        self.budget = None
+
+    def _now(self, earliest=1):
+        self.last_ns = clock_ns(self.clock(), max(self.last_ns, earliest))
+        return self.last_ns
 
     def _event(self, kind, evidence):
         payload = evidence if kind in ("ACTUAL_END", "ABSENCE_VERIFIED", "INVALID") else {"evidence_sha256": sha(canonical(evidence))}
         event = {"case_id": self.case, "invocation_sha256": self.model.invocation_sha256,
             "sequence": self.model.count, "previous": self.model.previous, "kind": kind, "payload": payload}
+        # Do not wait for the end of a trial to reconcile controller output
+        # with the bytes already consumed by the peers. Preserve a bounded
+        # local failure record even if no further output can be accepted.
+        if kind != "INVALID" and not self.model.failed:
+            self.budget.frame()
+            self.budget.consume(len(canonical(event)))
         self.model.advance(event)
         self.receipts.append(event)
 
     def _join(self):
         backend = self.backend
         backend._authorize("trial_dispatch")
+        require(not self.watchdog.closed and self.watchdog.state.current == self.snapshot, "WATCHDOG_SCOPE")
         exact(backend._native_admissions, ACTORS)
         streams = {role: entry["stream"] for role, entry in backend._native_admissions.items()}
         frames = {role: stream.admission_frames for role, stream in streams.items()}
         peers = trial_admission(self.snapshot, self.preparation, self.context, frames)
         for role, stream in streams.items():
             entry = backend._native_admissions[role]
-            require(backend._actor_streams.get(peers[role]["container_sha256"]) is stream and
+            require(not isinstance(stream, DockerProcessStream) and backend._actor_streams.get(peers[role]["container_sha256"]) is stream and
                 stream.binding == entry["validated"]["binding"] and entry["validated"]["frames"] == frames[role] and
                 entry["validated"]["context_sha256"] == peers[role]["context_sha256"] and
                 entry["validated"]["preparation_sha256"] == peers[role]["preparation_sha256"] and
                 stream.budget is streams["target"].budget, "TRIAL_STREAM")
+            require(backend._runtime_starts.get(stream.binding["container_id"]) == entry["metadata"] and
+                entry["metadata"]["reference"] == self.snapshot["entries"][role]["reference"], "TRIAL_GENERATION")
         session = backend._oracle_session
         require(session is not None and session.stream is streams["oracle"] and session.snapshot == self.snapshot, "TRIAL_ORACLE")
         session.require_ready()
         for role in ("observer", "target"):
             streams[role].require_admission_ready()
+        self.budget = streams["target"].budget
         self._event("ADMITTED", peers)
         self._event("TARGET_READY", {"target": streams["target"].last_message_sha256, "oracle": session.previous})
         return streams, peers, frames, session
@@ -207,7 +234,7 @@ class Rehearsal:
         streams, peers, frames, session = self._join()
         observer, target = streams["observer"], streams["target"]
         first = min(native_frame(rows[3], "CLOCK")["monotonic_ns"] for rows in frames.values())
-        start = clock_ns(self.clock(), max(native_frame(rows[3], "CLOCK")["monotonic_ns"] for rows in frames.values()))
+        start = self._now(max(native_frame(rows[3], "CLOCK")["monotonic_ns"] for rows in frames.values()))
         require(start < self.context["not_after_ns"], "TRIAL_EXPIRED")
         for stream in streams.values():
             limit = stream.deadline
@@ -217,20 +244,25 @@ class Rehearsal:
         target.start_target()
         self._event("TARGET_STARTED", {"arm_begin_ns": start, "target": peers["target"]["identity_sha256"]})
         held = observer.receive("HELD")
+        seen = self._now()
         selected = held_receipt(peers, self.preparation, held)
         target.budget.frame()
         target.budget.consume(len(canonical(selected)))
-        self._event("HELD", selected)
+        self._event("HELD", {"receipt": selected, "seen_ns": seen})
         cut = session.observe_held(observer)
         self._event("ORACLE_MATCHED", cut)
-        dispatch = clock_ns(self.clock(), cut["payload"]["upper_ns"])
-        require(start <= cut["payload"]["lower_ns"] and dispatch < self.context["not_after_ns"] and
-            dispatch - cut["payload"]["lower_ns"] + 2 * self.context["resolution_ns"] < LIMITS["hold_ns"] and
-            dispatch - start < LIMITS["pause_ns"], "TRIAL_DEADLINE")
-        observer.resume_observer()
+        lower, upper = cut["payload"]["lower_ns"], cut["payload"]["upper_ns"]
+        require(start <= lower <= seen <= upper, "TRIAL_CUT_ORDER")
+        def check_resume():
+            now = self._now(upper)
+            error = 2 * self.context["resolution_ns"]
+            require(now < self.context["not_after_ns"] and now - lower + error < LIMITS["hold_ns"] and
+                now - start + error < LIMITS["pause_ns"], "TRIAL_DEADLINE")
+            return now
+        dispatch = observer.resume_observer(dispatch_check=check_resume)
         self._event("RESUME_DISPATCHED", {"dispatch_ns": dispatch, "response": observer.receive("CONTINUATION_DISPATCHED")})
         target.receive("FINISHED")
-        finished = self.clock()
+        finished = self._now()
         final = session.observe_final(target)
         bounds = timing(self.context, start, cut["payload"], dispatch, final["payload"], finished)
         self._event("ACTUAL_END", bounds["witness"])
@@ -247,51 +279,70 @@ class Rehearsal:
                 require(client["complete_after_cut"], "CLIENT_MISSING_LATE_COMPLETION")
         exits = self._exit(target.deadline)
         require(all(exits[role] == value for role, value in closure["remote_observations"].items()), "TRIAL_EXIT_CHANGED")
-        stopped = clock_ns(self.clock(), finished)
+        stopped = self._now()
         raw = self.monitor()
-        peaks = confinement(raw, peers, frames, first, stopped)
+        collected = self._now()
+        peaks = confinement(raw, peers, frames, first, stopped, collected)
         for row in raw.values():
             target.budget.frame()
             target.budget.consume(len(row))
         target.deadline.check()
-        require(clock_ns(self.clock(), stopped) - start <= LIMITS["observation_ms"] * 1000000, "TRIAL_DURATION")
+        require(collected < self.context["not_after_ns"] and collected - start <= LIMITS["observation_ms"] * 1000000, "TRIAL_DURATION")
+        if session.client_history.enabled:
+            # The pre-send and last-byte fixtures send the remaining bytes
+            # after their (only) post marker. A completion after the cut but
+            # before that marker is inconsistent with the prepared target.
+            earliest, latest = (start, dispatch) if self.case.startswith("P3.received.") else (final["payload"]["post_ns"], stopped)
+            require(earliest <= client["complete_ns"] <= latest, "CLIENT_COMPLETION_CLOCK")
         self._event("TARGET_FINISHED", {"final": final, "closure": closure, "exits": exits})
-        metrics = {"bounds": bounds, "memory_peak": peaks, "held_receipt": selected,
+        metrics = {"bounds": bounds, "memory_peak": peaks, "held_receipt": selected, "held_seen_ns": seen,
+            "oracle_cut_ns": upper, "exit_observed_ns": stopped, "monitor_collected_ns": collected,
             "monitor_sha256": sha(b"".join(raw[role] for role in ACTORS)), "client": client}
         self._event("CLEANUP_REQUIRED", metrics)
         return metrics
 
+    def _cleanup(self):
+        # Keep the watchdog trigger in a finally block even on lost time or
+        # transport. A clean local EOF never counts as a disposal receipt.
+        failed = False
+        try:
+            try:
+                begin = self._now()
+            except Exception:
+                failed = True
+            for stream in self.backend._actor_streams.values():
+                try:
+                    stream.close()
+                except Exception:
+                    failed = True
+        finally:
+            reply = self.watchdog.close()
+        require(not failed, "CLEANUP_LOCAL")
+        absence = cleanup_receipt(reply, self.snapshot)
+        end = self._now()
+        require(end - begin <= LIMITS["cleanup_ms"] * 1000000, "CLEANUP_DEADLINE")
+        return absence, {"begin_ns": begin, "end_ns": end, "journal_sha256": reply["journal_sha256"]}
+
     def run(self):
         require(not self.used, "TRIAL_REPLAY")
         self.used = True
+        absence = cleanup = None
         try:
             try:
                 metrics = self._drive()
             finally:
-                # Local EOF/close is never the remote cleanup proof. Always
-                # trigger the independent watchdog even if one transport fails.
-                failed = False
-                try:
-                    begin = None
-                    try:
-                        begin = clock_ns(self.clock(), 1)
-                    except Exception:
-                        failed = True
-                    for stream in self.backend._actor_streams.values():
-                        try:
-                            stream.close()
-                        except Exception:
-                            failed = True
-                finally:
-                    reply = self.watchdog.close()
-                require(not failed and clock_ns(self.clock(), begin) - begin <= LIMITS["cleanup_ms"] * 1000000, "CLEANUP_DEADLINE")
-                absence = cleanup_receipt(reply, self.snapshot)
+                absence, cleanup = self._cleanup()
             self._event("ABSENCE_VERIFIED", absence)
-            budget = self.backend._native_admissions["target"]["stream"].budget
-            require(budget.frames + self.model.count <= LIMITS["receipts"] and
-                budget.bytes + self.model.bytes <= LIMITS["output_bytes"], "TRIAL_BUDGET")
+            totals = {"frames": self.budget.frames, "bytes": self.budget.bytes}
         except Exception:
+            phase = self.model.phase
             self._event("INVALID", {"cleanup_required": True})
+            if absence is not None:
+                self._event("ABSENCE_VERIFIED", absence)
+            self.failure = {"case_id": self.case, "status": "INVALID", "after": phase, "receipts": self.receipts,
+                "cleanup": cleanup, "evidence_kind": "simulated", "runtime_evidence": False,
+                "execution_authorized": False, "native_trials_run": 0}
             raise Invalid("TRIAL_INVALID") from None
         return {"case_id": self.case, "status": "REHEARSED", "receipts": self.receipts, "metrics": metrics,
+            "cleanup": cleanup, "totals": totals,
             "evidence_kind": "simulated", "runtime_evidence": False, "execution_authorized": False, "native_trials_run": 0}

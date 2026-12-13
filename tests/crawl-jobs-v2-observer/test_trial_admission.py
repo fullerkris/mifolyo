@@ -1,10 +1,12 @@
 """Reconcile independent, source-bound peer evidence; no native actor starts."""
 import unittest
+from unittest.mock import patch
 
 import contracts as c
 import docker_backend as db
 from owned_resources import ACTORS
-from test_owned_resources import prepared
+from streams import Deadline, WireBudget
+from test_owned_resources import fixture_scope, prepared
 from test_runtime_admission import changed, context, frames, preparation
 
 
@@ -15,6 +17,24 @@ def trial_frames(snapshot):
 
 
 class TrialAdmissionTests(unittest.TestCase):
+    def test_live_or_mixed_adapters_require_provisioning_before_docker_io(self):
+        registry, _, _, _ = prepared()
+        for injected in ({}, {"runner": lambda *_: self.fail("metadata")}, {"stream_factory": lambda *_: self.fail("spawn")}):
+            backend = db.DockerBackend(registry.scope, {role: "/unused" for role in ACTORS},
+                authorize=lambda *_: True, **injected)
+            with patch.object(backend, "verify_platform") as inspect, self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_REQUIRED"):
+                backend.open_actor(registry.entries["target"]["reference"], registry.spec("target"),
+                    registry.snapshot(), WireBudget(), Deadline(1))
+            inspect.assert_not_called()
+
+    def test_validator_cases_refuse_before_activation_even_with_authorizer(self):
+        registry, _, _, _ = prepared()
+        backend = db.DockerBackend(fixture_scope("N.10"), {role: "/unused" for role in ACTORS},
+            authorize=lambda *_: self.fail("unexpected authorization"))
+        with self.assertRaisesRegex(c.Invalid, "VALIDATOR_ONLY"):
+            backend.open_actor(registry.entries["observer"]["reference"], registry.spec("observer"),
+                registry.snapshot(), WireBudget(), Deadline(1))
+
     def test_only_complete_fresh_role_sets_join_under_the_same_policy(self):
         for arch in ("aarch64", "x86_64"):
             registry, _, history, _ = prepared(arch)

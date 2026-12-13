@@ -197,9 +197,11 @@ class DockerBackend:
         self._actor_streams, self._native_admissions = {}, {}
         self._runtime_starts = {}
         self._context_lease, self._oracle_session = None, None
+        self._provisioned = None
 
     def acquire_runtime_context(self, source, preparation, budget, deadline):
         require(isinstance(source, ContextSource) and not self._actor_streams, "CONTEXT_BEFORE_ACTORS")
+        self._context_lease, self._provisioned = None, None
         validate_preparation(preparation)
         require(preparation["architecture"] == self.scope["architecture"] == source.anchor["architecture"], "CONTEXT_ARCHITECTURE")
         self._authorize("runtime_context")
@@ -214,13 +216,35 @@ class DockerBackend:
     def acquire_provisioned_context(self, bundle, preparation, budget, deadline, *, authorize_source=None):
         from context_transport import provisioned_source
         require(not self._actor_streams, "CONTEXT_BEFORE_ACTORS")
+        self._context_lease, self._provisioned = None, None
         validate_preparation(preparation)
         require(preparation["architecture"] == self.scope["architecture"], "CONTEXT_ARCHITECTURE")
         self._authorize("runtime_context")
         source = provisioned_source(bundle, preparation, authorize=authorize_source)
         lease = self.acquire_runtime_context(source, preparation, budget, deadline)
+        observed = lease.view(self.scope["case_id"], self.scope_sha256, preparation, deadline)
+        require(observed["yama_scope"] == 0, "C0_SIBLING_POLICY")
         lease.receipt["provisioning"] = dict(source.provisioning_receipt)
+        # The public receipt is diagnostic, never a substitute for this exact
+        # authenticated exchange, its expiry or the budget it already charged.
+        self._provisioned = (lease, budget, lease.clock, lease.end, self.runner, self.stream_factory,
+            sha(canonical(lease.binding)), sha(canonical(observed)))
         return lease
+
+    def _activation_context(self, budget, deadline):
+        # Only fully simulated backends can exercise actor fixtures without
+        # an installed source. Mixing a fake runner with live CLI streams
+        # must not turn off the deployment requirement.
+        if self._provisioned is None and self.evidence_kind == "simulated" and self.runner is not command and self.stream_factory is not DockerProcessStream:
+            return
+        require(self._provisioned is not None, "PROVISIONED_CONTEXT_REQUIRED")
+        lease, shared, clock, end, runner, factory, binding, context = self._provisioned
+        require(self.runner is runner and self.stream_factory is factory and
+            (runner is command) == (factory is DockerProcessStream) and
+            lease is self._context_lease and budget is shared and lease.clock is clock and lease.end == end and
+            sha(canonical(self.scope)) == self.scope_sha256 and sha(canonical(lease.binding)) == binding and
+            sha(canonical(lease._context)) == context, "PROVISIONED_CONTEXT_CHANGED")
+        lease.check(deadline)
 
     def _authorize(self, action):
         require(callable(self.authorize) and self.authorize(action, self.scope_sha256) is True, "EXECUTION_NOT_APPROVED")
@@ -370,7 +394,9 @@ class DockerBackend:
         return result
 
     def open_actor(self, ref, expected, snapshot, budget, deadline):
+        require(not self.scope["case_id"].startswith("N."), "VALIDATOR_ONLY")
         self._authorize("start")
+        self._activation_context(budget, deadline)
         self.verify_platform(deadline)
         if self._context_lease is not None:
             require(self._context_lease._context["architecture"] == self.scope["architecture"], "CONTEXT_ARCHITECTURE")
@@ -401,6 +427,7 @@ class DockerBackend:
             "container_id": ref["id"], "image": expected["image"], "role": expected["role"]}
         require(ref["id"] not in self._actor_streams, "ACTOR_ALREADY_OPENED")
         self._authorize("start")
+        self._activation_context(budget, deadline)
         holder = []
         def dispatch_guard():
             # No Docker calls here: this guard also runs immediately before the
@@ -408,6 +435,7 @@ class DockerBackend:
             peer_role = "observer" if role == "target" else "target"
             pre_dispatch = holder and holder[0].phase in ("READY", "ADMISSION_READY")
             try:
+                self._activation_context(budget, deadline)
                 deadline.check()
                 if self._context_lease is not None and holder and not holder[0].sent:
                     self._context_lease.check(deadline)
@@ -430,6 +458,16 @@ class DockerBackend:
                 if role == "observer" and holder and holder[0].phase == "HELD":
                     require(self._oracle_session is not None, "ORACLE_MATCH_REQUIRED")
                     self._oracle_session.authorize_resume(holder[0])
+                    # Target loss or an early FINISHED while obtaining permission
+                    # to resume also invalidates a previously matched oracle cut.
+                    target = self._native_admissions.get("target")
+                    require(target is not None, "ORACLE_TARGET_REQUIRED")
+                    target["stream"].require_quiet_live("START_DISPATCHED")
+                    target["stream"].deadline.check()
+                    self._oracle_session.stream.deadline.check()
+                    if self._context_lease is not None:
+                        self._context_lease.check(deadline)
+                self._activation_context(budget, deadline)
                 deadline.check()
             except BaseException:
                 if pre_dispatch:

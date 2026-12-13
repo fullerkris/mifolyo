@@ -735,8 +735,11 @@ must be **INVALID** and close with verified simulated cleanup. Controls never
 activate a peer. A failed or interrupted run cannot skip, retry or resume.
 
 The private output contains a source-bound intent, a digest-linked record per
-case, and 264 watchdog journals. The supervisor rereads them before creating
-`summary.json`. Successful totals are 240 `REHEARSED`, 24 `INVALID`, and 12
+case, and 264 watchdog journals. Before creating `summary.json`, the supervisor
+checks the complete file inventory, case hashes and each journal's original
+file identity and acknowledged digest. A rejected positive run retains its
+available controller chain in `failed-invocation.json` beside `invalid.json`.
+Successful totals are 240 `REHEARSED`, 24 `INVALID`, and 12
 `REJECTED_AS_EXPECTED`. Only the supervisor's elapsed times are measured;
 synthetic actor clocks, policy, memory, lifetimes and namespace data provide
 no calibration credit. This longer exercise is separate from CI's offline

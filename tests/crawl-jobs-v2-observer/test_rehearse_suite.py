@@ -1,4 +1,5 @@
 """Small integration checks for the separate 276-case, offline-only exercise."""
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +12,61 @@ from streams import Deadline
 
 
 class SuiteTests(unittest.TestCase):
+    def test_journal_substitution_after_acknowledgement_stops_before_the_next_case(self):
+        close = suite.WatchdogProcess.close
+        def substitute(watch):
+            reply = close(watch)
+            original = watch.journal_path
+            replacement = original.with_suffix(".replacement")
+            replacement.write_bytes(original.read_bytes())
+            replacement.chmod(0o600)
+            replacement.replace(original)
+            return reply
+        with tempfile.TemporaryDirectory() as folder, patch.object(suite.WatchdogProcess, "close", substitute):
+            path = Path(folder) / "suite"
+            with self.assertRaisesRegex(c.Invalid, "SUITE_INVALID"):
+                suite.Suite(path).run()
+            failure = c.decode((path / "invalid.json").read_bytes())
+            self.assertEqual((failure["case_id"], failure["completed_cases"]), (c.TRIALS[0], 0))
+            self.assertFalse((path / "summary.json").exists())
+
+    def test_failed_resume_retains_the_original_invalid_chain_and_cleanup(self):
+        with tempfile.TemporaryDirectory() as folder, patch("trial_runner.resume_stamp", side_effect=c.Invalid("PRIVATE")):
+            path = Path(folder) / "suite"
+            with self.assertRaisesRegex(c.Invalid, "SUITE_INVALID"):
+                suite.Suite(path).run()
+            raw = suite.read_record(path / "failed-invocation.json")
+            self.assertNotIn(b"PRIVATE", raw)
+            failure = c.decode(raw)
+            self.assertEqual((failure["case_id"], failure["status"], failure["after"]),
+                (c.TRIALS[0], "INVALID", "ORACLE_MATCHED"))
+            replay = suite.Coordinator(failure["case_id"], failure["invocation_sha256"])
+            for event in failure["receipts"]:
+                replay.advance(event)
+            self.assertTrue(replay.failed)
+            self.assertEqual(replay.phase, "ABSENCE_VERIFIED")
+            journal = path / (failure["invocation_id"] + ".watchdog.jsonl")
+            self.assertEqual(failure["cleanup"]["journal_sha256"], c.sha(journal.read_bytes()))
+            self.assertFalse((path / "summary.json").exists())
+
+    def test_case_readback_refuses_links_and_oversized_outcomes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "case.json"
+            suite.retain(path, {"status": "INVALID"})
+            link = path.with_suffix(".link")
+            link.symlink_to(path)
+            with self.assertRaises(OSError):
+                suite.read_record(link)
+            link.unlink()
+            os.link(path, link)
+            with self.assertRaises(c.Invalid):
+                suite.read_record(path)
+            link.unlink()
+            with path.open("ab") as out:
+                out.truncate(c.MAX_ARTIFACT + 1)
+            with self.assertRaises(c.Invalid):
+                suite.read_record(path)
+
     def test_every_selected_cut_and_terminal_state_matches_the_independent_oracle(self):
         for case in c.TRIALS:
             if case.startswith("N."):

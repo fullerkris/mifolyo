@@ -146,6 +146,7 @@ def failure_receipt(snapshot, fault, reply):
     end = clock_ns(fault["absent_ns"], start)
     require(end - start <= LIMITS["cleanup_ms"] * 1000000, "CLEANUP_DEADLINE")
     absence = cleanup_receipt(reply, saved, "owner_eof" if selected["fault"] == "controller-loss" else "requested")
+    require(fault["evidence_sha256"] == reply["journal_sha256"], "FAILURE_JOURNAL")
     return {"case_id": saved["scope"]["case_id"], "status": "INVALID", "fault_sha256": sha(canonical(fault)),
         "cleanup": absence, "runtime_evidence": False, "execution_authorized": False, "native_trials_run": 0}
 

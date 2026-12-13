@@ -9,10 +9,11 @@ from functools import partial
 import os
 from pathlib import Path
 import secrets
+import stat
 import sys
 import time
 
-from contracts import LIMITS, TRIALS, Invalid, canonical, clock_ns, decode, digest, integer, require, sha
+from contracts import LIMITS, MAX_ARTIFACT, TRIALS, Invalid, canonical, clock_ns, decode, digest, integer, require, sha
 from controller import Coordinator
 from docker_backend import trial_admission
 from image_build import source_files
@@ -166,10 +167,18 @@ def _pipes(case, invocation, directory, admission):
             admission.check()
             if case.startswith("F."):
                 result = _loss(pair, watch, case, cut, admission)
+                expected = result["loss"]["evidence_sha256"]
             else:
                 driver = rehearsal(pair, supervisor=watch, at_cut=cut, at_end=end)
                 admission.check()
-                result = driver.run()
+                try:
+                    result = driver.run()
+                except Invalid:
+                    if driver.failure is not None:
+                        retain(directory / "failed-invocation.json", {**OFFLINE, **driver.failure,
+                            "invocation_id": invocation, "invocation_sha256": scope})
+                    raise
+                expected = result["cleanup"]["journal_sha256"]
                 replay = Coordinator(case, scope)
                 for event in result["receipts"]:
                     replay.advance(event)
@@ -178,19 +187,43 @@ def _pipes(case, invocation, directory, admission):
                 result["execution_authorized"] is False and result["native_trials_run"] == 0, "SUITE_SCOPE")
             require(all(pair.streams[role].closed and pair.streams[role]._process.returncode is not None
                 for role in ACTORS), "SUITE_LOCAL_CLEANUP")
-            return result | {"invocation_sha256": scope, "journal_sha256": sha(watch.journal_path.read_bytes())}
+            # Pin the original acknowledgement, never a fresh hash of whatever
+            # happens to occupy the pathname after the supervisor has exited.
+            result = result | {"invocation_sha256": scope, "journal_sha256": expected,
+                "journal_identity_sha256": watch.journal_identity_sha256}
+            check_journal(watch.journal_path, result)
+            return result
         finally:
             if not watch.closed:
                 watch.abandon()
 
 
+def check_journal(path, result):
+    saved = read_journal(path, result["journal_identity_sha256"])
+    require(saved["sha256"] == result["journal_sha256"], "SUITE_JOURNAL_CHANGED")
+
+
+def read_record(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid() and
+            stat.S_IMODE(info.st_mode) == 0o600 and 0 < info.st_size <= MAX_ARTIFACT, "SUITE_RECORD")
+        raw = os.pread(fd, MAX_ARTIFACT + 1, 0)
+        require(len(raw) == info.st_size and os.path.samestat(info, path.lstat()), "SUITE_RECORD_CHANGED")
+        return raw
+    finally:
+        os.close(fd)
+
+
 def retain(path, value):
     raw = canonical(value)
-    with path.open("xb") as output:
+    require(len(raw) <= MAX_ARTIFACT, "SUITE_RECORD_BOUND")
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), "wb") as output:
         output.write(raw)
         output.flush()
         os.fsync(output.fileno())
-    require(path.read_bytes() == raw, "SUITE_RETENTION")
+    require(read_record(path) == raw, "SUITE_RETENTION")
     return sha(raw)
 
 
@@ -254,13 +287,18 @@ class Suite:
             require(controls and not controls.controls and len(self.rows) == len(self.ids) == len(TRIALS) == 276,
                 "SUITE_INCOMPLETE")
             require(source_files(ROOT) == sources, "SUITE_SOURCE_CHANGED")
-            require((self.directory / "intent.json").read_bytes() == canonical(header), "SUITE_INTENT_CHANGED")
+            require(read_record(self.directory / "intent.json") == canonical(header), "SUITE_INTENT_CHANGED")
+            expected_files = {"intent.json"}
             for row in self.rows:
-                raw = (self.directory / (row["case_id"] + ".json")).read_bytes()
+                record = self.directory / (row["case_id"] + ".json")
+                expected_files.add(record.name)
+                raw = read_record(record)
                 require(sha(raw) == row["sha256"], "SUITE_CHANGED")
                 if not row["case_id"].startswith("N."):
                     journal = self.directory / (row["invocation_id"] + ".watchdog.jsonl")
-                    require(sha(journal.read_bytes()) == decode(raw)["result"]["journal_sha256"], "SUITE_JOURNAL_CHANGED")
+                    expected_files.add(journal.name)
+                    check_journal(journal, decode(raw)["result"])
+            require(set(os.listdir(self.directory)) == expected_files, "SUITE_INVENTORY")
             report = {**header, "status": "REHEARSED", "completed_ns": self._time(), "cases": self.rows,
                 "counts": dict(Counter(row["status"] for row in self.rows))}
             retain(self.directory / "summary.json", report)

@@ -205,13 +205,14 @@ class TrialTests(unittest.TestCase):
             registry, backend = Registry(scope, lambda _: None), FakeDocker(scope)
             prepare_resources(registry, backend, Deadline(1))
             snapshot = registry.snapshot()
+            reply = cleaned(snapshot, backend, "owner_eof" if case.startswith("F.controller-loss.") else "requested")
             fault = {"invocation_sha256": c.sha(c.canonical(scope)), "fault": case.split(".")[1],
-                "after": plan(case)["after"], "detected_ns": 100, "absent_ns": 200, "evidence_sha256": c.sha(b"fixture")}
-            reply = cleaned(snapshot, backend, "owner_eof" if fault["fault"] == "controller-loss" else "requested")
+                "after": plan(case)["after"], "detected_ns": 100, "absent_ns": 200, "evidence_sha256": reply["journal_sha256"]}
             result = failure_receipt(snapshot, fault, reply)
             self.assertEqual(result["status"], "INVALID")
             self.assertFalse(result["runtime_evidence"])
-            for change in ({"after": "FINISHED"}, {"absent_ns": 5000000101}, {"invocation_sha256": c.sha(b"other")}):
+            for change in ({"after": "FINISHED"}, {"absent_ns": 5000000101}, {"invocation_sha256": c.sha(b"other")},
+                    {"evidence_sha256": c.sha(b"other journal")}):
                 with self.assertRaises(c.Invalid):
                     failure_receipt(snapshot, fault | change, reply)
             with self.assertRaises(c.Invalid):

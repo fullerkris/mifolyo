@@ -9,7 +9,7 @@
     "ranges": 6461
   },
   "exhaustive_go_oracle_sha256": "b728aa7ae09b7e577fead2845d3489daf7e20d427b2a23ef0ffcd7b1722d5981",
-  "generator_sha256": "2d3d5faeee0501e05e83673510aa9a872e21b7f6e05b4f2be3324e322197b487",
+  "generator_sha256": "4794225c71f5a93460c2f4ce9290801938400fa266393cc613517114ee1f8f0a",
   "identity": "cj2-url-v1/go1.25.13/x-net-v0.58.0/x-text-v0.41.0/unicode-15.0.0/data-1",
   "licenses_sha256": {
     "Go-BSD-3-Clause.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
@@ -18,14 +18,14 @@
     "UNICODE-LICENSE.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
   },
   "module_replacements": {
-    "golang.org/x/text@v0.42.0": "golang.org/x/text@v0.41.0"
+    "golang.org/x/text@v0.44.0": "golang.org/x/text@v0.41.0"
   },
   "module_sums": {
-    "golang.org/x/net": "h1:79p50tfZlm0J9YfoDsSi639qSXNGVwEzOPLCxM2FsYU=",
+    "golang.org/x/net": "h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=",
     "golang.org/x/text": "h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8="
   },
   "module_versions": {
-    "golang.org/x/net": "v0.60.0",
+    "golang.org/x/net": "v0.64.0",
     "golang.org/x/text": "v0.41.0"
   },
   "notes": [
@@ -49,8 +49,8 @@
   ],
   "source_sha256": {
     "net/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "net/idna/idna.go": "26de47c66ae70e53c5bedffca7fd61aefcde2ef8df6db37c9a50a3fb3c152aab",
-    "net/idna/punycode.go": "3e65858245f1a7d32e225aba714a305d3ef34496acb839956a7b15d1c7a34eb7",
+    "net/idna/idna.go": "86cd43e529ffbf091b073c8618ec6391628b05b7de47a3dbd5134a1f1af1b4c9",
+    "net/idna/punycode.go": "9a6f6d6cb7ef68c0feb732f44e9fba6346d58a9c9f29e56544c6f9b85b67b5b6",
     "net/idna/tables15.0.0.go": "79fb7af83a29255478a5e56fdc8d176276ccdb4d1ff1b1459646cbf8d52cc5f3",
     "net/idna/trie.go": "8d2a16a56e4cab9d23a7afb49443bfe7a5ff0d74e885acc9121b4a9c598825eb",
     "net/idna/trieval.go": "7e2c4893145e4b3b4d7984d70244af9c358da4973915085a42689ed1f3ce5159",
@@ -70,7 +70,7 @@
     "text/unicode/norm/transform.go": "6f8014595643e2acae76d47ed6abe8ace969a0c9070dbfa5a89c86bebcec812d",
     "text/unicode/norm/trie.go": "d87793d558251ee8824954f0b7bc5564803e4c9d59a8c4eebb4c3c5cfbd19492"
   },
-  "toolchain": "go1.26.11",
+  "toolchain": "go1.26.12",
   "unicode_data_lua_sha256": "07243776f0a5b1691e872cf92bddaf60cebf292175f25e2146a65220f20e849e",
   "unicode_notice_sources": [
     {

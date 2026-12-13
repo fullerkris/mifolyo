@@ -1,5 +1,5 @@
 // Command generate-unicode emits the dormant Lua URL validator's pinned data.
-// Run from services/spider with Go 1.26.11, GOPROXY=off and GOSUMDB=off:
+// Run from services/spider with Go 1.26.12, GOPROXY=off and GOSUMDB=off:
 //
 //	go run ./internal/database/crawljobsv2/tools/generate-unicode -work <private-temp-directory>
 //
@@ -42,8 +42,8 @@ const dataSHA256 = "07243776f0a5b1691e872cf92bddaf60cebf292175f25e2146a65220f20e
 // These are hashes of the unmodified, selected upstream source bytes, not of
 // their private instrumented copies. A different compiler/table is an error.
 var pins = map[string]string{
-	"net/idna/idna.go":                  "26de47c66ae70e53c5bedffca7fd61aefcde2ef8df6db37c9a50a3fb3c152aab",
-	"net/idna/punycode.go":              "3e65858245f1a7d32e225aba714a305d3ef34496acb839956a7b15d1c7a34eb7",
+	"net/idna/idna.go":                  "86cd43e529ffbf091b073c8618ec6391628b05b7de47a3dbd5134a1f1af1b4c9",
+	"net/idna/punycode.go":              "9a6f6d6cb7ef68c0feb732f44e9fba6346d58a9c9f29e56544c6f9b85b67b5b6",
 	"net/idna/tables15.0.0.go":          "79fb7af83a29255478a5e56fdc8d176276ccdb4d1ff1b1459646cbf8d52cc5f3",
 	"net/idna/trie.go":                  "8d2a16a56e4cab9d23a7afb49443bfe7a5ff0d74e885acc9121b4a9c598825eb",
 	"net/idna/trieval.go":               "7e2c4893145e4b3b4d7984d70244af9c358da4973915085a42689ed1f3ce5159",
@@ -102,20 +102,20 @@ func main() {
 	oracle := flag.String("oracle", "", "write exhaustive raw Go properties to this temporary file")
 	acquire := flag.Bool("acquire-licenses", false, "explicit network-only acquisition of the two authoritative notices")
 	flag.Parse()
-	if runtime.Version() != "go1.26.11" || unicode.Version != "15.0.0" || idna.UnicodeVersion != "15.0.0" || norm.Version != "15.0.0" || bidi.UnicodeVersion != "15.0.0" {
+	if runtime.Version() != "go1.26.12" || unicode.Version != "15.0.0" || idna.UnicodeVersion != "15.0.0" || norm.Version != "15.0.0" || bidi.UnicodeVersion != "15.0.0" {
 		panic("wrong compiler or Unicode tables")
 	}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		panic("no build identity")
 	}
-	modules := map[string]string{"golang.org/x/net": "v0.60.0", "golang.org/x/text": "v0.41.0"}
-	sums := map[string]string{"golang.org/x/net": "h1:79p50tfZlm0J9YfoDsSi639qSXNGVwEzOPLCxM2FsYU=", "golang.org/x/text": "h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8="}
+	modules := map[string]string{"golang.org/x/net": "v0.64.0", "golang.org/x/text": "v0.41.0"}
+	sums := map[string]string{"golang.org/x/net": "h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=", "golang.org/x/text": "h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8="}
 	seen := 0
 	for _, d := range info.Deps {
 		if v, ok := modules[d.Path]; ok {
 			if d.Path == "golang.org/x/text" {
-				if d.Version != "v0.42.0" || d.Replace == nil || d.Replace.Path != d.Path {
+				if d.Version != "v0.44.0" || d.Replace == nil || d.Replace.Path != d.Path {
 					panic("wrong normalization compatibility replacement")
 				}
 				d = d.Replace
@@ -223,7 +223,7 @@ func main() {
 	provenance := map[string]any{
 		"identity": identity, "toolchain": runtime.Version(), "unicode_version": unicode.Version,
 		"module_versions": modules, "module_sums": sums, "source_sha256": pins,
-		"module_replacements": map[string]string{"golang.org/x/text@v0.42.0": "golang.org/x/text@v0.41.0"},
+		"module_replacements": map[string]string{"golang.org/x/text@v0.44.0": "golang.org/x/text@v0.41.0"},
 		"generator_sha256":    hash(read(self)), "unicode_data_lua_sha256": hash(lua),
 		"exhaustive_go_oracle_sha256": hash(raw), "counts": counts,
 		"licenses_sha256": notices, "unicode_notice_sources": licenses,

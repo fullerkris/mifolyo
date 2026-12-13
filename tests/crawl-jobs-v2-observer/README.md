@@ -202,9 +202,32 @@ prove daemon/collector kernel and namespace placement. Live image/actor admissio
 whole-trial confinement, hardware breakpoints, timing, failure cases and independent
 cleanup remain required. Injected probes are labelled simulated.
 
-The local ARM64 Mac is the interim development/test machine. Its Linux execution
-route and collector pairing need assessment before native calibration; a macOS
-probe or an ordinary Docker test container cannot establish that admission.
+#### Docker Desktop container preflight
+
+From the repository root on the ARM64 Mac, build the pinned probe and run it
+against the local Desktop daemon. The context name selects the local daemon on
+the Mac; the Linux probe itself accepts only the fixed socket. Use trusted probe
+source: a read-only socket mount does not restrict which API requests can be sent.
+
+```sh
+docker --context desktop-linux build --platform linux/arm64 --network none \
+  -f tests/crawl-jobs-v2-observer/Dockerfile.preflight \
+  -t mifolyo-c0-preflight:local tests/crawl-jobs-v2-observer
+docker --context desktop-linux run --rm --network none --read-only \
+  --cap-drop=ALL --security-opt no-new-privileges --pids-limit 16 --memory 64m \
+  --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly \
+  mifolyo-c0-preflight:local --architecture aarch64
+```
+
+The image checks ownership, mode and native ELF architecture of the pinned CLI
+at build time. The probe only uses the metadata transport. It contains no
+collector installation, host anchor, credentials, actor binaries or approval.
+After a kernel read failure, `policy_diagnostics` distinguishes inaccessible
+files from a kernel built without Yama when bounded `/proc/config.gz` data is
+available. Build flags cannot attest active LSM membership. In particular,
+`yama_compiled=false` is **not** an observed `ptrace_scope=0`. Missing policy
+files still block the current controller, collector and actor contracts.
+Container namespaces cannot supply the independent daemon-host anchor.
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
 retains its historical host and evidence scope.

@@ -56,6 +56,21 @@ def call(engine, action, payload=None):
 
 
 class OracleWorkerTests(unittest.TestCase):
+    def test_heartbeat_must_advance_during_hold_without_moving_the_main_thread(self):
+        for change in ({"heartbeat": 3}, {"heartbeat": 2}, {"heartbeat": 1}, {"heartbeat": 3, "pre_ns": 101}):
+            with self.subTest(change=change):
+                engine, state, _ = fixture("P3.heartbeat.1")
+                call(engine, "INIT")
+                first = held() | {"heartbeat": 2}
+                samples = iter([first, first | change])
+                engine.read = lambda _: next(samples, first)
+                if change == {"heartbeat": 3}:
+                    reply = call(engine, "HELD", {"observer_sha256": c.sha(b"cut")})
+                    self.assertEqual(reply["payload"]["state_sha256"], c.sha(c.canonical(first | change)))
+                else:
+                    with self.assertRaises(c.Invalid):
+                        call(engine, "HELD", {"observer_sha256": c.sha(b"cut")})
+
     def test_initial_held_final_closed_witness_chain(self):
         engine, state, _ = fixture()
         first = call(engine, "INIT")

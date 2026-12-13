@@ -669,13 +669,42 @@ The compiler image and static libraries are build inputs, not audited production
 release dependencies. A successful compile proves neither kernel debug support,
 Yama/LSM access, capless attachment, timing precision nor a complete experiment.
 
-## Remaining execution assembly
+## Controller rehearsal and remaining live execution
+
+`docker_backend.trial_admission()` replays all twelve admission frames against
+the complete acknowledged resource snapshot, common preparation and context.
+It rejects nonzero Yama scope and shared private namespaces between the oracle
+and observer, including when both individual target joins were valid.
+
+`trial_runner.py` is an **offline rehearsal**, run through the existing offline
+test suite. It does not launch containers, authorize execution, or count trials.
+The case registry partitions 240 positive cases, 24 invalid experiments and
+12 validator-only controls. Only positive cases enter the simulated stream
+driver; failures have explicit phase/trigger/cleanup checks, and validator
+controls use inert data. `test_trial_runner.py` also drives a positive case
+through benign pipes, the oracle protocol and a separate watchdog process.
+
+The controller retains a bounded event chain and joins the selected ordinal,
+manifest, role, invocation and client closure. It charges the entire interval
+from before arming through observed target completion as an upper bound on
+aggregate pause. The selected hold ends at the independent target's final
+post-continuation witness, conservatively including subsequent work. Both
+include clock resolution at both ends. The heartbeat worker now requires
+counter movement between stable held snapshots; regenerate the oracle image
+and preparation before considering this source for admission.
+
+The lifetime inventory validator requires an interval enclosing admission
+through observed exit, bounded memory peaks, exact task peaks, and zero lost
+events, unexpected tasks, OOMs, restarts or policy/identity changes. Its fixture
+inputs and the explicitly simulated clock do not prove live monitoring.
+Loss receipts always remain invalid experiments, even with complete cleanup.
 
 The resource, stream, watchdog, independently authenticated context acquisition,
 three-role admission and oracle/client-closure components now exist. Remaining
 work includes trusted Linux-source provisioning/transport in the actual Docker
-kernel domain, reviewed runtime images and admission, full trial dispatch,
-complete per-trial receipt/timing assembly and whole-trial confinement evidence.
+kernel domain, reviewed runtime images and admission, a trusted whole-lifetime
+monitor and common clock, native dispatch, actual failure injection and suite
+supervision, and retention and review of independent per-trial evidence.
 The outer authorizer must be bound to the separate reviewed approval/execution
 decision; no approval issuer or complete `run` CLI is provided by this layer.
 

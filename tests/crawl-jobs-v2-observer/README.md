@@ -228,6 +228,24 @@ available. Build flags cannot attest active LSM membership. In particular,
 `yama_compiled=false` is **not** an observed `ptrace_scope=0`. Missing policy
 files still block the current controller, collector and actor contracts.
 Container namespaces cannot supply the independent daemon-host anchor.
+
+To check the separate common-clock prerequisite on an ARM64 Mac, use the
+image just built. Run this from the repository root with Python 3:
+
+```sh
+python3 -B tests/crawl-jobs-v2-observer/desktop_clock.py \
+  --image "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')"
+```
+
+This diagnostic launches two overlapping non-root probes with no mounts,
+network or Docker socket. The first holds its namespace until the second
+has finished. Each must repeat its observation before exiting. A difference
+in `time_ns` alone is a mismatch even with identical boot, namespace device,
+zero offsets and clock resolution. `MATCH` (exit 0) is only a comparison
+between the probes. `MISMATCH`, `UNAVAILABLE` and `CLEANUP_UNCONFIRMED` return
+1; for the last case use the reported label to check the remaining probes.
+The result never admits a host or substitutes for the trusted clock binding.
+
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
 retains its historical host and evidence scope.

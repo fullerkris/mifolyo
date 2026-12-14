@@ -79,12 +79,20 @@ if ($mode === 'query') {
         $user = App\Models\User::query()->firstOrCreate(['email' => 'reader@staging.mifolyo.test'], [
             'name' => 'Staging Reader', 'username' => 'staging_reader', 'password' => 'local-staging-only-password',
         ]);
+        $user->forceFill(['community_active_days' => 30])->save();
         $community = App\Models\Community::query()->firstOrCreate(['slug' => 'general'], [
             'owner_user_id' => $user->id, 'name' => 'Local staging',
             'description' => 'Controlled discussions for Search UI integration validation.', 'is_private' => false,
         ]);
+        if ($community->wasRecentlyCreated) {
+            $community->placements()->create(['sphere_id' => App\Models\Sphere::where('slug', 'general')->firstOrFail()->id]);
+        }
         (new Database\Seeders\TopicCommunitySeeder)->run();
         App\Models\CommunityMembership::query()->firstOrCreate(['community_id' => $community->id, 'user_id' => $user->id], ['role' => 'owner']);
+        foreach (App\Models\Community::whereIn('slug', array_keys(config('topics')))->whereNull('owner_user_id')->where('is_private', false)->get() as $topic) {
+            $topic->memberships()->firstOrCreate(['user_id' => $user->id], ['role' => 'moderator']);
+            $topic->update(['member_count' => $topic->memberships()->count()]);
+        }
         $normalized = App\Support\SourceUrlNormalizer::normalizeV1($source);
         for ($number = 1; $number <= 23; $number++) {
             $post = App\Models\Post::query()->firstOrCreate(['community_id' => $community->id, 'slug' => 'staging-source-discussion-'.$number], array_merge($normalized, [

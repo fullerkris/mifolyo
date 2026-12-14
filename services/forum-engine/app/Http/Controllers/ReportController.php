@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreReportRequest;
 use App\Jobs\ProcessReportCreatedJob;
 use App\Models\Comment;
+use App\Models\CommunityPlacement;
 use App\Models\Post;
 use App\Models\Report;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -17,60 +17,43 @@ class ReportController extends Controller
     {
         $validated = $request->validated();
 
-        $reportable = $this->resolveReportable($validated['reportable_type'], (int) $validated['reportable_id']);
+        $report = DB::transaction(function () use ($validated, $request) {
+            $query = match ($validated['reportable_type']) {
+                'post' => Post::query(),
+                'comment' => Comment::query(),
+                'placement' => CommunityPlacement::query(),
+            };
+            $target = $query->lockForUpdate()->findOrFail($validated['reportable_id']);
+            $placement = $target instanceof CommunityPlacement;
+            $subject = $target instanceof Comment ? $target->post : $target;
+            $community = $subject->community;
+            $user = $request->user();
+            abort_if($community->is_private && ! $user->memberships()->where('community_id', $community->id)->exists(), 403);
+            abort_if(isset($validated['community_slug']) && $validated['community_slug'] !== $community->slug, 422);
+            if (! $placement) {
+                abort_if($subject->is_removed || $target->is_removed || $target->author_deleted_at, 404);
+                abort_if(isset($validated['thread_id']) && (int) $validated['thread_id'] !== $subject->id, 422);
+            }
+            $identity = [
+                'reporter_user_id' => $user->id,
+                'community_id' => $community->id,
+                'reportable_type' => $target::class,
+                'reportable_id' => $target->id,
+                'status' => 'open',
+            ];
+            abort_if(Report::where($identity)->exists(), 409, 'You already have an open report for this item.');
 
-        if (! $reportable) {
-            return response()->json([
-                'message' => 'Report target not found.',
-            ], 404);
-        }
-
-        $post = $reportable instanceof Post ? $reportable : $reportable->post;
-
-        if (! $this->canAccessPost($request, $post)) {
-            return response()->json([
-                'message' => 'You do not have access to report this resource.',
-            ], 403);
-        }
-
-        $report = Report::query()->create([
-            'reporter_user_id' => $request->user()->id,
-            'community_id' => $post->community_id,
-            'reportable_type' => $reportable::class,
-            'reportable_id' => $reportable->getKey(),
-            'reason' => $validated['reason'],
-            'details' => $validated['details'] ?? null,
-            'status' => 'open',
-        ]);
+            return Report::create($identity + [
+                'reason' => $placement ? 'Incorrect sphere placement' : $validated['reason'],
+                'placement_name' => $placement ? $target->sphere->name : null,
+                'details' => $validated['details'] ?? null,
+            ]);
+        });
 
         ProcessReportCreatedJob::dispatch((int) $report->id);
 
         return response()->json([
-            'data' => $report->load(['reporter', 'community']),
-        ], 201);
-    }
-
-    private function resolveReportable(string $type, int $id): ?Model
-    {
-        return match ($type) {
-            'post' => Post::query()->with('community')->find($id),
-            'comment' => Comment::query()->with('post.community')->find($id),
-            default => null,
-        };
-    }
-
-    private function canAccessPost(Request $request, Post $post): bool
-    {
-        if (! $post->community || ! $post->community->is_private) {
-            return true;
-        }
-
-        $user = $request->user();
-
-        if (! $user) {
-            return false;
-        }
-
-        return $post->community->memberships()->where('user_id', $user->id)->exists();
+            'data' => $report->load(['reporter:id,username', 'community:id,name,slug']),
+        ], 201)->header('Cache-Control', 'private, no-store');
     }
 }

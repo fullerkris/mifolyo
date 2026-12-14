@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'slug',
     'body',
     'url',
+    'reading_url',
     'source_url',
     'source_url_hash',
     'source_url_canonicalization_version',
@@ -36,6 +38,28 @@ class Post extends Model
     use HasFactory;
 
     protected $attributes = ['content_revision' => 1];
+
+    protected $hidden = ['tagLinks'];
+
+    public function tagLinks(): HasMany
+    {
+        return $this->hasMany(PostTag::class)->orderBy('tag');
+    }
+
+    public function getTagsAttribute(): array
+    {
+        return $this->tagLinks->pluck('tag')->all();
+    }
+
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('is_removed', false)->whereNull('author_deleted_at')->where('published_at', '<=', now());
+    }
+
+    public function scopeVisibleTo(Builder $query, ?User $user): void
+    {
+        $query->published()->whereHas('community', fn ($board) => $board->visibleTo($user));
+    }
 
     protected function casts(): array
     {

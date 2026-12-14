@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CommunityApi;
+use App\Support\BoardTheme;
 use App\Support\PostTags;
 use Illuminate\Http\Request;
 
@@ -52,7 +53,25 @@ class CommunityPageController extends Controller
                 && PostTags::valid($item['tags'] ?? []), 503);
         }
 
-        return view('community', ['board' => $board, 'page' => $page, 'sort' => $input['sort'], 'role' => $board['viewer_role'] ?? null]);
+        $role = $board['viewer_role'] ?? null;
+        $preview = $request->routeIs('communities.appearance.preview');
+        $plain = ! $preview && $request->query('plain') === '1';
+        if ($preview) {
+            abort_unless($role === 'owner', 403);
+            // The iframe loads separately. Never show a newer draft beside an older publish form.
+            $draft = AppearancePageController::draft($request, $api, $slug);
+            $request->attributes->set('community_back', route('communities.appearance', $slug, false));
+            abort_unless($request->query('revision') === (string) $draft['revision'], 409);
+            $board['theme'] = $draft['preview'];
+        }
+        $theme = BoardTheme::forBoard($plain ? null : ($board['theme'] ?? null), $board);
+        $board['libraries'] ??= [];
+        abort_unless(is_array($board['libraries']) && ($role || ! $board['libraries']), 503);
+        foreach ($board['libraries'] as $library) {
+            abort_unless(is_int($library['id'] ?? null) && is_string($library['title'] ?? null), 503);
+        }
+
+        return view('community', compact('board', 'page', 'role', 'theme', 'preview', 'plain') + ['sort' => $input['sort']]);
     }
 
     public function create(Request $request, CommunityApi $api, ?string $slug = null)

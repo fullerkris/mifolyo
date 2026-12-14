@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\AppearancePageController;
 use App\Http\Controllers\BrowserForumController;
 use App\Http\Controllers\CalendarPageController;
 use App\Http\Controllers\CommunityPageController;
@@ -8,11 +9,13 @@ use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\DashboardPageController;
 use App\Http\Controllers\DiscoveryPageController;
 use App\Http\Controllers\ForumAccountController;
+use App\Http\Controllers\LibraryPageController;
 use App\Http\Controllers\ModerationPageController;
 use App\Http\Controllers\NavigatorController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\QuerySearchController;
+use App\Http\Controllers\ResearchPageController;
 use App\Http\Controllers\ThreadPageController;
 use App\Http\Controllers\ThreadVoteController;
 use App\Http\Controllers\TopicPageController;
@@ -50,13 +53,25 @@ Route::get('/account', [AccountSettingsController::class, 'show'])->name('accoun
 Route::put('/account/interests', [AccountSettingsController::class, 'interests'])->middleware('throttle:10,1,account-interests')->name('account.interests');
 Route::delete('/account', [AccountSettingsController::class, 'destroy'])->middleware('throttle:5,1,account-delete')->name('account.destroy');
 Route::middleware([RequireForumAccount::class, 'throttle:navigators'])->group(function () {
+    Route::post('/libraries/{library}', [LibraryPageController::class, 'manage'])->whereNumber('library')->name('libraries.manage');
     Route::get('/inbox', [DashboardPageController::class, 'inbox'])->name('inbox.index');
     Route::put('/inbox/{item?}', [DashboardPageController::class, 'changeInbox'])->whereNumber('item')->name('inbox.update');
 });
+Route::get('/libraries', [LibraryPageController::class, 'index'])->middleware('throttle:navigators')->name('libraries.index');
+Route::get('/libraries/{library}', [LibraryPageController::class, 'show'])->whereNumber('library')->middleware('throttle:navigators')->name('libraries.show');
 Route::prefix('navigators')->name('navigators.')->middleware([RequireForumAccount::class, 'throttle:navigators'])->group(function () {
     Route::get('/', [NavigatorController::class, 'show'])->name('index');
     Route::match(['get', 'post'], '/{navigator}', [NavigatorController::class, 'show'])->whereNumber('navigator')->name('show');
     Route::post('/', [NavigatorController::class, 'store'])->name('store');
+    foreach (['citations', 'map', 'sharing'] as $tab) {
+        Route::match(['get', 'post'], '/{navigator}/'.$tab, [ResearchPageController::class, 'show'])->whereNumber('navigator')->name($tab);
+    }
+    Route::match(['put', 'delete'], '/{navigator}/sources/{source}/citation', [ResearchPageController::class, 'review'])
+        ->whereNumber(['navigator', 'source'])->name('citation');
+    Route::post('/{navigator}/export', [ResearchPageController::class, 'export'])->whereNumber('navigator')->name('export');
+    Route::post('/{navigator}/links', [ResearchPageController::class, 'link'])->whereNumber('navigator')->name('links.store');
+    Route::delete('/{navigator}/links/{link}', [ResearchPageController::class, 'link'])->whereNumber(['navigator', 'link'])->name('links.remove');
+    Route::match(['post', 'put'], '/{navigator}/share', [LibraryPageController::class, 'share'])->whereNumber('navigator')->name('share');
     Route::match(['get', 'post'], '/{navigator}/dashboard', [DashboardPageController::class, 'show'])->whereNumber('navigator')->name('dashboard');
     Route::get('/{navigator}/customize', [DashboardPageController::class, 'show'])->whereNumber('navigator')->name('customize');
     Route::put('/{navigator}/dashboard', [DashboardPageController::class, 'update'])->whereNumber('navigator')->name('layout');
@@ -95,6 +110,9 @@ Route::middleware('throttle:communities')->group(function () {
     Route::get('/communities/{slug}', [CommunityPageController::class, 'show'])->name('communities.show');
     Route::get('/communities/{slug}/calendar', [CalendarPageController::class, 'show'])->name('communities.calendar');
     Route::middleware(RequireForumAccount::class)->group(function () {
+        Route::get('/communities/{slug}/appearance', [AppearancePageController::class, 'show'])->name('communities.appearance');
+        Route::get('/communities/{slug}/appearance/preview', [CommunityPageController::class, 'show'])->name('communities.appearance.preview');
+        Route::put('/communities/{slug}/appearance', [AppearancePageController::class, 'update'])->name('communities.appearance.update');
         Route::post('/communities', [CommunityPageController::class, 'create'])->name('communities.create');
         Route::post('/communities/compose', [CommunityPageController::class, 'discuss'])->name('communities.compose');
         Route::post('/communities/{slug}/calendar', [CalendarPageController::class, 'publish'])->name('communities.events.store');

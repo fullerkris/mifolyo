@@ -24,6 +24,7 @@
             <x-navigator-annotation :source="$source" :entry="$entry" />
         @endforeach
         <x-navigator-annotation :source="$source" />
+        <a class="mf-text-link mf-nav-discuss" href="{{ route('navigators.citations', $source['navigator_id']) }}#citation-{{ $source['id'] }}">Review citation</a>
         @if ($linked)
             {{-- The saved title, collection and note belong only to this workspace. --}}
             <a class="mf-text-link mf-nav-discuss" href="{{ route('discussions', ['url' => $source['source_url']]) }}" rel="noreferrer">View discussions</a>

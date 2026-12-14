@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './communities.css';
 @import './dashboard.css';
+@import './research.css';
+@import './appearance.css';
 @source '../views/**/*.blade.php';
 @source '../js/search-ui.js';
 @source '../js/thread-browser.js';

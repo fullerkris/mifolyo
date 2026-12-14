@@ -246,6 +246,17 @@ between the probes. `MISMATCH`, `UNAVAILABLE` and `CLEANUP_UNCONFIRMED` return
 1; for the last case use the reported label to check the remaining probes.
 The result never admits a host or substitutes for the trusted clock binding.
 
+Add `--topology` to the same command to compare three probes: two with
+private PID namespaces and one sharing the first probe's PID namespace.
+The diagnostic accepts no container name or ID. It uses the first probe's
+fresh Docker ID only after checking it against the unique run label. The
+shared pair must report the same PID namespace and the other private probe
+must report a different one on the same boot and namespace device. Missing
+or unstable observations return `UNAVAILABLE`. With `pid_layout_verified`
+true, `pair_differences` lists the clock fields that differ for each pair.
+Look at `private1_joined` in particular: sharing a PID namespace does not
+guarantee a shared time namespace. No native actor or collector is started.
+
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
 retains its historical host and evidence scope.

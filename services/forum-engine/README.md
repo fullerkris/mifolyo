@@ -318,6 +318,44 @@ service or queue worker is needed.
   are checked before counting or paging. Stopping a watch removes its activity
   unless another selection still matches. Account deletion cascades private data.
 
+## Advanced research and shared libraries
+
+`2026_12_14_010000` adds reviewed citation metadata, private research links,
+libraries, invitations and reference snapshots. All private reads and writes
+use the authenticated account. Responses are private and non-cacheable.
+
+- `POST /api/navigators/{id}/citations` selects by `collection` or a list of
+  `sources` (up to 500 IDs). A saved heading and identifiers inferred from
+  the heading or URL are suggestions until reviewed. `PUT` or `DELETE`
+  `/api/navigators/{id}/sources/{source}/citation` saves or resets the review
+  using the same `revision` as the source and annotations. The required
+  citation `title` is independent of the private saved title. Optional fields:
+  `authors` (semicolon-separated), `publisher`, `published` (year or ISO date),
+  `accessed` (ISO date), `doi` and `isbn`. ISBN check digits are validated.
+  [Query generates downloads](../query-engine/README.md#advanced-research).
+- `GET /api/navigators/{id}/map` returns typed nodes and the reader's links.
+  `POST /api/navigators/{id}/links` takes `origin` and `target` keys from the
+  map, a `relation` (`related`, `supports`, `contradicts`, `answers`, `quotes`)
+  and an optional `reason`. `DELETE /api/navigators/{id}/links/{link}` removes
+  one. Deleted research removes dependent links. An unavailable discussion
+  hides its node and every incident connection, including explanations.
+- `POST /api/navigators/{id}/sharing` previews 1–100 reviewed `sources`.
+  Give a new library `title` and `audience` (`invite`, `community` with
+  `community_id`, or `public`), or pass an existing `library_id`. Repeat the
+  selection by `PUT` with the returned `preview` signature. The server
+  rechecks access, the audience and the exact snapshots before writing.
+  A changed preview, duplicate V1 source or library over 500 references
+  returns 409. Only the original URL and reviewed fields become a snapshot.
+- `GET /api/libraries` lists visible libraries, pending invitations and
+  boards owned by the viewer. `GET /api/libraries/{id}` rechecks access.
+  `POST` there takes `action`: `invite`/`revoke` by `username`, `accept`,
+  `leave` (also declines), `approve`/`remove` by reference `item`, `copy`
+  with a new Navigator `name`, or `delete`. Community owners create member
+  libraries. Accepted invitees and current community members can suggest
+  references for owner approval. Only public libraries can be copied. Copies
+  are independent private Navigators; sharing never copies subscriptions,
+  notes, annotations, discussion bookmarks, maps, searches or collections.
+
 ## Thread and comment votes
 
 `POST /api/votes` sets the authenticated user's vote explicitly:

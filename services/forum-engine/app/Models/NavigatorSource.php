@@ -72,6 +72,6 @@ class NavigatorSource extends Model
 
     protected function casts(): array
     {
-        return ['revision' => 'integer'];
+        return ['revision' => 'integer', 'citation' => 'array'];
     }
 }

@@ -1,9 +1,22 @@
 <?php
 
+use App\Models\Comment;
+use App\Models\Community;
+use App\Models\CommunityMembership;
+use App\Models\Post;
+use App\Models\Sphere;
+use App\Models\User;
+use App\Models\Vote;
+use App\Support\SourceUrlNormalizer;
+use Database\Seeders\TopicCommunitySeeder;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
+use MongoDB\Client;
+
 // Run only through the dedicated local staging Compose project.
 require '/var/www/vendor/autoload.php';
 $app = require '/var/www/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
 if (! $app->environment('staging') || getenv('MIFOLYO_LOCAL_SEARCH_STAGING') !== '1') {
     throw new RuntimeException('This seed requires the local Search UI staging environment.');
@@ -17,7 +30,7 @@ if ($mode === 'query') {
         || config('database.connections.mongodb.dsn') !== 'mongodb://mongo:27017/?serverSelectionTimeoutMS=2000&serverSelectionTryOnce=false') {
         throw new RuntimeException('Unexpected staging MongoDB target.');
     }
-    $database = (new MongoDB\Client(config('database.connections.mongodb.dsn')))
+    $database = (new Client(config('database.connections.mongodb.dsn')))
         ->selectDatabase('mifolyo_search_ui_staging');
     $pages = [[$source, 'URLSearchParams — search query parameters']];
     foreach (['requests', 'responses', 'routing', 'validation', 'pagination', 'collections', 'queries', 'eloquent', 'migrations', 'seeding', 'cache', 'redis', 'http-client', 'testing', 'http-tests', 'browser-tests', 'blade', 'vite', 'configuration', 'errors', 'logging', 'authentication', 'authorization', 'deployment'] as $topic) {
@@ -75,38 +88,43 @@ if ($mode === 'query') {
         || config('database.connections.pgsql.host') !== 'postgres') {
         throw new RuntimeException('Unexpected staging PostgreSQL target.');
     }
-    Illuminate\Support\Facades\DB::transaction(function () use ($source): void {
-        $user = App\Models\User::query()->firstOrCreate(['email' => 'reader@staging.mifolyo.test'], [
+    DB::transaction(function () use ($source): void {
+        $user = User::query()->firstOrCreate(['email' => 'reader@staging.mifolyo.test'], [
             'name' => 'Staging Reader', 'username' => 'staging_reader', 'password' => 'local-staging-only-password',
         ]);
         $user->forceFill(['community_active_days' => 30])->save();
-        $community = App\Models\Community::query()->firstOrCreate(['slug' => 'general'], [
+        // Draft previews make separate page requests. Give the design journeys
+        // their own eligible owner so they don't consume the moderator's quota.
+        User::query()->firstOrCreate(['email' => 'designer@staging.mifolyo.test'], [
+            'name' => 'Staging Designer', 'username' => 'staging_designer', 'password' => 'local-staging-only-password',
+        ])->forceFill(['community_active_days' => 30])->save();
+        $community = Community::query()->firstOrCreate(['slug' => 'general'], [
             'owner_user_id' => $user->id, 'name' => 'Local staging',
             'description' => 'Controlled discussions for Search UI integration validation.', 'is_private' => false,
         ]);
         if ($community->wasRecentlyCreated) {
-            $community->placements()->create(['sphere_id' => App\Models\Sphere::where('slug', 'general')->firstOrFail()->id]);
+            $community->placements()->create(['sphere_id' => Sphere::where('slug', 'general')->firstOrFail()->id]);
         }
-        (new Database\Seeders\TopicCommunitySeeder)->run();
-        App\Models\CommunityMembership::query()->firstOrCreate(['community_id' => $community->id, 'user_id' => $user->id], ['role' => 'owner']);
-        foreach (App\Models\Community::whereIn('slug', array_keys(config('topics')))->whereNull('owner_user_id')->where('is_private', false)->get() as $topic) {
+        (new TopicCommunitySeeder)->run();
+        CommunityMembership::query()->firstOrCreate(['community_id' => $community->id, 'user_id' => $user->id], ['role' => 'owner']);
+        foreach (Community::whereIn('slug', array_keys(config('topics')))->whereNull('owner_user_id')->where('is_private', false)->get() as $topic) {
             $topic->memberships()->firstOrCreate(['user_id' => $user->id], ['role' => 'moderator']);
             $topic->update(['member_count' => $topic->memberships()->count()]);
         }
-        $normalized = App\Support\SourceUrlNormalizer::normalizeV1($source);
+        $normalized = SourceUrlNormalizer::normalizeV1($source);
         for ($number = 1; $number <= 23; $number++) {
-            $post = App\Models\Post::query()->firstOrCreate(['community_id' => $community->id, 'slug' => 'staging-source-discussion-'.$number], array_merge($normalized, [
+            $post = Post::query()->firstOrCreate(['community_id' => $community->id, 'slug' => 'staging-source-discussion-'.$number], array_merge($normalized, [
                 'author_user_id' => $user->id, 'title' => sprintf('Source discussion %02d', $number),
                 'body' => 'This is a seeded local staging conversation. The query service retrieves it from the real forum API and PostgreSQL. Use the sort and pagination controls to browse the conversations attached to this exact URL.',
                 'url' => $normalized['source_url'], 'content_type' => 'link',
                 'published_at' => now()->subDays(2)->addMinutes($number),
             ]));
-            App\Models\Comment::query()->firstOrCreate([
+            Comment::query()->firstOrCreate([
                 'post_id' => $post->id, 'author_user_id' => $user->id, 'body' => 'A persisted staging reply connected to this discussion.',
             ], ['depth' => 0]);
             if ($number === 1) {
-                App\Models\Vote::query()->firstOrCreate([
-                    'user_id' => $user->id, 'votable_type' => App\Models\Post::class, 'votable_id' => $post->id,
+                Vote::query()->firstOrCreate([
+                    'user_id' => $user->id, 'votable_type' => Post::class, 'votable_id' => $post->id,
                 ], ['value' => 1]);
             }
             $upvotes = $post->votes()->where('value', 1)->count();

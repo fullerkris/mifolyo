@@ -35,6 +35,31 @@ class ExportTests(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaises(Invalid):
                     export.replay(case, token, bad, raw, set())
 
+    def test_rechained_heartbeat_cannot_substitute_an_admission_or_lifetime(self):
+        with tempfile.TemporaryDirectory() as folder:
+            case, token = "P3.heartbeat.1", "4" * 32
+            result = suite._pipes(case, token, Path(folder), Deadline(10))
+            journal = (Path(folder) / (token + ".watchdog.jsonl")).read_bytes()
+            export.replay(case, token, result, journal, set())
+            self.assertNotIn(b"task_events", canonical(result))
+            for key in ("monitor_sha256", "memory_peak", "admitted"):
+                bad = deepcopy(result)
+                if key == "admitted":
+                    bad["receipts"][0]["payload"]["evidence_sha256"] = sha(b"another admission")
+                elif key == "memory_peak":
+                    bad["metrics"]["memory_peak"]["oracle"] += 1
+                else:
+                    bad["metrics"][key] = sha(b"another lifetime")
+                previous = None
+                for event in bad["receipts"]:
+                    if event["kind"] == "CLEANUP_REQUIRED":
+                        event["payload"]["evidence_sha256"] = sha(canonical(bad["metrics"]))
+                    event["previous"] = previous
+                    previous = sha(canonical(event))
+                reason = "EXPORT_ADMISSION" if key == "admitted" else "EXPORT_MONITOR"
+                with self.subTest(key=key), self.assertRaisesRegex(Invalid, reason):
+                    export.replay(case, token, bad, journal, set())
+
     def test_loss_never_becomes_positive_or_changes_trigger_on_copy(self):
         with tempfile.TemporaryDirectory() as folder:
             case, token = "F.controller-loss.1", "2" * 32

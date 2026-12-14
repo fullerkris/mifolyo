@@ -13,13 +13,16 @@ import sys
 
 from contracts import LIMITS, MAX_ARTIFACT, TRIALS, canonical, clock_ns, decode, digest, exact, integer, receipt, require, sha
 from controller import Coordinator
+from docker_backend import trial_admission
 from image_build import source_files
+from oracle_protocol import source_digest
 from owned_resources import ACTORS
 from rehearse_suite import CASE_NS, OFFLINE, ROOT
 from test_owned_resources import fixture_scope
-from test_runtime_admission import context
-from test_trial_runner import NegativeControls
-from trial_runner import cleanup_receipt, failure_receipt, plan, timing
+from test_runtime_admission import context, preparation
+from test_trial_admission import trial_frames
+from test_trial_runner import NegativeControls, monitor
+from trial_runner import cleanup_receipt, confinement, failure_receipt, plan, timing
 from watchdog import JOURNAL_BYTES, WatchState, journal_rows
 
 
@@ -43,7 +46,9 @@ def manifest_digest(files):
     return sha("".join(f"{files[name]}  ./{name}\n" for name in names).encode("ascii"))
 
 
-def check_metrics(case, scope, metrics, events):
+def check_metrics(case, scope, metrics, events, snapshot):
+    exact(metrics, ("bounds", "memory_peak", "held_receipt", "held_seen_ns", "oracle_cut_ns",
+        "exit_observed_ns", "monitor_collected_ns", "monitor_sha256", "client"))
     held = metrics["held_receipt"]
     receipt(canonical(held), case_id=case, invocation_sha256=scope, artifacts_sha256=held["artifacts_sha256"],
         role="observer", sequence=0, previous=None)
@@ -58,6 +63,19 @@ def check_metrics(case, scope, metrics, events):
     require(events["HELD"]["evidence_sha256"] == sha(canonical(cut)) and
         events["CLEANUP_REQUIRED"]["evidence_sha256"] == sha(canonical(metrics)) and
         canonical(recalculated) == canonical(bounds), "EXPORT_METRICS")
+    # Rebuild the fixed fixture from the journal's owned identities. Do not
+    # accept a self-consistent chain containing a different monitor digest.
+    config = preparation()
+    config["artifacts"]["oracle_worker_source"] = source_digest()
+    frames = trial_frames(snapshot)
+    peers = trial_admission(snapshot, config, context(), frames)
+    require(events["ADMITTED"]["evidence_sha256"] == sha(canonical(peers)) and
+        held["payload"]["identity_sha256"] == peers["target"]["identity_sha256"], "EXPORT_ADMISSION")
+    raw = monitor(peers, frames)
+    peaks = confinement(raw, peers, frames, recalculated, metrics["exit_observed_ns"], metrics["monitor_collected_ns"])
+    encoded = b"".join(raw[role] for role in ACTORS)
+    require(metrics["monitor_sha256"] == sha(encoded) and metrics["memory_peak"] == peaks, "EXPORT_MONITOR")
+    return len(encoded)
 
 
 def replay(case, invocation, result, journal, actors):
@@ -100,10 +118,10 @@ def replay(case, invocation, result, journal, actors):
         require(not model.failed and model.phase == "ABSENCE_VERIFIED" and
             events["ABSENCE_VERIFIED"] == absence, "EXPORT_ABSENCE")
         metrics, cleanup = result["metrics"], result["cleanup"]
-        check_metrics(case, scope, metrics, events)
+        monitor_bytes = check_metrics(case, scope, metrics, events, state.current)
         exact(result["totals"], ("bytes", "frames"))
-        integer(result["totals"]["frames"], model.count, LIMITS["receipts"])
-        integer(result["totals"]["bytes"], model.bytes, LIMITS["output_bytes"])
+        integer(result["totals"]["frames"], model.count + len(ACTORS), LIMITS["receipts"])
+        integer(result["totals"]["bytes"], model.bytes + monitor_bytes, LIMITS["output_bytes"])
         exact(cleanup, ("begin_ns", "end_ns", "journal_sha256"))
         begin = clock_ns(cleanup["begin_ns"], clock_ns(metrics["monitor_collected_ns"]))
         require(cleanup["journal_sha256"] == reply["journal_sha256"] and

@@ -743,11 +743,23 @@ the last phase and a value-free invalid chain. An absence event may follow
 an invalid event only when cleanup was independently reconciled in time;
 it never turns the experiment into a successful sample.
 
-The lifetime inventory validator requires an interval enclosing admission
-through observed exit, bounded memory peaks, exact task peaks, and zero lost
-events, unexpected tasks, OOMs, restarts or policy/identity changes. Its fixture
-inputs and the explicitly simulated clock do not prove live monitoring.
-Loss receipts always remain invalid experiments, even with complete cleanup.
+Each simulated monitor frame covers first admission through observed exit.
+It binds the container, invocation and original admission frames. The controller
+checks a gap-free sequence of task events against the admitted main thread
+and the operation times. Each event carries its sequence, kind, timestamp,
+process ID, thread ID and start ticks. Only a heartbeat target can add a
+thread, exactly once. The same worker must span the selected pre/post witnesses
+and exit before observed completion. A child process, two successive workers
+with the same peak, or a substituted exit generation invalidates the case.
+
+The controller also requires bounded memory, matching task peaks and zero
+lost events, unexpected tasks, OOMs, restarts or policy/identity changes.
+The private events fit inside the existing 1,024-byte per-role frames. The
+export retains their combined monitor digest and memory peaks, not the raw
+task events. A cgroup peak may already include container startup; samples or
+peaks alone cannot establish a task history. The fixture models a complete
+feed, not its independent collection or authenticity. Loss receipts always
+remain invalid experiments, even with complete cleanup.
 
 ### Full offline exercise
 
@@ -800,7 +812,9 @@ python3 -B tests/crawl-jobs-v2-observer/verify_rehearsal.py \
 ```
 
 `VERIFIED_COPY` checks exact source, registry, ordering, elapsed budgets,
-watchdog histories and cleanup, coordinator chains and inert controls. It
+watchdog histories and cleanup, coordinator chains and inert controls. For
+positive cases it reconstructs the fixture admissions and task histories
+from the journal, rechecks their timing and compares the monitor digest. It
 reconstructs the manifest from the bytes it read, without trusting filenames
 in a supplied checksum list. File identities change in transit: the original
 Linux supervisor still checks them in place. A matching digest checks the

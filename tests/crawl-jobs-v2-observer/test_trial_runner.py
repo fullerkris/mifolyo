@@ -21,13 +21,25 @@ from watchdog import WatchdogProcess
 from test_watchdog import absent_backend, delegate_cleanup, profiles
 
 
-def monitor(peers, until=7500000):
-    return {role: c.canonical({key: peer[key] for key in ("role", "invocation_sha256", "container_sha256",
-        "identity_sha256", "observation_sha256")} | {"from_ns": 1, "until_ns": until,
-        "memory_peak": 4194304, "tasks_peak": 2 if role == "target" and peer["case_id"].startswith("P3.heartbeat.") else 1,
-        "restarts": 0, "oom_events": 0,
-        "unexpected_tasks": 0, "policy_changes": 0, "identity_changes": 0, "lost_events": 0})
-        for role, peer in peers.items()}
+def monitor(peers, frames):
+    """Synthetic per-role task feeds. No process IDs or times from the host."""
+    result = {}
+    for role, peer in peers.items():
+        identity = c.decode(frames[role][0])
+        main = {key: identity[key] for key in ("pid", "tid", "start_ticks")}
+        events = [dict(main, seq=0, kind="main", at_ns=1500000)]
+        heartbeat = role == "target" and peer["case_id"].startswith("P3.heartbeat.")
+        if heartbeat:
+            worker = dict(pid=1, tid=3, start_ticks=126)
+            events.extend([dict(worker, seq=1, kind="thread", at_ns=3250000),
+                dict(worker, seq=2, kind="exit", at_ns=5750000)])
+        exit_ns = {"observer": 5250000, "target": 6250000, "oracle": 6500000}[role]
+        events.append(dict(main, seq=len(events), kind="exit", at_ns=exit_ns))
+        result[role] = c.canonical({key: peer[key] for key in ("role", "invocation_sha256", "container_sha256",
+            "identity_sha256", "observation_sha256")} | {"from_ns": 1000000, "until_ns": 7500000,
+            "memory_peak": 4194304, "tasks_peak": 2 if heartbeat else 1, "task_events": events,
+            "restarts": 0, "oom_events": 0, "unexpected_tasks": 0, "policy_changes": 0, "identity_changes": 0, "lost_events": 0})
+    return result
 
 
 def cleaned(snapshot, backend, trigger="requested"):
@@ -71,11 +83,12 @@ def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     finish = observer.finish_transport
     target.start_target, observer.resume_observer = start, resume
     observer.finish_transport, session.close = transport, close
-    peers = trial_admission(snapshot, pair.preparation, context(pair.architecture),
-        {role: stream.admission_frames for role, stream in pair.streams.items()})
+    frames = {role: stream.admission_frames for role, stream in pair.streams.items()}
+    peers = trial_admission(snapshot, pair.preparation, context(pair.architecture), frames)
+    inventory = monitor(peers, frames)
     # Deterministic fixture times only; host scheduling is not a calibration sample.
     ticks = iter(times or [3000000, 3750000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000])
-    return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture), lambda: next(ticks), lambda: monitor(peers))
+    return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture), lambda: next(ticks), lambda: inventory)
 
 
 class NegativeControls:
@@ -183,21 +196,90 @@ class TrialTests(unittest.TestCase):
             with self.assertRaises(c.Invalid):
                 timing(ctx, begin, cut, dispatch, {"post_ns": actual_end}, finished)
 
-    def test_lifetime_data_must_cover_each_admitted_role_without_gaps_or_overages(self):
-        registry, _, _, _ = prepared()
+    def lifetime(self, case="P1.pre.1.1", architecture="aarch64"):
+        registry, _, _, _ = prepared(architecture, case=case)
         snapshot = registry.snapshot()
         frames = trial_frames(snapshot)
-        joined = trial_admission(snapshot, preparation(), context(), frames)
-        valid = monitor(joined, until=505)
-        self.assertEqual(confinement(valid, joined, frames, 20, 500, 505)["oracle"], 4194304)
+        joined = trial_admission(snapshot, preparation(architecture), context(architecture), frames)
+        bounds = timing(context(architecture), 3000000, {"lower_ns": 3500000, "upper_ns": 4000000},
+            5000000, {"post_ns": 5500001}, 6000000)
+        return monitor(joined, frames), (joined, frames, bounds, 7000000, 8000000)
+
+    def test_lifetime_data_must_cover_each_admitted_role_without_gaps_or_overages(self):
+        valid, args = self.lifetime()
+        self.assertEqual(confinement(valid, *args)["oracle"], 4194304)
         for role in ACTORS:
-            for key, value in (("identity_sha256", c.sha(b"borrowed")), ("until_ns", 499), ("until_ns", 506), ("from_ns", 21),
+            for key, value in (("identity_sha256", c.sha(b"borrowed")), ("until_ns", 6999999), ("until_ns", 8000001), ("from_ns", 2000002),
                     ("memory_peak", 1), ("memory_peak", c.LIMITS[role + "_memory"] + 1), ("tasks_peak", 2),
                     ("restarts", 1), ("oom_events", 1), ("unexpected_tasks", 1), ("identity_changes", 1),
                     ("policy_changes", 1), ("lost_events", True), ("canary", "not allowed")):
                 raw = valid | {role: c.canonical(c.decode(valid[role]) | {key: value})}
                 with self.subTest(role=role, key=key), self.assertRaises(c.Invalid):
-                    confinement(raw, joined, frames, 20, 500, 505)
+                    confinement(raw, *args)
+
+    def test_peak_and_endpoints_do_not_authorize_missing_or_serial_workers(self):
+        for arch in ("aarch64", "x86_64"):
+            valid, args = self.lifetime("P3.heartbeat.1", arch)
+            self.assertEqual(confinement(valid, *args)["target"], 4194304)
+            row = c.decode(valid["target"])
+            first, born, gone, last = row["task_events"]
+            serial = [first, dict(born, tid=4, at_ns=3050000), dict(gone, tid=4, at_ns=3100000), born, gone, last]
+            for sequence in ([first, last], serial):
+                events = [dict(event, seq=i) for i, event in enumerate(sequence)]
+                raw = c.canonical(row | {"task_events": events})
+                self.assertLessEqual(len(raw), c.LIMITS["receipt_bytes"])
+                with self.assertRaisesRegex(c.Invalid, "TASK_COUNT"):
+                    confinement(valid | {"target": raw}, *args)
+            del row["task_events"]
+            with self.assertRaises(c.Invalid):
+                confinement(valid | {"target": c.canonical(row)}, *args)
+
+    def test_task_stream_rejects_gaps_substitute_generations_and_impossible_intervals(self):
+        valid, args = self.lifetime("P3.heartbeat.10")
+        changes = ((0, {"at_ns": 999999}), (0, {"at_ns": 2000002}), (0, {"seq": False}),
+            (1, {"seq": 2}), (1, {"kind": "child"}), (1, {"at_ns": 2999999}), (1, {"at_ns": 3500001}),
+            (1, {"pid": True}), (1, {"tid": 4194305}), (1, {"start_ticks": 123}),
+            (2, {"at_ns": 5500000}), (2, {"at_ns": 6000001}), (2, {"tid": 4}), (2, {"start_ticks": 127}),
+            (3, {"seq": 4}), (3, {"kind": "thread"}), (3, {"at_ns": 5700000}), (3, {"at_ns": 7000001}),
+            (3, {"start_ticks": 126}), (3, {"tid": 3}), (3, {"private": "CANARY"}))
+        for index, change in changes:
+            row = c.decode(valid["target"])
+            row["task_events"][index].update(change)
+            with self.subTest(index=index, change=change), self.assertRaises(c.Invalid) as caught:
+                confinement(valid | {"target": c.canonical(row)}, *args)
+            self.assertNotIn("CANARY", str(caught.exception))
+        for replacement in ({"tid": 1}, {"tid": 2}, {"pid": 3}):
+            row = c.decode(valid["target"])
+            for worker in row["task_events"][1:3]:
+                worker.update(replacement)
+            with self.subTest(replacement=replacement), self.assertRaises(c.Invalid):
+                confinement(valid | {"target": c.canonical(row)}, *args)
+
+    def test_each_main_exit_is_bounded_by_its_own_last_operation(self):
+        valid, args = self.lifetime()
+        for role, minimum in (("observer", 5000000), ("target", 5500001), ("oracle", 6000000)):
+            row = c.decode(valid[role])
+            row["task_events"][-1]["at_ns"] = minimum - 1
+            with self.subTest(role=role), self.assertRaisesRegex(c.Invalid, "TASK_INTERVAL"):
+                confinement(valid | {role: c.canonical(row)}, *args)
+            joined, frames, *rest = args
+            other = frames | {role: changed(frames[role], 0, start_ticks=128)}
+            with self.assertRaisesRegex(c.Invalid, "MONITOR_GENERATION"):
+                confinement(valid, joined, other, *rest)
+
+    def test_unexpected_worker_invalidates_a_clean_exit_and_cleanup_still_runs(self):
+        with OraclePair(fixed_cut=True) as pair:
+            runner = rehearsal(pair)
+            raw = runner.monitor()
+            row = c.decode(raw["oracle"])
+            row["task_events"].insert(1, dict(row["task_events"][0], kind="thread", tid=2, at_ns=4000000, seq=1))
+            runner.monitor = lambda: raw | {"oracle": c.canonical(row)}
+            with self.assertRaisesRegex(c.Invalid, "TRIAL_INVALID"):
+                runner.run()
+            self.assertEqual(runner.failure["after"], "ACTUAL_END")
+            self.assertEqual(runner.model.phase, "ABSENCE_VERIFIED")
+            self.assertNotIn(b"task_events", c.canonical(runner.failure))
+            self.assertFalse(pair.fake.containers or pair.fake.volumes)
 
     def test_every_lifecycle_loss_is_invalid_and_needs_its_own_cleanup(self):
         for case in (case for case in c.TRIALS if case.startswith("F.")):

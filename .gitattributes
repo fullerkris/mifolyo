@@ -5,6 +5,19 @@
 /contracts/reddit-export-v1.schema.json text eol=lf
 /services/seed-importer/reddit-export-v1.schema.json text eol=lf
 
+# Keep the inputs shared by Docker staging and CI identical across checkouts.
+/.github/workflows/*.yml text eol=lf
+/scripts/** text=auto eol=lf
+/contracts/url-canonicalization/v1.json text eol=lf
+
+# Crawl Jobs V2 seals the protocol, Lua bundle and test inputs by byte digest.
+/contracts/crawl-jobs-v2/** text eol=lf
+/services/spider/internal/database/crawljobsv2/lua_src/** text eol=lf
+/services/spider/internal/database/crawljobsv2/lua/*.lua text eol=lf
+/services/spider/internal/database/crawljobsv2/script_bundle_generated.go text eol=lf
+/tests/crawl-jobs-v2-observer/** text=auto eol=lf
+/tests/crawl-jobs-v2-redis/** text=auto eol=lf
+
 # NLP provenance and generated-source fingerprints require stable LF bytes.
 /services/indexer/nlp/** text eol=lf
 /services/indexer/tools/vendor_nlp.py text eol=lf

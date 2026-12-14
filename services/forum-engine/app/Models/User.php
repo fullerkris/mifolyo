@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'username', 'email', 'password', 'level', 'standing'])]
-#[Hidden(['password', 'remember_token', 'api_token', 'onboarding_started_at', 'onboarding_welcome_at', 'onboarding_discuss_at', 'onboarding_vote_at', 'interests'])]
+#[Hidden(['password', 'remember_token', 'api_token', 'onboarding_started_at', 'onboarding_welcome_at', 'onboarding_discuss_at', 'onboarding_vote_at', 'interests', 'notify_replies', 'community_active_days', 'last_community_activity_on'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -36,6 +36,7 @@ class User extends Authenticatable
             'onboarding_discuss_at' => 'immutable_datetime',
             'onboarding_vote_at' => 'immutable_datetime',
             'interests' => 'array',
+            'notify_replies' => 'boolean',
         ];
     }
 

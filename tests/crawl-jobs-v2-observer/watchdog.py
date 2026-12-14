@@ -26,6 +26,22 @@ def file_identity(info):
     return sha(canonical({"device": info.st_dev, "inode": info.st_ino}))
 
 
+def journal_rows(raw):
+    """Check the byte chain only. A copy cannot establish original file identity."""
+    require(type(raw) is bytes and 0 < len(raw) <= JOURNAL_BYTES and raw.endswith(b"\n"), "JOURNAL_BOUND")
+    prefix, rows = b"", []
+    for line in raw.splitlines(keepends=True):
+        require(len(rows) < 16, "JOURNAL_EVENTS")
+        row = decode(line, CONTROL_FRAME + 1024)
+        exact(row, ("sequence", "previous", "kind", "payload"))
+        integer(row["sequence"], len(rows), len(rows))
+        require(row["previous"] == (sha(prefix) if prefix else None) and row["kind"] in ("ready", "armed", "triggered", "cleanup"), "JOURNAL_CHAIN")
+        prefix += line
+        rows.append(row)
+    require(rows[0]["kind"] == "ready", "JOURNAL_EVENTS")
+    return rows
+
+
 def read_journal(path, expected_identity):
     digest(expected_identity)
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -34,16 +50,8 @@ def read_journal(path, expected_identity):
         require(stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600 and info.st_nlink == 1 and
             info.st_uid == os.getuid() and 0 < info.st_size <= JOURNAL_BYTES and file_identity(info) == expected_identity, "JOURNAL_IDENTITY")
         raw = os.pread(fd, JOURNAL_BYTES + 1, 0)
-        require(len(raw) == info.st_size and raw.endswith(b"\n"), "JOURNAL_BOUND")
-        prefix, rows = b"", []
-        for line in raw.splitlines(keepends=True):
-            row = decode(line, CONTROL_FRAME + 1024)
-            exact(row, ("sequence", "previous", "kind", "payload"))
-            integer(row["sequence"], len(rows), len(rows))
-            require(row["previous"] == (sha(prefix) if prefix else None) and row["kind"] in ("ready", "armed", "triggered", "cleanup"), "JOURNAL_CHAIN")
-            prefix += line
-            rows.append(row)
-        require(len(rows) <= 16 and rows[0]["kind"] == "ready", "JOURNAL_EVENTS")
+        require(len(raw) == info.st_size, "JOURNAL_BOUND")
+        rows = journal_rows(raw)
         after = os.fstat(fd)
         named = Path(path).stat(follow_symlinks=False)
         require(file_identity(after) == file_identity(named) == expected_identity and after.st_size == named.st_size == len(raw) and

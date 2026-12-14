@@ -237,6 +237,12 @@ python3 -B tests/crawl-jobs-v2-observer/desktop_clock.py \
   --image "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')"
 ```
 
+The preflight and oracle recipes install their listed Python files as
+root-owned `0644` inside the images. This keeps them readable by `999:999`
+even when a checkout made with `umask 077` has owner-only files. The
+preflight build loads the clock command's help as that user. Rebuild older
+images after switching checkouts; keep local file permissions intact.
+
 This diagnostic launches two overlapping non-root probes with no mounts,
 network or Docker socket. The first holds its namespace until the second
 has finished. Each must repeat its observation before exiting. A difference
@@ -245,6 +251,17 @@ zero offsets and clock resolution. `MATCH` (exit 0) is only a comparison
 between the probes. `MISMATCH`, `UNAVAILABLE` and `CLEANUP_UNCONFIRMED` return
 1; for the last case use the reported label to check the remaining probes.
 The result never admits a host or substitutes for the trusted clock binding.
+
+Add `--topology` to the same command to compare three probes: two with
+private PID namespaces and one sharing the first probe's PID namespace.
+The diagnostic accepts no container name or ID. It uses the first probe's
+fresh Docker ID only after checking it against the unique run label. The
+shared pair must report the same PID namespace and the other private probe
+must report a different one on the same boot and namespace device. Missing
+or unstable observations return `UNAVAILABLE`. With `pid_layout_verified`
+true, `pair_differences` lists the clock fields that differ for each pair.
+Look at `private1_joined` in particular: sharing a PID namespace does not
+guarantee a shared time namespace. No native actor or collector is started.
 
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
@@ -763,6 +780,32 @@ synthetic actor clocks, policy, memory, lifetimes and namespace data provide
 no calibration credit. This longer exercise is separate from CI's offline
 unit suite, which checks representative cases, the complete witness matrix,
 loss injection and abort semantics.
+
+### Verify an exported rehearsal
+
+For a cross-machine handoff, run the exercise above with `GITHUB_SHA` set
+to the full revision of a clean checkout. After success, from the Linux
+results directory run `LC_ALL=C sh -c 'sha256sum ./*.json ./*.jsonl' > ../results.sha256`.
+Retain the digest printed by `sha256sum ../results.sha256` and the commit
+**separately** from the exported directory. Transfer only the 542 result
+files into a fresh private directory; keep manifests outside it.
+
+From the same clean revision on the receiving machine, set `manifest_sha256`
+to that independently retained digest and `results` to the copied directory.
+Use Linux Python 3.13, with no network, Docker socket or write access needed:
+
+```sh
+python3 -B tests/crawl-jobs-v2-observer/verify_rehearsal.py \
+  --results "$results" --commit "$(git rev-parse HEAD)" --manifest-sha256 "$manifest_sha256"
+```
+
+`VERIFIED_COPY` checks exact source, registry, ordering, elapsed budgets,
+watchdog histories and cleanup, coordinator chains and inert controls. It
+reconstructs the manifest from the bytes it read, without trusting filenames
+in a supplied checksum list. File identities change in transit: the original
+Linux supervisor still checks them in place. A matching digest checks the
+copy against the sender's record; it does not authenticate the sender, prove
+live execution or grant calibration credit.
 
 ### Outstanding native work
 

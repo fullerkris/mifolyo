@@ -33,6 +33,17 @@
             <div class="mf-result-actions">
                 <a href="{{ $source }}" class="mf-button mf-primary">View page <x-search-icon name="external" /></a>
                 <a href="{{ $discussionPage }}" class="mf-button mf-secondary" data-discuss-url="{{ $source }}" data-discuss-title="{{ $label }}" @if ($onboardingHint) aria-describedby="onboarding-discuss" @endif><x-search-icon name="chat" /> Discuss<span class="mf-discussion-count" data-discussion-count hidden></span><span class="mf-sr-only"> {{ $label }}</span></a>
+                @if (session()->has('forum.user') && parse_url($source, PHP_URL_USER) === null)
+                    <form method="POST" action="{{ route('navigators.prepare') }}">
+                        @csrf
+                        <input type="hidden" name="user_id" value="{{ session('forum.user.id') }}">
+                        <input type="hidden" name="source_url" value="{{ $source }}">
+                        <input type="hidden" name="title" value="{{ mb_substr($label, 0, 300) }}">
+                        <input type="hidden" name="excerpt" value="{{ mb_substr($excerpt, 0, 3000) }}">
+                        <input type="hidden" name="from" value="{{ $searchReturn }}">
+                        <button class="mf-button mf-secondary" type="submit"><x-search-icon name="bookmark" /> Save to Navigator<span class="mf-sr-only"> {{ $shortTitle }}</span></button>
+                    </form>
+                @endif
                 <a href="{{ route('page.links', array_filter(['url' => $source, 'from' => $searchReturn])) }}" class="mf-text-link">Page links</a>
             </div>
             @if ($onboardingHint)

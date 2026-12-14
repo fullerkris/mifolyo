@@ -28,10 +28,19 @@ export class ThreadBrowser {
         this.retry.addEventListener('click', () => this.load(this.page));
         this.previous.addEventListener('click', () => this.load(this.page - 1));
         this.next.addEventListener('click', () => this.load(this.page + 1));
+        this.form?.elements.community_slug.addEventListener('change', () => this.selectBoard());
+        this.selectBoard();
         this.form?.addEventListener('submit', (event) => {
             event.preventDefault();
             this.create();
         });
+    }
+
+    selectBoard() {
+        if (!this.form) return;
+        const custom = this.form.elements.community_slug.value === 'custom';
+        this.form.querySelector('[data-custom-board]').hidden = !custom;
+        this.form.elements.board.required = custom;
     }
 
     cancel() {
@@ -54,6 +63,7 @@ export class ThreadBrowser {
         this.sort.value = state.sort === 'new' ? 'new' : 'top';
         if (this.form) {
             this.form.reset();
+            this.selectBoard();
             this.form.elements.source_url.value = source;
             this.form.querySelector('button').disabled = false;
             this.createStatus.textContent = '';
@@ -150,6 +160,16 @@ export class ThreadBrowser {
                     article.append(details);
                 } else article.append(body);
             }
+            if (Array.isArray(thread.tags) && thread.tags.length) {
+                const tags = textElement('div', 'mf-post-tags', '');
+                for (const tag of thread.tags.slice(0, 8)) {
+                    if (typeof tag !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]{0,39}$/u.test(tag)) continue;
+                    const link = textElement('a', 'mf-board-tag', `#${tag}`);
+                    link.href = `/tags/${encodeURIComponent(tag)}`;
+                    tags.append(link);
+                }
+                article.append(tags);
+            }
             if (Number.isSafeInteger(thread.id) && thread.id > 0) {
                 const link = textElement('a', 'mf-text-link mf-thread-open', 'Read conversation →');
                 link.href = this.link(`/threads/${thread.id}`);
@@ -178,7 +198,11 @@ export class ThreadBrowser {
             const response = await fetch(this.root.dataset.createEndpoint, {
                 method: 'POST', signal: controller.signal,
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-                body: JSON.stringify({ title, body: String(fields.get('body') ?? ''), community_slug: String(fields.get('community_slug') ?? 'general'), source_url: this.source, ...(this.root.dataset.searchReturn ? { from: this.root.dataset.searchReturn } : {}) }),
+                body: JSON.stringify({
+                    title, body: String(fields.get('body') ?? ''), community_slug: String(fields.get('community_slug') ?? 'general'),
+                    user_id: fields.get('user_id'), tags: fields.get('tags'), source_url: this.source, board: fields.get('board'),
+                    ...(this.root.dataset.searchReturn ? { from: this.root.dataset.searchReturn } : {}),
+                }),
             });
             const payload = await response.json();
             if (sourceGeneration !== this.sourceGeneration) return;
@@ -190,6 +214,7 @@ export class ThreadBrowser {
             }
             this.form.elements.title.value = '';
             this.form.elements.body.value = '';
+            this.form.elements.tags.value = '';
             this.createStatus.textContent = 'Thread created.';
             if (Number.isSafeInteger(payload.data?.id)) {
                 const link = textElement('a', 'mf-text-link mf-thread-open', 'Open your conversation →');

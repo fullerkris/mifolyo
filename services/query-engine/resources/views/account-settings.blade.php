@@ -19,7 +19,7 @@
             </form>
             <section class="mf-account-delete" aria-labelledby="delete-heading">
                 <h2 id="delete-heading">Delete your account</h2>
-                <p id="delete-description" class="mf-account-intro">This permanently deletes your account and removes your votes. Your posts and comments remain under “Community member”. This cannot be undone.</p>
+                <p id="delete-description" class="mf-account-intro">This permanently deletes your account, private Navigators, saved sources, notes, annotations, searches and bookmarks, and removes your votes. Your posts and comments remain under “Community member”. This cannot be undone.</p>
                 <form method="POST" action="{{ route('account.destroy') }}" class="mf-account-form" data-posting-form aria-describedby="delete-description">
                     @csrf
                     @method('DELETE')

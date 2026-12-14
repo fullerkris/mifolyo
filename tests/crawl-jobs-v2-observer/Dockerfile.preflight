@@ -4,7 +4,7 @@ FROM docker.io/library/docker@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9
 FROM docker.io/library/python@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26
 COPY --from=cli /usr/local/bin/docker /usr/bin/docker
 WORKDIR /probe
-COPY contracts.py controller.py docker_backend.py engine_metadata.py host_preflight.py \
+COPY contracts.py controller.py desktop_clock.py docker_backend.py engine_metadata.py host_preflight.py \
     linux_observation.py local_process.py oracle.py owned_resources.py profiles.py \
     runtime_admission.py runtime_context.py streams.py context_files.py ./
 # Check the adapter's ownership/mode contract and native ELF without invoking it.

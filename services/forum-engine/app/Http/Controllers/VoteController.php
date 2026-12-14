@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreVoteRequest;
 use App\Models\Comment;
 use App\Models\Post;
-use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class VoteController extends Controller
@@ -32,18 +30,15 @@ class VoteController extends Controller
         $userId = (int) $request->user()->id;
 
         $result = DB::transaction(function () use ($request, $validated, $votable, $votableType, $votableId, $value, $userId): array {
-            // Account deletion/reset and voting serialize before locking any target.
-            $actor = User::query()->lockForUpdate()->find($userId);
-            abort_unless($actor && $actor->api_token && $request->bearerToken()
-                && hash_equals($actor->api_token, hash('sha256', $request->bearerToken()))
-                && ! $actor->api_token_expires_at?->isPast(), 401);
+            $actor = $this->lockedActor($request);
             // Lock the parent first for both post and comment votes, then recheck access/state.
             $post = Post::query()->with('community')->lockForUpdate()
                 ->findOrFail($votable instanceof Post ? $votableId : $votable->post_id);
             $lockedVotable = $votable instanceof Post ? $post : Comment::query()->lockForUpdate()->findOrFail($votableId);
-            abort_unless($this->canAccessPost($request, $post), 403, 'You do not have access to vote on this resource.');
+            abort_unless($post->accessibleTo($actor), 403, 'You do not have access to vote on this resource.');
             abort_if(isset($validated['post_id']) && (int) $validated['post_id'] !== $post->id, 422, 'This resource does not belong to the selected thread.');
-            abort_if($post->is_locked || $post->is_removed || $lockedVotable->is_locked || $lockedVotable->is_removed, 423, 'Voting is disabled for this resource.');
+            abort_if($post->is_locked || $post->is_removed || $post->author_deleted_at
+                || $lockedVotable->is_locked || $lockedVotable->is_removed || $lockedVotable->author_deleted_at, 423, 'Voting is disabled for this resource.');
 
             $existingVote = Vote::query()
                 ->where('user_id', $userId)
@@ -124,20 +119,5 @@ class VoteController extends Controller
             'comment' => Comment::query()->with('post.community')->find($id),
             default => null,
         };
-    }
-
-    private function canAccessPost(Request $request, Post $post): bool
-    {
-        if (! $post->community || ! $post->community->is_private) {
-            return true;
-        }
-
-        $user = $request->user();
-
-        if (! $user) {
-            return false;
-        }
-
-        return $post->community->memberships()->where('user_id', $user->id)->exists();
     }
 }

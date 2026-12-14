@@ -25,10 +25,17 @@ class ThreadPageController extends Controller
         }
         $draft = $request->session()->get('forum_drafts.'.$thread, []);
         $replyTo = filter_var($request->query('reply_to', $draft['parent_comment_id'] ?? null), FILTER_VALIDATE_INT) ?: null;
+        $feedback = $request->session()->get('contribution', []);
+        $missingComment = isset($feedback['comment'], $feedback['actor']) && $feedback['thread'] === $thread
+            && $feedback['actor'] === $request->session()->get('forum.user.id') ? $feedback['comment'] : null;
         $reply = null;
-        $find = function (array $nodes) use (&$find, &$reply, $replyTo): void {
+        $find = function (array $nodes) use (&$find, &$reply, $replyTo, &$missingComment): void {
             foreach ($nodes as $node) {
-                if (($node['id'] ?? null) === $replyTo && ! ($node['is_removed'] ?? false) && ! ($node['is_locked'] ?? false) && ($node['depth'] ?? 0) < 8) {
+                // Even a locked or removed reply renders its own error at the anchor.
+                if (($node['id'] ?? null) === $missingComment) {
+                    $missingComment = null;
+                }
+                if (($node['id'] ?? null) === $replyTo && empty($node['author_deleted_at']) && ! ($node['is_removed'] ?? false) && ! ($node['is_locked'] ?? false) && ($node['depth'] ?? 0) < 8) {
                     $reply = $node;
                 }
                 $find($node['children'] ?? []);
@@ -41,7 +48,7 @@ class ThreadPageController extends Controller
             $sourceUrl = '';
         }
 
-        return response()->view('thread', compact('post', 'comments', 'commentsUnavailable', 'reply', 'replyUnavailable', 'draft', 'sourceUrl'))
+        return response()->view('thread', compact('post', 'comments', 'commentsUnavailable', 'missingComment', 'reply', 'replyUnavailable', 'draft', 'sourceUrl'))
             ->header('Cache-Control', 'private, no-store');
     }
 

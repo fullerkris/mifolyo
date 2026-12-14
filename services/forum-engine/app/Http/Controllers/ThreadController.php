@@ -177,7 +177,7 @@ class ThreadController extends Controller
 
     private function visibleThreads(?User $user): Builder
     {
-        return Post::query()->where('is_removed', false)
+        return Post::query()->where('is_removed', false)->whereNull('author_deleted_at')
             ->where(function (Builder $query) use ($user): void {
                 $query->whereHas('community', fn (Builder $community) => $community->where('is_private', false));
                 if ($user !== null) {
@@ -221,6 +221,8 @@ class ThreadController extends Controller
             'title' => $post->title,
             'slug' => $post->slug,
             'body' => $post->body,
+            'content_revision' => $post->content_revision,
+            'edited_at' => $post->edited_at?->toISOString(),
             'score' => $post->score,
             'upvote_count' => $post->upvote_count,
             'downvote_count' => $post->downvote_count,

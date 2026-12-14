@@ -10,12 +10,12 @@ class CommentPolicy
 {
     public function update(User $user, Comment $comment): bool
     {
-        return $this->isAuthor($user, $comment) || $this->isModeratorOrOwner($user, $this->communityId($comment));
+        return $this->isAuthor($user, $comment);
     }
 
     public function delete(User $user, Comment $comment): bool
     {
-        return $this->isAuthor($user, $comment) || $this->isModeratorOrOwner($user, $this->communityId($comment));
+        return $this->isAuthor($user, $comment);
     }
 
     public function remove(User $user, Comment $comment): bool

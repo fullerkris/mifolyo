@@ -1,9 +1,17 @@
 <li id="comment-{{ $comment['id'] }}" class="mf-comment">
     <article>
-        <p class="mf-thread-meta"><x-forum-author :author="($comment['is_removed'] ?? false) ? null : ($comment['author'] ?? null)" />{{ $level > 0 ? ' · Reply' : '' }}</p>
+        <p class="mf-thread-meta">
+            @if (! empty($comment['author_deleted_at']))Deleted by author
+            @else
+                <x-forum-author :author="($comment['is_removed'] ?? false) ? null : ($comment['author'] ?? null)" />
+                @if (! empty($comment['edited_at']) && empty($comment['is_removed'])) · Edited @endif
+            @endif
+            {{ $level > 0 ? ' · Reply' : '' }}
+        </p>
         <p class="mf-comment-body">{{ ($comment['is_removed'] ?? false) ? '[Comment removed]' : ($comment['body'] ?? '') }}</p>
         <x-vote-controls :item="$comment" :thread="$thread" type="comment" />
-        @unless (($thread['is_locked'] ?? false) || ($comment['is_locked'] ?? false) || ($comment['is_removed'] ?? false) || ($comment['depth'] ?? 0) >= 8)
+        <x-contribution-controls :thread="$thread" :comment="$comment" />
+        @unless (($thread['is_locked'] ?? false) || ! empty($thread['author_deleted_at']) || ! empty($comment['author_deleted_at']) || ($comment['is_locked'] ?? false) || ($comment['is_removed'] ?? false) || ($comment['depth'] ?? 0) >= 8)
             <a class="mf-text-link" href="{{ route('threads.show', ['thread' => $thread['id'], 'reply_to' => $comment['id']] + \App\Support\SearchContext::parameters(request())) }}#reply-form">Reply<span class="mf-sr-only"> to {{ data_get($comment, 'author.username') ?: 'this comment' }}</span></a>
         @endunless
     </article>

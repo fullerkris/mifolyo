@@ -44,7 +44,7 @@
                     <article class="mf-thread">
                         <p class="mf-eyebrow">{{ config('topics')[data_get($thread, 'community.slug')] }}</p>
                         <h2><a class="mf-topic-thread" href="{{ route('threads.show', ['thread' => $thread['id']] + $context) }}">{{ $thread['title'] }}</a></h2>
-                        <p class="mf-thread-meta"><x-forum-author :author="$thread['author'] ?? null" /> · {{ $thread['comment_count'] ?? 0 }} replies</p>
+                        <p class="mf-thread-meta"><x-forum-author :author="$thread['author'] ?? null" />@if (! empty($thread['edited_at'])) · Edited @endif · {{ $thread['comment_count'] ?? 0 }} replies</p>
                         @if (is_string($thread['body'] ?? null))<p class="mf-thread-body">{{ Str::limit($thread['body'], 240) }}</p>@endif
                         <a class="mf-source-link mf-thread-open" href="{{ $thread['source_url'] }}" target="_blank" rel="noopener noreferrer">Read source: {{ parse_url($thread['source_url'], PHP_URL_HOST) }}</a>
                     </article>

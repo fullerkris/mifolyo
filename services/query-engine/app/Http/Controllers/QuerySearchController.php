@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\IndexedPages;
 use App\Support\SearchContext;
 use App\Support\SearchResultPresenter;
 use App\Support\SourceUrl;
@@ -226,73 +227,10 @@ class QuerySearchController extends Controller
             ]);
         }
 
-        // Split the query string
         $query = str_replace('+', ' ', $query);
-        $words = preg_split('/\s+/u', mb_strtolower(trim($query), 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
-        abort_if($words === false, 422, 'The query must be valid UTF-8.');
-        abort_if(count($words) > 20, 422, 'Too many search terms.');
-
-        // Set the number of results per page
         $perPage = 20;
         $page = (int) ($validated['page'] ?? 1);
-
-        // Use a count aggregation to get total results more efficiently
-        $countPipeline = [
-            ['$match' => ['word' => ['$in' => $words]]],
-            ['$group' => ['_id' => '$url']],
-            ['$count' => 'total'],
-        ];
-
-        $countResult = DB::connection('mongodb')
-            ->table('words')
-            ->raw(fn ($collection) => $collection->aggregate(
-                $countPipeline,
-                ['maxTimeMS' => 2000],
-            )->toArray());
-
-        $totalResults = isset($countResult[0]) ? $countResult[0]['total'] : 0;
-
-        $paginationPipeline = $this->buildSearchPaginationPipeline($words, (int) $page, $perPage);
-
-        // Get paginated results
-        $paginatedResults = DB::connection('mongodb')
-            ->table('words')
-            ->raw(function ($collection) use ($paginationPipeline) {
-                // Use a cursor to iterate through the results
-                $cursor = $collection->aggregate($paginationPipeline, [
-                    'allowDiskUse' => true,
-                    'cursor' => ['batchSize' => 20],
-                    'maxTimeMS' => 2000,
-                ]);
-                $results = [];
-                foreach ($cursor as $document) {
-                    $results[] = $document;
-                }
-
-                return $results;
-            });
-
-        // Populate the metadata for each URL in the paginated results
-        $urls = array_map(fn ($result) => $result['_id'], $paginatedResults);
-
-        $metadata = DB::connection('mongodb')->table('metadata')
-            ->whereIn('_id', $urls)
-            ->get();
-
-        // First, reindex the metadata by _id for fast lookup
-        $metadataByUrl = [];
-        foreach ($metadata as $meta) {
-            $metadataByUrl[$meta->id] = $meta;
-        }
-
-        // Now, merge metadata into each paginated result
-        foreach ($paginatedResults as &$result) {
-            $resultMetadata = $metadataByUrl[$result['_id']] ?? null;
-            $result['description'] = $resultMetadata->description ?? '';
-            $result['last_crawled'] = $resultMetadata->last_crawled ?? '';
-            $result['summary_text'] = $resultMetadata->summary_text ?? '';
-            $result['title'] = $resultMetadata->title ?? '';
-        }
+        [$paginatedResults, $totalResults] = app(IndexedPages::class)->search($query, $page, $perPage);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -323,137 +261,6 @@ class QuerySearchController extends Controller
             'originalQuery' => $originalQuery,
             'page' => $page,
         ]);
-    }
-
-    private function buildSearchPaginationPipeline(array $words, int $page, int $perPage): array
-    {
-        return [
-            ['$match' => ['word' => ['$in' => $words]]],
-            [
-                '$group' => [
-                    '_id' => '$url',
-                    'cumWeight' => ['$sum' => '$weight'],
-                    'matchedWords' => ['$addToSet' => '$word'],
-                    'matchCount' => ['$sum' => 1],
-                ],
-            ],
-            [
-                '$lookup' => [
-                    'from' => 'pagerank',
-                    'localField' => '_id',
-                    'foreignField' => '_id',
-                    'as' => '_pagerankDocument',
-                ],
-            ],
-            [
-                '$set' => [
-                    '_rawTfidf' => [
-                        '$convert' => [
-                            'input' => '$cumWeight',
-                            'to' => 'double',
-                            'onError' => 0.0,
-                            'onNull' => 0.0,
-                        ],
-                    ],
-                    '_rawPageRank' => [
-                        '$convert' => [
-                            'input' => ['$arrayElemAt' => ['$_pagerankDocument.rank', 0]],
-                            'to' => 'double',
-                            'onError' => 0.0,
-                            'onNull' => 0.0,
-                        ],
-                    ],
-                ],
-            ],
-            [
-                '$set' => [
-                    '_tfidfForScore' => [
-                        '$cond' => [
-                            [
-                                '$and' => [
-                                    ['$isNumber' => '$_rawTfidf'],
-                                    ['$gte' => ['$_rawTfidf', 0.0]],
-                                    ['$lte' => ['$_rawTfidf', PHP_FLOAT_MAX]],
-                                ],
-                            ],
-                            '$_rawTfidf',
-                            0.0,
-                        ],
-                    ],
-                    'pagerank' => [
-                        '$cond' => [
-                            [
-                                '$and' => [
-                                    ['$isNumber' => '$_rawPageRank'],
-                                    ['$gte' => ['$_rawPageRank', 0.0]],
-                                    ['$lte' => ['$_rawPageRank', 1.0]],
-                                ],
-                            ],
-                            '$_rawPageRank',
-                            0.0,
-                        ],
-                    ],
-                ],
-            ],
-            ['$set' => ['cumWeight' => '$_tfidfForScore']],
-            [
-                '$setWindowFields' => [
-                    'output' => [
-                        '_maxTfidf' => [
-                            '$max' => '$_tfidfForScore',
-                            'window' => ['documents' => ['unbounded', 'unbounded']],
-                        ],
-                        '_maxPageRank' => [
-                            '$max' => '$pagerank',
-                            'window' => ['documents' => ['unbounded', 'unbounded']],
-                        ],
-                    ],
-                ],
-            ],
-            [
-                '$set' => [
-                    '_normalizedTfidf' => [
-                        '$cond' => [
-                            ['$gt' => [['$ifNull' => ['$_maxTfidf', 0.0]], 0.0]],
-                            ['$divide' => ['$_tfidfForScore', '$_maxTfidf']],
-                            0.0,
-                        ],
-                    ],
-                    '_normalizedPageRank' => [
-                        '$cond' => [
-                            ['$gt' => [['$ifNull' => ['$_maxPageRank', 0.0]], 0.0]],
-                            ['$divide' => ['$pagerank', '$_maxPageRank']],
-                            0.0,
-                        ],
-                    ],
-                ],
-            ],
-            [
-                '$set' => [
-                    'combinedScore' => [
-                        '$add' => [
-                            ['$multiply' => [0.6, '$_normalizedTfidf']],
-                            ['$multiply' => [0.4, '$_normalizedPageRank']],
-                        ],
-                    ],
-                ],
-            ],
-            ['$sort' => ['matchCount' => -1, 'combinedScore' => -1, '_id' => 1]],
-            ['$skip' => ($page - 1) * $perPage],
-            ['$limit' => $perPage],
-            [
-                '$unset' => [
-                    '_pagerankDocument',
-                    '_rawTfidf',
-                    '_rawPageRank',
-                    '_tfidfForScore',
-                    '_maxTfidf',
-                    '_maxPageRank',
-                    '_normalizedTfidf',
-                    '_normalizedPageRank',
-                ],
-            ],
-        ];
     }
 
     public function search_images(Request $request)

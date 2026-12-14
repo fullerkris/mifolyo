@@ -764,6 +764,32 @@ no calibration credit. This longer exercise is separate from CI's offline
 unit suite, which checks representative cases, the complete witness matrix,
 loss injection and abort semantics.
 
+### Verify an exported rehearsal
+
+For a cross-machine handoff, run the exercise above with `GITHUB_SHA` set
+to the full revision of a clean checkout. After success, from the Linux
+results directory run `LC_ALL=C sh -c 'sha256sum ./*.json ./*.jsonl' > ../results.sha256`.
+Retain the digest printed by `sha256sum ../results.sha256` and the commit
+**separately** from the exported directory. Transfer only the 542 result
+files into a fresh private directory; keep manifests outside it.
+
+From the same clean revision on the receiving machine, set `manifest_sha256`
+to that independently retained digest and `results` to the copied directory.
+Use Linux Python 3.13, with no network, Docker socket or write access needed:
+
+```sh
+python3 -B tests/crawl-jobs-v2-observer/verify_rehearsal.py \
+  --results "$results" --commit "$(git rev-parse HEAD)" --manifest-sha256 "$manifest_sha256"
+```
+
+`VERIFIED_COPY` checks exact source, registry, ordering, elapsed budgets,
+watchdog histories and cleanup, coordinator chains and inert controls. It
+reconstructs the manifest from the bytes it read, without trusting filenames
+in a supplied checksum list. File identities change in transit: the original
+Linux supervisor still checks them in place. A matching digest checks the
+copy against the sender's record; it does not authenticate the sender, prove
+live execution or grant calibration credit.
+
 ### Outstanding native work
 
 The resource, stream, watchdog, independently authenticated context acquisition,

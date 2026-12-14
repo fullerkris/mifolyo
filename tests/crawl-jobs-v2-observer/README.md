@@ -237,6 +237,12 @@ python3 -B tests/crawl-jobs-v2-observer/desktop_clock.py \
   --image "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')"
 ```
 
+The preflight and oracle recipes install their listed Python files as
+root-owned `0644` inside the images. This keeps them readable by `999:999`
+even when a checkout made with `umask 077` has owner-only files. The
+preflight build loads the clock command's help as that user. Rebuild older
+images after switching checkouts; keep local file permissions intact.
+
 This diagnostic launches two overlapping non-root probes with no mounts,
 network or Docker socket. The first holds its namespace until the second
 has finished. Each must repeat its observation before exiting. A difference

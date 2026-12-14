@@ -10,6 +10,7 @@ use App\Models\CommunityMembership;
 use App\Models\ModerationAction;
 use App\Models\Post;
 use App\Models\Report;
+use App\Models\Sphere;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -19,6 +20,12 @@ use Tests\TestCase;
 class ReportsModerationEndpointsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->rebinding('request', fn ($app) => $app['auth']->forgetGuards());
+    }
 
     public function test_authenticated_user_can_create_report_for_post(): void
     {
@@ -317,6 +324,66 @@ class ReportsModerationEndpointsTest extends TestCase
             'id' => $comment->id,
             'is_locked' => true,
         ]);
+    }
+
+    public function test_placement_review_removes_only_the_disputed_association_and_cannot_target_a_replacement(): void
+    {
+        $owner = User::factory()->create();
+        $post = $this->makePost($owner);
+        $community = $post->community;
+        foreach (Sphere::limit(2)->get() as $sphere) {
+            $placement = $community->placements()->create(['sphere_id' => $sphere->id]);
+        }
+        $reporter = $this->headersForUser(User::factory()->create());
+        $payload = ['reportable_type' => 'placement', 'reportable_id' => $placement->id, 'reason' => 'Incorrect sphere placement'];
+        $this->postJson('/api/reports', $payload, $reporter)->assertUnprocessable();
+        $payload['details'] = 'The topic is unrelated.';
+        $this->postJson('/api/reports', ['community_slug' => 'another-board'] + $payload, $reporter)->assertUnprocessable();
+        $id = $this->postJson('/api/reports', $payload, $reporter)->assertCreated()->json('data.id');
+        $this->postJson('/api/reports', $payload, $reporter)->assertConflict();
+        $action = ['report_id' => $id, 'target_type' => 'placement', 'target_id' => $placement->id, 'action' => 'remove'];
+        $other = User::factory()->create();
+        $this->makePost($other);
+        $this->postJson('/api/mod/actions', $action, $this->headersForUser($other))->assertForbidden();
+        $moderator = $this->headersForUser($owner);
+        $this->postJson('/api/mod/actions', ['action' => 'lock'] + $action, $moderator)->assertUnprocessable();
+        $this->postJson('/api/mod/actions', $action, $moderator)->assertOk()->assertJsonPath('data.report_status', 'resolved');
+        $this->assertSame(1, $community->placements()->count());
+        $this->assertFalse($post->refresh()->is_removed);
+        $new = $community->placements()->create(['sphere_id' => $sphere->id]);
+        $this->postJson('/api/mod/actions', $action, $moderator)->assertNotFound();
+        $this->postJson('/api/mod/actions', ['target_id' => $new->id] + $action, $moderator)->assertUnprocessable();
+        $this->getJson('/api/mod/actions?target_type=placement', $moderator)->assertJsonPath('data.0.report.placement_name', $sphere->name);
+        $this->assertSame(2, $community->placements()->count());
+    }
+
+    public function test_closed_reports_cannot_be_replayed_and_comments_require_a_visible_matching_thread(): void
+    {
+        $owner = User::factory()->create();
+        $post = $this->makePost($owner);
+        $comment = $post->comments()->create(['author_user_id' => $owner->id, 'body' => 'Check this.', 'depth' => 0]);
+        $headers = $this->headersForUser($owner);
+        $reader = $this->headersForUser(User::factory()->create());
+        $report = ['reportable_type' => 'comment', 'reportable_id' => $comment->id, 'reason' => 'Spam'];
+        $post->community->update(['is_private' => true]);
+        $this->postJson('/api/reports', $report, $reader)->assertForbidden();
+        $post->community->update(['is_private' => false]);
+        $this->postJson('/api/reports', ['thread_id' => $post->id + 1] + $report, $reader)->assertUnprocessable();
+        $id = $this->postJson('/api/reports', $report, $reader)->assertCreated()->json('data.id');
+        $dismiss = "/api/mod/reports/{$id}/dismiss";
+        $this->postJson($dismiss, ['reason' => 'Review'], $reader)->assertForbidden();
+        $this->postJson($dismiss, ['reason' => 'Within guidelines'], $headers)->assertOk();
+        $this->postJson($dismiss, ['reason' => 'Again'], $headers)->assertConflict();
+        $action = ['report_id' => $id, 'target_type' => 'comment', 'target_id' => $comment->id, 'action' => 'remove'];
+        $this->postJson('/api/mod/actions', $action, $headers)->assertConflict();
+        $this->getJson('/api/mod/queue?status=dismissed', $headers)->assertJsonPath('data.0.review_note', 'Within guidelines')
+            ->assertJsonMissingPath('data.0.reporter.email');
+        $this->assertFalse($comment->refresh()->is_removed);
+        $action['report_id'] = $this->postJson('/api/reports', $report, $reader)->assertCreated()->json('data.id');
+        $this->postJson('/api/mod/actions', $action, $headers)->assertOk();
+        $this->postJson('/api/mod/actions', $action, $headers)->assertConflict();
+        $this->postJson('/api/reports', $report, $reader)->assertNotFound();
+        $this->assertDatabaseCount('moderation_actions', 1);
     }
 
     private function makePost(User $owner): Post

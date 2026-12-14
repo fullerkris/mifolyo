@@ -15,10 +15,12 @@ class StoreReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reportable_type' => ['required', Rule::in(['post', 'comment'])],
+            'reportable_type' => ['required', Rule::in(['post', 'comment', 'placement'])],
             'reportable_id' => ['required', 'integer', 'min:1'],
+            'thread_id' => ['sometimes', 'integer', 'min:1'],
+            'community_slug' => ['sometimes', 'string', 'max:140'],
             'reason' => ['required', 'string', 'max:200'],
-            'details' => ['nullable', 'string', 'max:10000'],
+            'details' => ['required_if:reportable_type,placement', 'nullable', 'string', 'max:10000'],
         ];
     }
 }

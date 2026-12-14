@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Community;
 use App\Models\Post;
+use App\Models\PostTag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -23,13 +24,14 @@ class ContributionController extends Controller
             if ($comment === null) {
                 $rules['title'] = ['sometimes', 'required', 'string', 'max:300'];
                 $rules['body'] = ['sometimes', 'nullable', 'string', 'max:50000'];
+                $rules += PostTag::RULES;
             } else {
                 $rules['body'] = ['required', 'string', 'max:10000'];
             }
         }
         $input = $request->validate($rules);
         if (array_diff_key($request->all(), $rules) || (! $delete && count($input) === 1)) {
-            throw ValidationException::withMessages(['content' => 'Only the contribution text can be edited.']);
+            throw ValidationException::withMessages(['content' => 'Only the contribution text and post tags can be edited.']);
         }
 
         $result = DB::transaction(function () use ($request, $post, $comment, $input, $delete): array {
@@ -42,6 +44,7 @@ class ContributionController extends Controller
             abort_if($thread->is_locked || $item->is_locked, 423, 'This contribution is locked.');
             abort_if($item->content_revision !== (int) $input['content_revision'], 409, 'Review the latest version before changing it.');
 
+            $tagsChanged = false;
             if ($delete) {
                 $this->tombstone($thread, $item);
             } else {
@@ -53,11 +56,14 @@ class ContributionController extends Controller
                     // The original title can also be present in the generated slug.
                     $item->slug = 'thread-'.Str::uuid();
                 }
-                if ($item->isDirty()) {
+                if ($item instanceof Post && isset($input['tags'])) {
+                    $tagsChanged = PostTag::replace($item, $input['tags']);
+                }
+                if ($item->isDirty() || $tagsChanged) {
                     $item->edited_at = now();
                 }
             }
-            if ($item->isDirty()) {
+            if ($item->isDirty() || $tagsChanged) {
                 $item->content_revision++;
                 $item->save();
             }
@@ -85,12 +91,14 @@ class ContributionController extends Controller
         }
 
         $item->title = '[Thread deleted]';
+        $item->tagLinks()->delete();
         $item->body = null;
+        $item->reading_url = null;
         $item->slug = 'deleted-'.Str::uuid();
         $community = Community::query()->lockForUpdate()->findOrFail($thread->community_id);
         $community->post_count = max(0, $community->post_count - 1);
         $community->last_posted_at = $community->posts()->whereKeyNot($thread->id)
-            ->whereNull('author_deleted_at')->where('is_removed', false)->max('published_at');
+            ->published()->max('published_at');
         $community->save();
     }
 }

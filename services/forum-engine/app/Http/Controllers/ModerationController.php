@@ -7,16 +7,20 @@ use App\Http\Requests\ModerationHistoryRequest;
 use App\Http\Requests\ModerationQueueRequest;
 use App\Jobs\ProcessModerationActionJob;
 use App\Models\Comment;
+use App\Models\Community;
 use App\Models\CommunityMembership;
+use App\Models\CommunityPlacement;
 use App\Models\ModerationAction;
 use App\Models\Post;
 use App\Models\Report;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ModerationController extends Controller
 {
+    private const TYPES = ['post' => Post::class, 'comment' => Comment::class, 'placement' => CommunityPlacement::class];
+
     public function actions(ModerationHistoryRequest $request): JsonResponse
     {
         $validated = $request->validated();
@@ -37,8 +41,8 @@ class ModerationController extends Controller
 
         $query = ModerationAction::query()
             ->whereIn('community_id', $communityIds)
-            ->with(['actor', 'community', 'report', 'actionable'])
-            ->orderByDesc('created_at');
+            ->with(['actor:id,username', 'community:id,name,slug', 'report', 'actionable'])
+            ->orderByDesc('created_at')->orderByDesc('id');
 
         if (! empty($validated['community_id'])) {
             $query->where('community_id', (int) $validated['community_id']);
@@ -49,11 +53,13 @@ class ModerationController extends Controller
         }
 
         if (! empty($validated['target_type'])) {
-            $targetClass = $validated['target_type'] === 'post' ? Post::class : Comment::class;
-            $query->where('actionable_type', $targetClass);
+            $query->where('actionable_type', self::TYPES[$validated['target_type']]);
         }
 
-        return response()->json($query->paginate((int) ($validated['per_page'] ?? 20)));
+        $items = $query->paginate((int) ($validated['per_page'] ?? 20));
+        $items->each(fn ($item) => $item->target_type = array_search($item->actionable_type, self::TYPES, true));
+
+        return response()->json($items)->header('Cache-Control', 'private, no-store');
     }
 
     public function queue(ModerationQueueRequest $request): JsonResponse
@@ -70,8 +76,10 @@ class ModerationController extends Controller
 
         $query = Report::query()
             ->whereIn('community_id', $communityIds)
-            ->with(['reporter', 'community', 'reportable'])
-            ->orderByDesc('created_at');
+            ->with(['reporter:id,username', 'reviewedBy:id,username', 'community:id,name,slug',
+                'reportable' => fn ($target) => $target->morphWith([Post::class => ['tagLinks']]),
+            ])
+            ->orderByDesc('created_at')->orderByDesc('id');
 
         if (! empty($validated['status'])) {
             $query->where('status', $validated['status']);
@@ -79,68 +87,83 @@ class ModerationController extends Controller
             $query->where('status', 'open');
         }
 
-        return response()->json($query->paginate((int) ($validated['per_page'] ?? 20)));
+        $items = $query->paginate((int) ($validated['per_page'] ?? 20));
+        $items->each(function (Report $item) {
+            $item->target_type = array_search($item->reportable_type, self::TYPES, true);
+            if ($item->reportable instanceof Post && ! $item->reportable->is_removed && ! $item->reportable->author_deleted_at) {
+                $item->reportable->append('tags');
+            }
+        });
+
+        return response()->json($items)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function dismiss(Request $request, Report $report): JsonResponse
+    {
+        $input = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+            'content_revision' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        DB::transaction(function () use ($request, $report, $input) {
+            // Match the lock order for removals. A tag-only edit also invalidates a review.
+            $revision = $input['content_revision'] ?? null;
+            $target = $revision === null ? null : $report->reportable()->lockForUpdate()->first();
+            $this->requireModerator($request->user()->id, $report->community_id);
+            abort_if($revision !== null && (int) $revision !== $target?->content_revision, 409);
+            $report = Report::lockForUpdate()->findOrFail($report->id);
+            abort_unless($report->status === 'open', 409);
+            $report->update([
+                'status' => 'dismissed', 'review_note' => $input['reason'],
+                'reviewed_by_user_id' => $request->user()->id, 'reviewed_at' => now(),
+            ]);
+        });
+
+        return response()->json(['data' => ['report_status' => 'dismissed']])->header('Cache-Control', 'private, no-store');
     }
 
     public function action(ModerationActionRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
-        $target = $this->resolveTarget($validated['target_type'], (int) $validated['target_id']);
-
-        if (! $target) {
-            return response()->json([
-                'message' => 'Moderation target not found.',
-            ], 404);
-        }
-
-        $communityId = $target instanceof Post ? (int) $target->community_id : (int) $target->post->community_id;
         $actorUserId = (int) $request->user()->id;
-
-        if (! $this->isModeratorForCommunity($actorUserId, $communityId)) {
-            return response()->json([
-                'message' => 'Moderator access required for this community.',
-            ], 403);
-        }
-
-        $report = null;
-
-        if (! empty($validated['report_id'])) {
-            $report = Report::query()->findOrFail((int) $validated['report_id']);
-
-            $targetTypeClass = $target::class;
-            $targetId = (int) $target->getKey();
-
-            if (
-                (int) $report->community_id !== $communityId
-                || $report->reportable_type !== $targetTypeClass
-                || (int) $report->reportable_id !== $targetId
-            ) {
-                return response()->json([
-                    'message' => 'Report does not match moderation target.',
-                ], 422);
+        $result = DB::transaction(function () use ($validated, $actorUserId): array {
+            $class = self::TYPES[$validated['target_type']];
+            $target = $class::lockForUpdate()->findOrFail($validated['target_id']);
+            $communityId = $target instanceof Comment ? $target->post->community_id : $target->community_id;
+            $this->requireModerator($actorUserId, $communityId);
+            $report = null;
+            if (! empty($validated['report_id'])) {
+                $report = Report::lockForUpdate()->findOrFail($validated['report_id']);
+                abort_unless($report->community_id === $communityId && $report->reportable_type === $class
+                    && $report->reportable_id === $target->id, 422, 'Report does not match moderation target.');
+                abort_unless($report->status === 'open', 409, 'This report has already been reviewed.');
             }
-        }
 
-        $result = DB::transaction(function () use ($target, $validated, $actorUserId, $communityId, $report): array {
-            $currentState = [
-                'is_removed' => (bool) $target->is_removed,
-                'is_locked' => (bool) $target->is_locked,
-            ];
-
-            if ($validated['action'] === 'remove') {
+            if ($target instanceof CommunityPlacement) {
+                $currentState = ['sphere_id' => $target->sphere_id];
+                $target->delete();
                 $target->is_removed = true;
+            } else {
+                $currentState = $target->only('is_removed', 'is_locked');
+                abort_if(isset($validated['content_revision']) && (int) $validated['content_revision'] !== $target->content_revision, 409);
+                $remove = $validated['action'] === 'remove';
+                abort_if($target->is_removed || $target->author_deleted_at || (! $remove && $target->is_locked), 409);
+                $target->update([$remove ? 'is_removed' : 'is_locked' => true]);
+                if ($remove && $target instanceof Comment) {
+                    Post::whereKey($target->post_id)->where('comment_count', '>', 0)->decrement('comment_count');
+                } elseif ($remove) {
+                    $board = Community::lockForUpdate()->findOrFail($communityId);
+                    $board->update([
+                        'post_count' => max(0, $board->post_count - 1),
+                        'last_posted_at' => $board->posts()->published()->max('published_at'),
+                    ]);
+                }
             }
-
-            if ($validated['action'] === 'lock') {
-                $target->is_locked = true;
-            }
-
-            $target->save();
 
             if ($report) {
                 $report->forceFill([
                     'status' => 'resolved',
+                    'review_note' => $validated['reason'] ?? null,
                     'reviewed_by_user_id' => $actorUserId,
                     'reviewed_at' => now(),
                 ])->save();
@@ -168,13 +191,13 @@ class ModerationController extends Controller
                 'target' => $target,
                 'report' => $report,
             ];
-        });
+        }, 3);
 
         ProcessModerationActionJob::dispatch((int) $result['action']->id);
 
         return response()->json([
             'data' => [
-                'moderation_action' => $result['action']->load(['actor', 'report']),
+                'moderation_action' => $result['action']->load(['actor:id,username', 'report']),
                 'target' => [
                     'id' => $result['target']->id,
                     'type' => $validated['target_type'],
@@ -183,7 +206,7 @@ class ModerationController extends Controller
                 ],
                 'report_status' => $result['report']?->status,
             ],
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     private function moderatedCommunityIds(int $userId): array
@@ -195,21 +218,14 @@ class ModerationController extends Controller
             ->all();
     }
 
-    private function isModeratorForCommunity(int $userId, int $communityId): bool
+    private function requireModerator(int $userId, int $communityId): void
     {
-        return CommunityMembership::query()
+        $role = CommunityMembership::query()
             ->where('community_id', $communityId)
             ->where('user_id', $userId)
             ->whereIn('role', ['moderator', 'owner'])
-            ->exists();
-    }
+            ->lockForUpdate()->first();
 
-    private function resolveTarget(string $type, int $id): ?Model
-    {
-        return match ($type) {
-            'post' => Post::query()->find($id),
-            'comment' => Comment::query()->with('post')->find($id),
-            default => null,
-        };
+        abort_unless($role, 403, 'Moderator access required for this community.');
     }
 }

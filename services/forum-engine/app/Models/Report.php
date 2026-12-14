@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'reportable_id',
     'reason',
     'details',
+    'placement_name',
+    'review_note',
     'status',
     'reviewed_by_user_id',
     'reviewed_at',

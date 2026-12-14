@@ -202,9 +202,32 @@ prove daemon/collector kernel and namespace placement. Live image/actor admissio
 whole-trial confinement, hardware breakpoints, timing, failure cases and independent
 cleanup remain required. Injected probes are labelled simulated.
 
-The local ARM64 Mac is the interim development/test machine. Its Linux execution
-route and collector pairing need assessment before native calibration; a macOS
-probe or an ordinary Docker test container cannot establish that admission.
+#### Docker Desktop container preflight
+
+From the repository root on the ARM64 Mac, build the pinned probe and run it
+against the local Desktop daemon. The context name selects the local daemon on
+the Mac; the Linux probe itself accepts only the fixed socket. Use trusted probe
+source: a read-only socket mount does not restrict which API requests can be sent.
+
+```sh
+docker --context desktop-linux build --platform linux/arm64 --network none \
+  -f tests/crawl-jobs-v2-observer/Dockerfile.preflight \
+  -t mifolyo-c0-preflight:local tests/crawl-jobs-v2-observer
+docker --context desktop-linux run --rm --network none --read-only \
+  --cap-drop=ALL --security-opt no-new-privileges --pids-limit 16 --memory 64m \
+  --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly \
+  mifolyo-c0-preflight:local --architecture aarch64
+```
+
+The image checks ownership, mode and native ELF architecture of the pinned CLI
+at build time. The probe only uses the metadata transport. It contains no
+collector installation, host anchor, credentials, actor binaries or approval.
+After a kernel read failure, `policy_diagnostics` distinguishes inaccessible
+files from a kernel built without Yama when bounded `/proc/config.gz` data is
+available. Build flags cannot attest active LSM membership. In particular,
+`yama_compiled=false` is **not** an observed `ptrace_scope=0`. Missing policy
+files still block the current controller, collector and actor contracts.
+Container namespaces cannot supply the independent daemon-host anchor.
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
 retains its historical host and evidence scope.
@@ -490,6 +513,12 @@ the existing outer authorizers and selected-daemon checks, and returns the
 existing expiring lease with a secret-free provisioning receipt. Actual host
 installation/SSH admission is not inferred from possession of bundle files.
 
+The Docker actor adapter requires this provisioned exchange before activation.
+It rechecks the exact lease, scope, kernel context, transport, original deadline
+and shared wire budget after authorization and at writes. A public receipt or
+an unprovisioned context does not satisfy this gate. Only fully simulated
+metadata **and** stream adapters can use the offline fixture path.
+
 SSH uses fixed `/usr/bin/ssh`, explicit pinned known-host data, the supplied
 identity, isolated configuration, no agent/password/interactive authentication,
 no proxy/control sockets/local command/forwarding, one connection attempt and
@@ -646,13 +675,85 @@ The compiler image and static libraries are build inputs, not audited production
 release dependencies. A successful compile proves neither kernel debug support,
 Yama/LSM access, capless attachment, timing precision nor a complete experiment.
 
-## Remaining execution assembly
+## Controller rehearsal and remaining live execution
+
+`docker_backend.trial_admission()` replays all twelve admission frames against
+the complete acknowledged resource snapshot, common preparation and context.
+It rejects nonzero Yama scope and shared private namespaces between the oracle
+and observer, including when both individual target joins were valid.
+
+`trial_runner.py` is an **offline rehearsal**, run through the existing offline
+test suite. It does not launch containers, authorize execution, or count trials.
+The case registry partitions 240 positive cases, 24 invalid experiments and
+12 validator-only controls. Only positive cases enter the simulated stream
+driver; failures have explicit phase/trigger/cleanup checks, and validator
+controls use inert data. `test_trial_runner.py` exercises both loop boundaries,
+a nested VM cut, all four async families, pre-write expiry and transport loss
+through benign pipes. One positive path uses a separate watchdog process.
+
+The controller retains a bounded event chain and joins the selected ordinal,
+manifest, role, invocation and client closure. It charges the entire interval
+from before arming through observed target completion as an upper bound on
+aggregate pause. The selected hold ends at the independent target's final
+post-continuation witness, conservatively including subsequent work. Both
+include clock resolution at both ends. The heartbeat worker now requires
+counter movement between stable held snapshots; regenerate the oracle image
+and preparation before considering this source for admission.
+
+The receive time must fall between the pre-witness and the oracle's causal
+upper bound. Every resume write attempt rechecks the observation deadline,
+peer state, hold and aggregate pause, including retries after backpressure.
+Monitor intervals cannot end in the future. On failure the controller keeps
+the last phase and a value-free invalid chain. An absence event may follow
+an invalid event only when cleanup was independently reconciled in time;
+it never turns the experiment into a successful sample.
+
+The lifetime inventory validator requires an interval enclosing admission
+through observed exit, bounded memory peaks, exact task peaks, and zero lost
+events, unexpected tasks, OOMs, restarts or policy/identity changes. Its fixture
+inputs and the explicitly simulated clock do not prove live monitoring.
+Loss receipts always remain invalid experiments, even with complete cleanup.
+
+### Full offline exercise
+
+`rehearse_suite.py` runs the fixed ARM64 **fixture** registry in order. On
+Linux with Python 3.13, use a fresh absolute destination outside the source
+directory. No Docker socket, network or native C0 executables are needed:
+
+```sh
+python3 -B -W error::ResourceWarning tests/crawl-jobs-v2-observer/rehearse_suite.py \
+  --output /absolute/private/new-rehearsal
+```
+
+The supervisor reserves a full 17-second case window before starting each
+case within the 90-minute ceiling. Each pipe case has a fresh scope, three
+benign Python peers, and a separate watchdog with a copy of the simulated
+Docker inventory. It exercises all 240 positive cases, the eight loss paths
+three times each (including owner-channel EOF, a full private pipe and an
+expired synthetic hold), and all 12 inert validator controls. The loss cases
+must be **INVALID** and close with verified simulated cleanup. Controls never
+activate a peer. A failed or interrupted run cannot skip, retry or resume.
+
+The private output contains a source-bound intent, a digest-linked record per
+case, and 264 watchdog journals. Before creating `summary.json`, the supervisor
+checks the complete file inventory, case hashes and each journal's original
+file identity and acknowledged digest. A rejected positive run retains its
+available controller chain in `failed-invocation.json` beside `invalid.json`.
+Successful totals are 240 `REHEARSED`, 24 `INVALID`, and 12
+`REJECTED_AS_EXPECTED`. Only the supervisor's elapsed times are measured;
+synthetic actor clocks, policy, memory, lifetimes and namespace data provide
+no calibration credit. This longer exercise is separate from CI's offline
+unit suite, which checks representative cases, the complete witness matrix,
+loss injection and abort semantics.
+
+### Outstanding native work
 
 The resource, stream, watchdog, independently authenticated context acquisition,
 three-role admission and oracle/client-closure components now exist. Remaining
 work includes trusted Linux-source provisioning/transport in the actual Docker
-kernel domain, reviewed runtime images and admission, full trial dispatch,
-complete per-trial receipt/timing assembly and whole-trial confinement evidence.
+kernel domain, reviewed runtime images and admission, a trusted whole-lifetime
+monitor and common clock, native dispatch, actual failure injection, live suite
+supervision, and retention and review of independent per-trial evidence.
 The outer authorizer must be bound to the separate reviewed approval/execution
 decision; no approval issuer or complete `run` CLI is provided by this layer.
 

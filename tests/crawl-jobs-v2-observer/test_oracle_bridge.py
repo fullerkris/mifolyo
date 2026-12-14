@@ -32,13 +32,34 @@ class SimulatedLinux:
     def native_process(cls):
         return cls()
     def monotonic_ns(self):
+        if config["fixed_cut"]:
+            return 4000000
         return 2000000 + time.monotonic_ns() - config["clock_origin"]
     def actor_frames(self, case_id, invocation):
         assert case_id == config["case_id"] and invocation == config["invocation_sha256"]
         return [raw.encode() for raw in config["frames"]]
 class SimulatedWitness(base):
     def __init__(self, binding, **kwargs):
-        super().__init__(binding, admit=lambda: config["identity"], read=lambda _: json.loads(state.read_text()), **kwargs)
+        if config["fixed_cut"]:
+            from test_oracle_worker import Client
+            kwargs["client"] = Client(binding["case_id"])
+        self.beats = 0
+        super().__init__(binding, admit=lambda: config["identity"], read=self.snapshot, **kwargs)
+    def snapshot(self, _):
+        value = json.loads(state.read_text())
+        if config["fixed_cut"] and value["ordinal"]:
+            if config["case_id"].startswith("P3.heartbeat."):
+                self.beats += 1
+                value["heartbeat"] = self.beats
+            elif self.client.transcript.enabled:
+                self.client.connected = True
+                n = 1024 if value["finished"] else config["cut_bytes"]
+                missing = n - len(self.client.transcript.data)
+                if missing:
+                    self.client.transcript.feed(b"C" * missing, 5600000 if value["finished"] else 3750000)
+                if value["finished"]:
+                    self.client.transcript.finish(5700000)
+        return value
 worker.LinuxReader = SimulatedLinux
 worker.Engine = SimulatedWitness
 if config.get("wrong_source"):
@@ -49,8 +70,8 @@ raise SystemExit(worker.main())
 
 
 class OraclePair(PipePair):
-    def __init__(self, wrong_source=False, *, architecture="aarch64"):
-        super().__init__(8, 8, architecture=architecture)
+    def __init__(self, wrong_source=False, *, architecture="aarch64", case="P1.pre.1.1", fixed_cut=False, cut_bytes=0, invocation="1" * 32):
+        super().__init__(8, 8, architecture=architecture, case=case, invocation=invocation)
         self.preparation = preparation(architecture)
         self.clock_origin = time.monotonic_ns()
         self.preparation["artifacts"]["oracle_worker_source"] = wire.source_digest()
@@ -71,7 +92,8 @@ class OraclePair(PipePair):
                 return original(argv, bound, budget, deadline, **kwargs)
             path = self.root / "oracle-config.json"
             path.write_text(json.dumps(bound | {"frames": [raw.decode() for raw in frames("oracle", bound=bound)],
-                "identity": IDENTITY, "wrong_source": wrong_source, "clock_origin": self.clock_origin}))
+                "identity": IDENTITY, "wrong_source": wrong_source, "clock_origin": self.clock_origin,
+                "fixed_cut": fixed_cut, "cut_bytes": cut_bytes}))
             value = self.fake.containers[bound["container_id"]]
             value["State"].update(Running=True, Pid=103, Status="running", StartedAt="2026-10-09T00:00:02Z")
             value["RestartCount"] = 0

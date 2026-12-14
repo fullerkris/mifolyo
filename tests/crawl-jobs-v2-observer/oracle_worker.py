@@ -118,6 +118,23 @@ class Engine:
             require(before >= self.client.transcript.last_ns, "CLIENT_CLOCK")
             state = self.read(self.identity)
             oracle.held(self.binding["case_id"], state)
+            if self.binding["case_id"].startswith("P3.heartbeat."):
+                # A nonzero counter alone does not establish progress *during*
+                # the hold. Require two stable main-thread snapshots bracketing
+                # an increase, while the controller is awaiting this reply.
+                previous = state["heartbeat"]
+                stable = {key: value for key, value in state.items() if key != "heartbeat"}
+                for _ in range(16):
+                    require(before <= self.clock() < state["pre_ns"] + LIMITS["hold_ns"], "HEARTBEAT_DEADLINE")
+                    current = self.read(self.identity)
+                    oracle.held(self.binding["case_id"], current)
+                    require(stable == {key: value for key, value in current.items() if key != "heartbeat"}
+                        and current["heartbeat"] >= previous, "HEARTBEAT_CHANGED")
+                    if current["heartbeat"] > previous:
+                        state = current
+                        break
+                else:
+                    raise Invalid("HEARTBEAT_STALLED")
             require(not self.client.transcript.enabled or self.client.connected, "CLIENT_NOT_CONNECTED")
             self.client.pump()
             self.client.transcript.cut(state["pre_ns"], before)

@@ -9,6 +9,7 @@ import json
 import os
 import re
 import stat
+import zlib
 
 from contracts import Invalid, canonical, digest, exact, integer, platform, platform_digest, require, sha
 from engine_metadata import ENGINE_SOCKET, MAX_BODY, read_engine_metadata
@@ -26,6 +27,48 @@ PENDING = ("daemon_kernel_namespace_pairing", "collector_installation_and_pinned
     "native_breakpoint_timing_and_failure_calibration", "independent_cleanup_and_evidence_review")
 COLLECTOR_PATHS = {"anchor": ("/etc/obs1/context-source.json", "file"),
     "code": ("/opt/obs1/context-source", "directory")}
+POLICY_PATHS = {"yama": "/proc/sys/kernel/yama/ptrace_scope", "lsm": "/sys/kernel/security/lsm"}
+
+
+def kernel_build(raw):
+    """Diagnostic only. Build options cannot substitute for runtime policy."""
+    require(type(raw) is bytes and 0 < len(raw) <= 262144, "KCONFIG_SIZE")
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        data = decoder.decompress(raw, 1048577)
+    except zlib.error:
+        raise Invalid("KCONFIG_ENCODING") from None
+    require(decoder.eof and not decoder.unused_data and 0 < len(data) <= 1048576 and b"\0" not in data, "KCONFIG_ENCODING")
+    lines = data.splitlines()
+    def option(key):
+        matches = [line for line in lines if line.startswith((key + b"=", b"# " + key + b" "))]
+        require(len(matches) == 1 and matches[0] in (key + b"=y", b"# " + key + b" is not set"), "KCONFIG_OPTION")
+        return matches[0] == key + b"=y"
+    return {"config_sha256": sha(data), "yama_compiled": option(b"CONFIG_SECURITY_YAMA"),
+        "securityfs_compiled": option(b"CONFIG_SECURITYFS")}
+
+
+def policy_diagnostics(reader):
+    """Diagnose an already failed read without returning file contents or errors."""
+    result = {}
+    for key, path in POLICY_PATHS.items():
+        try:
+            reader.read(path)
+            result[key] = "READABLE"
+        except FileNotFoundError:
+            result[key] = "MISSING"
+        except PermissionError:
+            result[key] = "DENIED"
+        except (OSError, Invalid):
+            result[key] = "UNAVAILABLE"
+    try:
+        fd = os.open("/proc/config.gz", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            require(stat.S_ISREG(os.fstat(fd).st_mode), "KCONFIG_FILE")
+            result["build"] = kernel_build(stream.read(262145))
+    except (OSError, Invalid):
+        result["build"] = None
+    return result
 
 
 def metadata(raw, fields, *, engine_response=False):
@@ -164,6 +207,9 @@ def inspect_host(architecture, *, probe=None, deadline=None):
         observed["native"] = None
         blockers.append("NATIVE_PLATFORM_MISMATCH")
     kernel = collect("kernel", lambda: checked_kernel(probe.kernel(), architecture))
+    if kernel is None and observed["native"] is not None and isinstance(probe, HostProbe):
+        # Never replace KERNEL_UNAVAILABLE, issue a scope, or infer an active LSM.
+        collect("policy_diagnostics", lambda: policy_diagnostics(probe.reader))
     if kernel is not None and kernel["yama_scope"] != 0:
         blockers.append("YAMA_RESTRICTS_C0_SIBLING_PTRACE")
     collect("interpreter_sha256", lambda: digest(probe.interpreter()))

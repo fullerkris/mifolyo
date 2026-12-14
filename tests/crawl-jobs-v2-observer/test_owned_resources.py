@@ -15,8 +15,8 @@ from watchdog import WatchState, validate_cleanup
 DAEMON = b"synthetic-daemon"
 
 
-def fixture_scope(case="P1.pre.1.1", architecture="aarch64"):
-    return owned.scope(case, "1" * 32,
+def fixture_scope(case="P1.pre.1.1", architecture="aarch64", *, invocation="1" * 32):
+    return owned.scope(case, invocation,
         {role: "sha256:" + str(i + 1) * 64 for i, role in enumerate(owned.ACTORS)},
         {role: c.sha(c.canonical([])) for role in owned.ACTORS}, c.sha(DAEMON), architecture)
 
@@ -112,8 +112,8 @@ class FakeDocker:
             del self.volumes[ref["name"]]
 
 
-def prepared(architecture="aarch64"):
-    value = fixture_scope(architecture=architecture)
+def prepared(architecture="aarch64", *, case="P1.pre.1.1", invocation="1" * 32):
+    value = fixture_scope(case, architecture, invocation=invocation)
     history = []
     registry = owned.Registry(value, lambda row: history.append(copy.deepcopy(row)))
     backend = FakeDocker(value)

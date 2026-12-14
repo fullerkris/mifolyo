@@ -608,11 +608,23 @@ os._exit(0)
             endpoint = context.LinuxContextEndpoint(value["anchor"], KEY, fixture()[0])
             # SSH framing is covered with real pipes above; this control isolates
             # outer source/daemon/preparation joining without contacting a host.
+            budget, deadline = WireBudget(), Deadline(4)
             with patch.object(transport.SSHContextTransport, "__call__", side_effect=endpoint.exchange):
-                lease = backend.acquire_provisioned_context(root / "controller", prepare(value), WireBudget(), Deadline(2), authorize_source=lambda *_: True)
+                lease = backend.acquire_provisioned_context(root / "controller", prepare(value), budget, deadline, authorize_source=lambda *_: True)
             self.assertFalse(backend._actor_streams)
             self.assertEqual(lease.receipt["provisioning"]["deployment_sha256"], provision.deployment_digest(value))
             self.assertFalse(lease.receipt["provisioning"]["host_installation_verified"])
+            backend._activation_context(budget, deadline)
+            with self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_CHANGED"):
+                backend._activation_context(WireBudget(), deadline)
+            with patch.object(lease, "end", lease.end + 1), self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_CHANGED"):
+                backend._activation_context(budget, deadline)
+            with patch.dict(lease._context, yama_scope=1), self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_CHANGED"):
+                backend._activation_context(budget, deadline)
+            with patch.dict(lease.binding, case_id="P1.post.1.1"), self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_CHANGED"):
+                backend._activation_context(budget, deadline)
+            with patch.object(backend, "stream_factory"), self.assertRaisesRegex(c.Invalid, "PROVISIONED_CONTEXT_CHANGED"):
+                backend._activation_context(budget, deadline)
             backend._actor_streams["already-active"] = object()
             with self.assertRaisesRegex(c.Invalid, "CONTEXT_BEFORE_ACTORS"):
                 backend.acquire_provisioned_context(root / "controller", prepare(value), WireBudget(), Deadline(1))

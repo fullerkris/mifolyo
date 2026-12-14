@@ -1,12 +1,13 @@
 """Host selection controls: no Docker resources, ptrace or context provisioning."""
 import copy
+import gzip
 import io
 import json
 import unittest
 from unittest.mock import patch
 
 from contracts import Invalid, canonical, platform, sha
-from host_preflight import HostProbe, INFO_FIELDS, VERSION_FIELDS, inspect_host, main, metadata
+from host_preflight import HostProbe, INFO_FIELDS, VERSION_FIELDS, inspect_host, kernel_build, main, metadata
 from runtime_admission import CONTEXT_HASHES, NAMESPACES
 from streams import Deadline
 
@@ -52,6 +53,35 @@ class FixtureProbe:
 
 
 class HostPreflightTests(unittest.TestCase):
+    def test_disabled_build_option_never_manufactures_runtime_policy(self):
+        source = b"CONFIG_SECURITYFS=y\n# CONFIG_SECURITY_YAMA is not set\nCONFIG_LSM=\"PRIVATE_CANARY\"\n"
+        build = kernel_build(gzip.compress(source))
+        self.assertEqual(build, {"config_sha256": sha(source), "securityfs_compiled": True, "yama_compiled": False})
+        probe, fixture = HostProbe("aarch64"), FixtureProbe("aarch64")
+        for method in ("native", "interpreter", "controllers", "endpoint", "docker", "collector"):
+            setattr(probe, method, getattr(fixture, method))
+        with patch.object(probe, "kernel", side_effect=FileNotFoundError()), \
+                patch.object(probe.reader, "read", side_effect=[FileNotFoundError(), PermissionError()]), \
+                patch("host_preflight.os.open", side_effect=FileNotFoundError()):
+            result = inspect_host("aarch64", probe=probe)
+        self.assertEqual(result["observations"]["policy_diagnostics"], {"yama": "MISSING", "lsm": "DENIED", "build": None})
+        with patch.object(probe, "kernel", side_effect=FileNotFoundError()), \
+                patch("host_preflight.policy_diagnostics", return_value={"yama": "MISSING", "lsm": "READABLE", "build": build}):
+            result = inspect_host("aarch64", probe=probe)
+        self.assertIsNone(result["observations"]["kernel"])
+        self.assertEqual(result["blockers"], ["KERNEL_UNAVAILABLE"])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertNotIn(b"PRIVATE_CANARY", canonical(result))
+
+    def test_config_rejects_ambiguous_expanding_and_truncated_gzip(self):
+        valid = b"CONFIG_SECURITYFS=y\nCONFIG_SECURITY_YAMA=y\n"
+        raw = gzip.compress(valid)
+        self.assertTrue(kernel_build(raw)["yama_compiled"])
+        for bad in (raw[:-1], raw + raw, b"wrong", b"a" * 262145, gzip.compress(valid + b"x" * 1048576),
+                gzip.compress(valid + b"# CONFIG_SECURITY_YAMA is not set\n"), gzip.compress(b"CONFIG_SECURITYFS=y\n")):
+            with self.assertRaises(Invalid):
+                kernel_build(bad)
+
     def test_both_architectures_are_candidates_never_admission(self):
         for arch in ("x86_64", "aarch64"):
             with self.subTest(architecture=arch):

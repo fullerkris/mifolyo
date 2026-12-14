@@ -126,7 +126,7 @@ class ProcessStream:
                 raise Invalid("ACTOR_STDERR")
             self.frames.extend(self.decoder.feed(chunk))
 
-    def _send(self, raw):
+    def _send(self, raw, *, dispatch_check=None):
         bound = LIMITS["receipt_bytes"] if self.binding["role"] == "oracle" else 160
         require(not self.closed and type(raw) is bytes and 0 < len(raw) <= bound, "INPUT_BOUND")
         offset = 0
@@ -139,6 +139,9 @@ class ProcessStream:
                 require(not self.frames and not self.decoder.partial and not self.stdout_eof, "EARLY_ACTOR_OUTPUT")
                 if self.before_write is not None:
                     self.before_write()
+                # A blocked write can retry. Take the decision after the final
+                # authorization and peer polls on *each* attempt, not on entry.
+                stamp = dispatch_check() if dispatch_check is not None else None
                 self.deadline.check()
                 try:
                     count = os.write(self._process.stdin.fileno(), raw[offset:])
@@ -146,6 +149,7 @@ class ProcessStream:
                     offset += count
                 except BlockingIOError:
                     self._pump(min(self.deadline.remaining(), 0.01))
+            return stamp
         except BaseException:
             self.close()
             raise
@@ -176,12 +180,13 @@ class ProcessStream:
         self.sent_admission_window_end_ns = end
         self.sent = True
 
-    def resume_observer(self):
+    def resume_observer(self, *, dispatch_check=None):
         # The outer coordinator must separately prove the oracle match. This
         # primitive enforces only this stream's own HELD-before-resume ordering.
         require(self.binding["role"] == "observer" and self.phase == "HELD", "EARLY_RESUME")
-        self._send(b"R")
+        stamp = self._send(b"R", dispatch_check=dispatch_check)
         self.phase = "RESUME_DISPATCHED"
+        return stamp
 
     def arm_observer(self):
         require(self.binding["role"] == "observer" and self.phase == "ADMISSION_READY", "EARLY_ARM")
@@ -230,6 +235,7 @@ class ProcessStream:
                 require(value["cleanup_required"] is True and type(value["reason"]) is str and value["reason"] in NATIVE_ERRORS, "INVALID_FAILURE")
                 raise Invalid("ACTOR_INVALID")
             result = native_message(raw, expected)
+            self.deadline.check()
             if expected in PHASES:
                 require(all(result[key] == self.binding[key] for key in ("case_id", "invocation_sha256", "role")), "ADMISSION_BINDING")
                 self.admission_frames.append(raw)

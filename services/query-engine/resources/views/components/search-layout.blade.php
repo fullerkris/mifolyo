@@ -1,4 +1,4 @@
-@props(['title' => 'MiFolyo', 'query' => '', 'home' => false, 'searchMode' => 'web', 'searchFilters' => []])
+@props(['title' => 'MiFolyo', 'query' => '', 'home' => false, 'searchMode' => 'web', 'searchFilters' => [], 'preview' => false])
 @php($readingReturn = \App\Services\ForumApi::returnTo(request()->routeIs('account.show', 'guidelines') ? request()->query('return_to') : request()->getRequestUri()))
 <!DOCTYPE html>
 <html lang="en">
@@ -9,6 +9,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }}</title>
     <link rel="icon" href="/mifolyo-mark.svg" type="image/svg+xml">
+    @if ($preview)
+        @vite('resources/css/search-ui.css')
+    @else
     <script>
         (() => {
             let theme;
@@ -18,8 +21,9 @@
         })();
     </script>
     @vite(['resources/css/search-ui.css', 'resources/js/search-ui.js'])
+    @endif
 </head>
-<body class="mf-app" @if (session()->has('forum.user')) data-onboarding-user="{{ session('forum.user.id') }}" data-onboarding-endpoint="{{ route('onboarding.show', [], false) }}" @endif>
+<body class="mf-app" @if ($preview) inert @elseif (session()->has('forum.user')) data-onboarding-user="{{ session('forum.user.id') }}" data-onboarding-endpoint="{{ route('onboarding.show', [], false) }}" @endif>
     <a href="#main" class="mf-skip-link">Skip to content</a>
     <header class="mf-header {{ $home ? 'mf-home-header' : '' }}">
         <a href="{{ route('home') }}" class="mf-brand" aria-label="MiFolyo home">

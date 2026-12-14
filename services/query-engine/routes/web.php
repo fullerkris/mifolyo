@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\BrowserForumController;
+use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\ForumAccountController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PasswordRecoveryController;
@@ -40,6 +41,12 @@ Route::get('/account', [AccountSettingsController::class, 'show'])->name('accoun
 Route::put('/account/interests', [AccountSettingsController::class, 'interests'])->middleware('throttle:10,1,account-interests')->name('account.interests');
 Route::delete('/account', [AccountSettingsController::class, 'destroy'])->middleware('throttle:5,1,account-delete')->name('account.destroy');
 Route::get('/threads/{thread}', [ThreadPageController::class, 'show'])->whereNumber('thread')->name('threads.show');
+Route::middleware('throttle:30,1,forum-write')->group(function () {
+    Route::match(['patch', 'delete'], '/threads/{thread}', ContributionController::class)
+        ->whereNumber('thread')->name('threads.change');
+    Route::match(['patch', 'delete'], '/threads/{thread}/comments/{comment}', ContributionController::class)
+        ->whereNumber(['thread', 'comment'])->name('threads.comments.change');
+});
 Route::post('/threads/{thread}/comments', [ThreadPageController::class, 'comment'])->whereNumber('thread')->middleware('throttle:30,1,forum-write')->name('threads.comment');
 Route::post('/threads/{thread}/votes', [ThreadVoteController::class, 'store'])->whereNumber('thread')->middleware('throttle:60,1,forum-vote')->name('threads.vote');
 Route::get('/community/threads', [BrowserForumController::class, 'index'])->middleware('throttle:90,1,forum-read')->name('community.threads');

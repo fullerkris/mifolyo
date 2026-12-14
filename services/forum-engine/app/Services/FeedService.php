@@ -14,6 +14,7 @@ class FeedService
     {
         $query = Post::query()
             ->with(['community', 'author'])
+            ->whereNull('author_deleted_at')
             ->where('is_removed', false)
             ->where(function (Builder $query) use ($user): void {
                 $query->whereHas('community', function (Builder $communityQuery): void {
@@ -37,6 +38,7 @@ class FeedService
         $query = Post::query()
             ->with(['community', 'author'])
             ->where('community_id', $community->id)
+            ->whereNull('author_deleted_at')
             ->where('is_removed', false);
 
         $this->applySort($query, $sort);

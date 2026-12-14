@@ -25,10 +25,15 @@ class Comment extends Model
 {
     use HasFactory;
 
+    protected $attributes = ['content_revision' => 1];
+
     protected function casts(): array
     {
         return [
             'is_removed' => 'boolean',
+            'content_revision' => 'integer',
+            'edited_at' => 'datetime',
+            'author_deleted_at' => 'datetime',
             'is_locked' => 'boolean',
         ];
     }

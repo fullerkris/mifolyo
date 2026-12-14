@@ -35,11 +35,16 @@ class Post extends Model
 {
     use HasFactory;
 
+    protected $attributes = ['content_revision' => 1];
+
     protected function casts(): array
     {
         return [
             'is_locked' => 'boolean',
             'is_removed' => 'boolean',
+            'content_revision' => 'integer',
+            'edited_at' => 'datetime',
+            'author_deleted_at' => 'datetime',
             'is_nsfw' => 'boolean',
             'source_url_canonicalization_version' => 'integer',
             'published_at' => 'datetime',
@@ -49,6 +54,12 @@ class Post extends Model
     public function community(): BelongsTo
     {
         return $this->belongsTo(Community::class);
+    }
+
+    public function accessibleTo(?User $user): bool
+    {
+        return ! $this->community->is_private
+            || ($user && $this->community->memberships()->where('user_id', $user->id)->exists());
     }
 
     public function author(): BelongsTo

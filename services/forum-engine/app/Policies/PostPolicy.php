@@ -10,12 +10,12 @@ class PostPolicy
 {
     public function update(User $user, Post $post): bool
     {
-        return $this->isAuthor($user, $post) || $this->isModeratorOrOwner($user, $post->community_id);
+        return $this->isAuthor($user, $post);
     }
 
     public function delete(User $user, Post $post): bool
     {
-        return $this->isAuthor($user, $post) || $this->isModeratorOrOwner($user, $post->community_id);
+        return $this->isAuthor($user, $post);
     }
 
     public function remove(User $user, Post $post): bool

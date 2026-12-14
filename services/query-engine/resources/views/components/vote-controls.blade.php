@@ -3,8 +3,8 @@
     $id = (int) $item['id'];
     $current = in_array($item['viewer_vote'] ?? null, [-1, 0, 1], true) ? $item['viewer_vote'] : 0;
     $score = is_int($item['score'] ?? null) ? $item['score'] : null;
-    $closed = ($thread['is_locked'] ?? false) || ($thread['is_removed'] ?? false) || ($item['is_locked'] ?? false) || ($item['is_removed'] ?? false);
-    $removed = $item['is_removed'] ?? false;
+    $removed = ($item['is_removed'] ?? false) || ! empty($item['author_deleted_at']);
+    $closed = $removed || ($thread['is_locked'] ?? false) || ($thread['is_removed'] ?? false) || ! empty($thread['author_deleted_at']) || ($item['is_locked'] ?? false);
     $signedIn = session()->has('forum.user');
     $back = \App\Support\ThreadContext::url(request(), (int) $thread['id'], $type === 'comment' ? $id : null);
     $context = \App\Support\SearchContext::parameters(request());

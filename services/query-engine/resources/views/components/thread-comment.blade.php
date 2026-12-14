@@ -3,7 +3,7 @@
         <p class="mf-thread-meta">
             @if (! empty($comment['author_deleted_at']))Deleted by author
             @else
-                <x-forum-author :author="($comment['is_removed'] ?? false) ? null : ($comment['author'] ?? null)" />
+                <x-forum-author :author="($comment['is_removed'] ?? false) ? null : ($comment['author'] ?? null)" :link="true" />
                 @if (! empty($comment['edited_at']) && empty($comment['is_removed'])) · Edited @endif
             @endif
             {{ $level > 0 ? ' · Reply' : '' }}

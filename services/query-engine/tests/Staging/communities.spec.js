@@ -179,6 +179,15 @@ test.describe('HTML forms', () => {
         await button(page, 'Post discussion').click();
         await expect(page.getByRole('heading', { name: `Confidential ${name}` })).toBeVisible();
         const thread = new URL(page.url()).pathname;
+        const profile = await page.locator('.mf-thread-detail a.mf-author-name').getAttribute('href');
+        const visibleCount = async (member) => {
+            await page.goto(profile);
+            const title = link(page, `Confidential ${name}`);
+            if (member) await expect(title).toBeVisible();
+            else expect(await page.content()).not.toContain(name);
+            const label = await page.locator('#mf-return p').last().innerText();
+            return Number(label.split(' ')[0].replaceAll(',', ''));
+        };
         await link(page, name).click();
         await summary(page, 'Manage members and roles').click();
         await page.getByLabel('Exact username').fill(reader.username);
@@ -191,16 +200,19 @@ test.describe('HTML forms', () => {
         await expect(page.locator('.mf-discovery-post')).toHaveCount(0);
         expect((await page.goto(thread)).status()).toBe(403);
         await expect(page.getByText(`Confidential ${name}`)).toHaveCount(0);
+        const before = await visibleCount(false);
         await page.goto('/communities');
         await button(page, 'Accept invitation').click();
         await expect(page.getByText(/Private · 2 members · Member/)).toBeVisible();
         await expect(link(page, `Confidential ${name}`)).toBeVisible();
         await page.goto(`/tags/${reader.username}`);
         await expect(link(page, `Confidential ${name}`)).toBeVisible();
+        expect(await visibleCount(true)).toBe(before + 1);
         await page.goto(path);
         await summary(page, 'Joined').click();
         await button(page, 'Leave community').click();
         await expect(page.getByText('You left the community.')).toBeVisible();
+        expect(await visibleCount(false)).toBe(before);
         await page.goto(`/tags/${reader.username}`);
         await expect(page.locator('.mf-discovery-post')).toHaveCount(0);
         expect((await page.goto(path)).status()).toBe(404);

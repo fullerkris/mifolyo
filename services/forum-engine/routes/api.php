@@ -8,6 +8,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CommunityManagementController;
 use App\Http\Controllers\ContributionController;
+use App\Http\Controllers\ContributorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\FeedController;
@@ -35,6 +36,7 @@ Route::middleware(['auth.token.fresh', 'throttle:api-read'])->group(function () 
     Route::get('/threads/by-url', [ThreadController::class, 'byUrl']);
     Route::get('/threads/suggestions', [ThreadController::class, 'suggestions']);
     Route::get('/threads/search', [DiscoveryController::class, 'search']);
+    Route::get('/contributors/{username}', ContributorController::class)->where('username', '[a-z0-9_-]{3,40}');
     Route::post('/threads/counts', [ThreadController::class, 'counts']);
     Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
     Route::get('/posts/{post}', [PostController::class, 'show']);

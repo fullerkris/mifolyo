@@ -18,6 +18,11 @@ class ForumSearch
 
     public static function url(string $path, array $query): ?string
     {
+        if (preg_match('~\A/contributors/[a-z0-9_-]{3,40}\z~', $path)) {
+            $page = filter_var($query['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100000]]);
+
+            return $page === false ? null : $path.($page > 1 ? '?page='.$page : '');
+        }
         if ($path !== '/forum') {
             if (! str_starts_with($path, '/tags/') || ! preg_match(PostTags::PATTERN, rawurldecode(substr($path, 6)))) {
                 return null;

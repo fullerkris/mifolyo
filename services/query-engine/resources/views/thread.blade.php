@@ -22,7 +22,7 @@
                 @if (! empty($post['author_deleted_at']))
                     Deleted by author
                 @else
-                    <x-forum-author :author="$post['author'] ?? null" />
+                    <x-forum-author :author="$post['author'] ?? null" :link="true" />
                     @if (! empty($post['edited_at'])) · Edited @endif
                     @if (($post['content_type'] ?? '') === 'text') · Original post @endif
                 @endif

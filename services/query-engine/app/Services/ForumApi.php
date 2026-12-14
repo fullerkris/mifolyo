@@ -74,7 +74,7 @@ class ForumApi
 
             return $search === null ? '/' : $search.'#mf-return';
         }
-        if (is_string($path) && (str_starts_with($path, '/forum') || str_starts_with($path, '/tags/'))) {
+        if (is_string($path) && (str_starts_with($path, '/forum') || str_starts_with($path, '/tags/') || str_starts_with($path, '/contributors/'))) {
             return SearchContext::url($path) ?? '/';
         }
         if (is_string($path) && preg_match('~\A(/threads/[1-9][0-9]*(?:\?[^#]*)?)#(?:comment-[1-9][0-9]*|thread-votes)\z~', $path, $matches)) {

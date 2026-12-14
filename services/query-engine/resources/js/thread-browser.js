@@ -145,7 +145,13 @@ export class ThreadBrowser {
             const username = typeof thread.author?.username === 'string' ? thread.author.username.trim() : '';
             const replies = count(thread.comment_count);
             const meta = textElement('p', 'mf-thread-meta', '');
-            meta.append(textElement('span', 'mf-author-name', username || 'Community member'));
+            if (/^[a-z0-9_-]{3,40}$/.test(username) && !thread.author_deleted_at && !thread.is_removed) {
+                const author = textElement('a', 'mf-author-name mf-text-link', username);
+                author.href = `/contributors/${username}`;
+                meta.append(author);
+            } else {
+                meta.append(textElement('span', 'mf-author-name', username || 'Community member'));
+            }
             if (username && Number.isSafeInteger(thread.author.level) && thread.author.level > 0) {
                 meta.append(' ', textElement('span', 'mf-author-level', `Level ${thread.author.level}`));
             }

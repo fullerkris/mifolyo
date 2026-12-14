@@ -374,6 +374,20 @@ read the current `revision`, draft, compiled preview and publication history.
   Board readers receive the compiled publication only. An invalid publication
   falls back to the standard layout. See the [editor and supported markup](../query-engine/README.md#community-appearance).
 
+## Contributor history
+
+`GET /api/contributors/{username}?page=1` lists up to 12 posts and replies
+in reverse chronological order. Only contributions on threads visible in
+discussion search qualify. Replies must also be available themselves. A
+single query applies current membership and moderation rules before counting
+and paginating. The response includes `viewer_id` (null for guests), the
+requested `username`, `total`, `current_page`, `last_page` and `data`.
+
+The same 404 covers unknown users, empty pages and users with no visible
+contributions. Each reply has its own `id` and parent `post_id`. Private
+Navigator activity, votes, account details and removed text are excluded.
+Run the contributor reply index migration before updating Query.
+
 ## Thread and comment votes
 
 `POST /api/votes` sets the authenticated user's vote explicitly:

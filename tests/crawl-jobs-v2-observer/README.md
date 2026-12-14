@@ -813,8 +813,10 @@ python3 -B tests/crawl-jobs-v2-observer/verify_rehearsal.py \
 
 `VERIFIED_COPY` checks exact source, registry, ordering, elapsed budgets,
 watchdog histories and cleanup, coordinator chains and inert controls. For
-positive cases it reconstructs the fixture admissions and task histories
-from the journal, rechecks their timing and compares the monitor digest. It
+positive cases it reconstructs the fixture admissions, task histories and
+exit observations from the journal's owned identities. It replays the fixed
+witness and client inputs in memory and compares every coordinator receipt,
+the monitor digest and exact shared wire totals. No peer or daemon starts. It
 reconstructs the manifest from the bytes it read, without trusting filenames
 in a supplied checksum list. File identities change in transit: the original
 Linux supervisor still checks them in place. A matching digest checks the

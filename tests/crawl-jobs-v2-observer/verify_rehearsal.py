@@ -11,18 +11,20 @@ import re
 import stat
 import sys
 
-from contracts import LIMITS, MAX_ARTIFACT, TRIALS, canonical, clock_ns, decode, digest, exact, integer, receipt, require, sha
+from contracts import LIMITS, MAX_ARTIFACT, TRIALS, canonical, clock_ns, decode, digest, exact, integer, require, sha
 from controller import Coordinator
 from docker_backend import trial_admission
 from image_build import source_files
 from oracle_protocol import source_digest
-from owned_resources import ACTORS
-from rehearse_suite import CASE_NS, OFFLINE, ROOT
-from test_owned_resources import fixture_scope
+from oracle_worker import Engine
+from owned_resources import ACTORS, VOLUMES, container_spec, volume_spec
+from rehearse_suite import CASE_NS, OFFLINE, ROOT, witnesses
+from test_oracle_worker import Client, IDENTITY, call, initial
+from test_owned_resources import container_metadata, fixture_scope, volume_metadata
 from test_runtime_admission import context, preparation
 from test_trial_admission import trial_frames
-from test_trial_runner import NegativeControls, monitor
-from trial_runner import cleanup_receipt, confinement, failure_receipt, plan, timing
+from test_trial_runner import FIXTURE_TICKS, NegativeControls, held_message, monitor
+from trial_runner import cleanup_receipt, confinement, failure_receipt, held_receipt, plan, timing
 from watchdog import JOURNAL_BYTES, WatchState, journal_rows
 
 
@@ -46,36 +48,97 @@ def manifest_digest(files):
     return sha("".join(f"{files[name]}  ./{name}\n" for name in names).encode("ascii"))
 
 
+def oracle_replies(binding, message):
+    """Replay the fixed witness and client inputs in memory. No sockets, files or processes."""
+    case = binding["case_id"]
+    cut, end = witnesses(case)
+    samples = [initial(), cut, end]
+    if case.startswith("P3.heartbeat."):
+        samples = [initial(), cut | {"heartbeat": 1}, cut | {"heartbeat": 2}, end | {"heartbeat": 3}]
+    client = Client(case)
+    engine = Engine(binding, client=client, admit=lambda: IDENTITY, read=lambda _: samples.pop(0), clock=lambda: 4000000)
+    first = call(engine, "INIT")
+    if client.transcript.enabled:
+        client.connected = True
+        size = 1024 if case.startswith("P3.received.") else 1023 if case.startswith("P3.receipt-race.") else 0
+        if size:
+            client.transcript.feed(b"C" * size, 3750000)
+    matched = call(engine, "HELD", {"observer_sha256": sha(canonical(message))})
+    if client.transcript.enabled:
+        if size < 1024:
+            client.transcript.feed(b"C" * (1024 - size), 5600000)
+        client.transcript.finish(5700000)
+    return first, matched, call(engine, "FINAL"), call(engine, "CLOSE")
+
+
+def fixture_exits(snapshot):
+    """Rebuild the final synthetic inspect digests from the journal's owned generation."""
+    scope = snapshot["scope"]
+    volumes = [volume_metadata(volume_spec(scope, role)) for role in VOLUMES]
+    exits = {}
+    for role in ACTORS:
+        parent = snapshot["entries"]["target"]["reference"]["id"] if role == "observer" else None
+        row = container_metadata(container_spec(scope, role, parent), {v["Name"]: v for v in volumes})
+        require(row["Id"] == snapshot["entries"][role]["reference"]["id"], "EXPORT_GENERATION")
+        row["RestartCount"] = 0
+        started = "2026-10-09T00:00:02Z" if role == "oracle" else "2026-10-08T00:00:02Z"
+        row["State"].update(Status="exited", StartedAt=started)
+        exits[role] = sha(canonical(row))
+    return exits
+
+
 def check_metrics(case, scope, metrics, events, snapshot):
     exact(metrics, ("bounds", "memory_peak", "held_receipt", "held_seen_ns", "oracle_cut_ns",
         "exit_observed_ns", "monitor_collected_ns", "monitor_sha256", "client"))
-    held = metrics["held_receipt"]
-    receipt(canonical(held), case_id=case, invocation_sha256=scope, artifacts_sha256=held["artifacts_sha256"],
-        role="observer", sequence=0, previous=None)
-    require(held["phase"] == "held" and held["payload"]["ordinal"] == plan(case)["ordinal"], "EXPORT_CUT")
-    cut = {"receipt": held, "seen_ns": metrics["held_seen_ns"]}
-    bounds = metrics["bounds"]
-    witness = events["ACTUAL_END"]
-    lower = witness["pre_witness_ns"]
-    upper = clock_ns(metrics["oracle_cut_ns"], clock_ns(metrics["held_seen_ns"], lower))
-    recalculated = timing(context(), bounds["arm_begin_ns"], {"lower_ns": lower, "upper_ns": upper},
-        witness["dispatch_ns"], {"post_ns": witness["post_continuation_ns"]}, bounds["finished_observed_ns"])
-    require(events["HELD"]["evidence_sha256"] == sha(canonical(cut)) and
-        events["CLEANUP_REQUIRED"]["evidence_sha256"] == sha(canonical(metrics)) and
-        canonical(recalculated) == canonical(bounds), "EXPORT_METRICS")
-    # Rebuild the fixed fixture from the journal's owned identities. Do not
-    # accept a self-consistent chain containing a different monitor digest.
     config = preparation()
     config["artifacts"]["oracle_worker_source"] = source_digest()
     frames = trial_frames(snapshot)
     peers = trial_admission(snapshot, config, context(), frames)
-    require(events["ADMITTED"]["evidence_sha256"] == sha(canonical(peers)) and
-        held["payload"]["identity_sha256"] == peers["target"]["identity_sha256"], "EXPORT_ADMISSION")
+    require(events["ADMITTED"]["evidence_sha256"] == sha(canonical(peers)), "EXPORT_ADMISSION")
+    message = held_message(plan(case)["ordinal"])
+    held = held_receipt(peers, config, message)
+    require(canonical(metrics["held_receipt"]) == canonical(held), "EXPORT_CUT")
+    binding = {"case_id": case, "invocation_sha256": scope}
+    first, matched, final, closed = oracle_replies(binding, message)
+    client = closed["payload"]["client"]
+    require(canonical(metrics["client"]) == canonical(client), "EXPORT_CLIENT")
+    start, seen, dispatch, finished, stopped, collected = FIXTURE_TICKS[:6]
+    bounds = timing(context(), start, matched["payload"], dispatch, final["payload"], finished)
+    require(canonical(events["ACTUAL_END"]) == canonical(bounds["witness"]) and
+        canonical(metrics["bounds"]) == canonical(bounds) and metrics["held_seen_ns"] == seen and
+        metrics["oracle_cut_ns"] == matched["payload"]["upper_ns"] and
+        metrics["exit_observed_ns"] == stopped and metrics["monitor_collected_ns"] == collected, "EXPORT_TIMING")
     raw = monitor(peers, frames)
-    peaks = confinement(raw, peers, frames, recalculated, metrics["exit_observed_ns"], metrics["monitor_collected_ns"])
+    peaks = confinement(raw, peers, frames, bounds, stopped, collected)
     encoded = b"".join(raw[role] for role in ACTORS)
     require(metrics["monitor_sha256"] == sha(encoded) and metrics["memory_peak"] == peaks, "EXPORT_MONITOR")
-    return len(encoded)
+    exits = fixture_exits(snapshot)
+    closure = {**binding, "oracle_receipt_sha256": sha(canonical(closed)), "target_stopped": True,
+        "remote_observations": {role: exits[role] for role in ("target", "oracle")}, "client_retired": True,
+        "client": client, "closed_no_reply_window": False, "execution_authorized": False, "runtime_evidence": False,
+        "cleanup_required": True}
+    ready = {"phase": "READY", "version": 1}
+    armed = {"phase": "ARMED", "version": 1}
+    resumed = {"phase": "CONTINUATION_DISPATCHED", "version": 1}
+    evidence = {
+        "TARGET_READY": {"target": sha(canonical(ready)), "oracle": sha(canonical(first))},
+        "OBSERVER_ARMED": armed,
+        "TARGET_STARTED": {"arm_begin_ns": start, "target": peers["target"]["identity_sha256"]},
+        "HELD": {"receipt": held, "seen_ns": seen},
+        "ORACLE_MATCHED": matched,
+        "RESUME_DISPATCHED": {"dispatch_ns": dispatch, "response": resumed},
+        "TARGET_FINISHED": {"final": final, "closure": closure, "exits": exits},
+        "CLEANUP_REQUIRED": metrics,
+    }
+    for kind, expected in evidence.items():
+        require(events[kind]["evidence_sha256"] == sha(canonical(expected)), "EXPORT_EVIDENCE")
+    # Charge every wire frame in addition to the coordinator's own receipts.
+    replies = (ready, {"phase": "ADMISSION_READY", "version": 1},
+        {"phase": "ORACLE_READY", "version": 1, "source_sha256": config["artifacts"]["oracle_worker_source"]},
+        first, armed, message, held, matched, resumed, {"phase": "FINISHED", "version": 1}, final, closed)
+    wire = [frame for role in ACTORS for frame in frames[role]] + list(raw.values())
+    wire.extend(canonical(reply) for reply in replies)
+    return len(wire), sum(map(len, wire))
 
 
 def replay(case, invocation, result, journal, actors):
@@ -118,13 +181,14 @@ def replay(case, invocation, result, journal, actors):
         require(not model.failed and model.phase == "ABSENCE_VERIFIED" and
             events["ABSENCE_VERIFIED"] == absence, "EXPORT_ABSENCE")
         metrics, cleanup = result["metrics"], result["cleanup"]
-        monitor_bytes = check_metrics(case, scope, metrics, events, state.current)
+        frames, size = check_metrics(case, scope, metrics, events, state.current)
         exact(result["totals"], ("bytes", "frames"))
-        integer(result["totals"]["frames"], model.count + len(ACTORS), LIMITS["receipts"])
-        integer(result["totals"]["bytes"], model.bytes + monitor_bytes, LIMITS["output_bytes"])
+        integer(result["totals"]["frames"], 1, LIMITS["receipts"])
+        integer(result["totals"]["bytes"], 1, LIMITS["output_bytes"])
+        require(result["totals"] == {"frames": model.count + frames, "bytes": model.bytes + size}, "EXPORT_BUDGET")
         exact(cleanup, ("begin_ns", "end_ns", "journal_sha256"))
         begin = clock_ns(cleanup["begin_ns"], clock_ns(metrics["monitor_collected_ns"]))
-        require(cleanup["journal_sha256"] == reply["journal_sha256"] and
+        require(cleanup["journal_sha256"] == reply["journal_sha256"] and (begin, cleanup["end_ns"]) == FIXTURE_TICKS[-2:] and
             clock_ns(cleanup["end_ns"], begin) - begin <= LIMITS["cleanup_ms"] * 1000000, "EXPORT_CLEANUP")
     for role in ACTORS:
         identity = state.current["entries"][role]["reference"]["id"]

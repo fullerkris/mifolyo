@@ -47,13 +47,19 @@ def cleaned(snapshot, backend, trigger="requested"):
         "journal_identity_sha256": c.sha(b"identity"), "result": cleanup(snapshot, backend, Deadline(1))}
 
 
+def held_message(ordinal):
+    return {"events": ordinal * 2, "ordinal": ordinal, "phase": "HELD",
+        "read_bytes": 8 * (5 * ordinal + 2), "version": 1}
+
+
 def send_held(pair, sample):
     pair.set_state(sample)
-    ordinal = sample["ordinal"]
-    (pair.folders["observer"] / "held.json").write_bytes(c.canonical({
-        "events": ordinal * 2, "ordinal": ordinal, "phase": "HELD",
-        "read_bytes": 8 * (5 * ordinal + 2), "version": 1}))
+    (pair.folders["observer"] / "held.json").write_bytes(c.canonical(held_message(sample["ordinal"])))
     pair.fault("observer", "held")
+
+
+# Only these deterministic controller times are used by the full offline suite.
+FIXTURE_TICKS = (3000000, 3750000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000)
 
 
 def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
@@ -87,7 +93,7 @@ def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     peers = trial_admission(snapshot, pair.preparation, context(pair.architecture), frames)
     inventory = monitor(peers, frames)
     # Deterministic fixture times only; host scheduling is not a calibration sample.
-    ticks = iter(times or [3000000, 3750000, 5000000, 6000000, 7000000, 8000000, 9000000, 10000000])
+    ticks = iter(times or FIXTURE_TICKS)
     return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture), lambda: next(ticks), lambda: inventory)
 
 

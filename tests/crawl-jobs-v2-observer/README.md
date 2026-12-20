@@ -787,6 +787,21 @@ thread, exactly once. The same worker must span the selected pre/post witnesses
 and exit before observed completion. A child process, two successive workers
 with the same peak, or a substituted exit generation invalidates the case.
 
+Before creating that frame, `task_history.py` checks a private, dedicated
+stream for each simulated role. The opening cursor binds an invocation,
+container, role, clock context and source generation. A separate closing
+cursor records the producer position after draining. An advanced drop counter,
+missing drain confirmation, duplicate, gap or mismatch with the producer count
+invalidates the interval before any event is renumbered. Each task also needs
+a matching live observation and exit confirmation. These corroborate known
+tasks; they cannot replace a missing event. The cursor records and confirmations
+are local inputs and never enter the controller wire format or exported data.
+
+The fixtures supply both cursors and the confirmations. This tests the checks a
+collector needs. A real source still has to establish independent provenance,
+deliver original sequence numbers and loss counters, and guarantee the final
+drain. A reader cannot reconstruct these guarantees from the events it received.
+
 The controller also requires bounded memory, matching task peaks and zero
 lost events, unexpected tasks, OOMs, restarts or policy/identity changes.
 The private events fit inside the existing 1,024-byte per-role frames. The

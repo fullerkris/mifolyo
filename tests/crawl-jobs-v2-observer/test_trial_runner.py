@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import contracts as c
+import task_history
 from controller import Coordinator, native_message
 from docker_backend import prepare_resources, trial_admission
 from owned_resources import ACTORS, Registry, cleanup
@@ -21,24 +22,38 @@ from watchdog import WatchdogProcess
 from test_watchdog import absent_backend, delegate_cleanup, profiles
 
 
+def task_feed(peer, identity):
+    """Synthetic source snapshots and separate exit checks. No host observation."""
+    role = peer["role"]
+    heartbeat = role == "target" and peer["case_id"].startswith("P3.heartbeat.")
+    main = {key: identity[key] for key in ("pid", "tid", "start_ticks")}
+    armed = c.canonical(dict(scope=task_history.scope(peer), epoch=c.sha(b"fixture-" + role.encode()),
+        at_ns=1000000, next_seq=41, dropped=0))
+    window = c.sha(armed)
+    drained = c.canonical(dict(window=window, at_ns=7500000, next_seq=45 if heartbeat else 43,
+        dropped=0, drained=True))
+    events = [dict(main, seq=41, kind="main", at_ns=1500000)]
+    checks = [dict(main, live_ns=2100000, exited_ns=7000000)]
+    if heartbeat:
+        worker = dict(pid=1, tid=3, start_ticks=126)
+        events.extend([dict(worker, seq=42, kind="thread", at_ns=3250000),
+            dict(worker, seq=43, kind="exit", at_ns=5750000)])
+        checks.append(dict(worker, live_ns=3400000, exited_ns=6000000))
+    exit_ns = {"observer": 5250000, "target": 6250000, "oracle": 6500000}[role]
+    events.append(dict(main, seq=44 if heartbeat else 42, kind="exit", at_ns=exit_ns))
+    return dict(armed=armed, drained=drained, events=[c.canonical(dict(row, window=window)) for row in events],
+        confirmations=[c.canonical(dict(row, window=window)) for row in checks])
+
+
 def monitor(peers, frames):
-    """Synthetic per-role task feeds. No process IDs or times from the host."""
     result = {}
     for role, peer in peers.items():
-        identity = c.decode(frames[role][0])
-        main = {key: identity[key] for key in ("pid", "tid", "start_ticks")}
-        events = [dict(main, seq=0, kind="main", at_ns=1500000)]
-        heartbeat = role == "target" and peer["case_id"].startswith("P3.heartbeat.")
-        if heartbeat:
-            worker = dict(pid=1, tid=3, start_ticks=126)
-            events.extend([dict(worker, seq=1, kind="thread", at_ns=3250000),
-                dict(worker, seq=2, kind="exit", at_ns=5750000)])
-        exit_ns = {"observer": 5250000, "target": 6250000, "oracle": 6500000}[role]
-        events.append(dict(main, seq=len(events), kind="exit", at_ns=exit_ns))
+        feed = task_feed(peer, c.decode(frames[role][0]))
+        history = task_history.history(peer, **feed)
         result[role] = c.canonical({key: peer[key] for key in ("role", "invocation_sha256", "container_sha256",
-            "identity_sha256", "observation_sha256")} | {"from_ns": 1000000, "until_ns": 7500000,
-            "memory_peak": 4194304, "tasks_peak": 2 if heartbeat else 1, "task_events": events,
-            "restarts": 0, "oom_events": 0, "unexpected_tasks": 0, "policy_changes": 0, "identity_changes": 0, "lost_events": 0})
+            "identity_sha256", "observation_sha256")} | history | {"memory_peak": 4194304,
+            "tasks_peak": len(history["task_events"]) // 2, "restarts": 0, "oom_events": 0,
+            "unexpected_tasks": 0, "policy_changes": 0, "identity_changes": 0})
     return result
 
 
@@ -91,10 +106,10 @@ def rehearsal(pair, *, supervisor=None, at_cut=None, at_end=None, times=None):
     observer.finish_transport, session.close = transport, close
     frames = {role: stream.admission_frames for role, stream in pair.streams.items()}
     peers = trial_admission(snapshot, pair.preparation, context(pair.architecture), frames)
-    inventory = monitor(peers, frames)
     # Deterministic fixture times only; host scheduling is not a calibration sample.
     ticks = iter(times or FIXTURE_TICKS)
-    return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture), lambda: next(ticks), lambda: inventory)
+    return Rehearsal(pair.backend, supervisor, pair.preparation, context(pair.architecture),
+        lambda: next(ticks), lambda: monitor(peers, frames))
 
 
 class NegativeControls:

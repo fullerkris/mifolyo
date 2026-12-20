@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-
-// use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // \URL::forceScheme('https');
+        $readerLimit = function (Request $request): Limit {
+            $id = $request->session()->get('forum.user.id');
+
+            return Limit::perMinute(60)->by($id ? 'reader:'.$id : 'guest:'.$request->ip());
+        };
+        RateLimiter::for('navigators', $readerLimit);
+        RateLimiter::for('communities', $readerLimit);
     }
 }

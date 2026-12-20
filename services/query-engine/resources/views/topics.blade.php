@@ -11,6 +11,7 @@
             <p class="mf-eyebrow">Follow your curiosity</p>
             <h1>{{ $topic ? config('topics')[$topic].' discussions' : (($meta['personalized'] ?? false) ? 'Discussions for your interests' : 'Explore discussions') }}</h1>
             <p class="mf-account-intro">Conversations about real sources, with the most replies first. Open the source, weigh the evidence, and add a perspective.</p>
+            <a class="mf-text-link" href="{{ route('forum.search') }}">Search all posts, replies and tags →</a>
             @if ($meta['personalized'] ?? false)<p class="mf-account-intro">Based on {{ implode(', ', array_map(fn ($slug) => config('topics')[$slug], $meta['topics'])) }}.</p>@endif
         </div>
         <nav class="mf-topic-nav" aria-label="Discussion topics">
@@ -20,6 +21,7 @@
             @endforeach
         </nav>
         <p class="mf-discovery-note">
+            <a class="mf-text-link" href="{{ route('communities.index') }}">Browse communities</a> ·
             @if (session()->has('forum.user'))<a class="mf-text-link" href="{{ route('account.show', ['return_to' => \App\Services\ForumApi::returnTo(request()->getRequestUri())]) }}">Change your interests</a> · @endif
             <a class="mf-text-link" href="{{ route('guidelines', ['return_to' => \App\Services\ForumApi::returnTo(request()->getRequestUri())]) }}">Community guidelines</a>
         </p>
@@ -46,6 +48,7 @@
                         <h2><a class="mf-topic-thread" href="{{ route('threads.show', ['thread' => $thread['id']] + $context) }}">{{ $thread['title'] }}</a></h2>
                         <p class="mf-thread-meta"><x-forum-author :author="$thread['author'] ?? null" />@if (! empty($thread['edited_at'])) · Edited @endif · {{ $thread['comment_count'] ?? 0 }} replies</p>
                         @if (is_string($thread['body'] ?? null))<p class="mf-thread-body">{{ Str::limit($thread['body'], 240) }}</p>@endif
+                        <x-post-tags :tags="$thread['tags'] ?? []" />
                         <a class="mf-source-link mf-thread-open" href="{{ $thread['source_url'] }}" target="_blank" rel="noopener noreferrer">Read source: {{ parse_url($thread['source_url'], PHP_URL_HOST) }}</a>
                     </article>
                 @endforeach

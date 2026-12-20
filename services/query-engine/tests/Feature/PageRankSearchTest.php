@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\QuerySearchController;
+use App\Services\IndexedPages;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -47,6 +48,26 @@ class PageRankSearchTest extends TestCase
         $this->mongoDatabase = null;
 
         parent::tearDown();
+    }
+
+    public function test_private_domain_scope_limits_candidates_before_normalization_count_and_pagination(): void
+    {
+        $sites = ['https://EXAMPLE.test:8443/a', 'https://docs.example.test/b', 'http://other.test/c?query'];
+        $outside = ['https://notexample.test/', 'https://example.test.wrong.test/', 'https://wrong.test/example.test',
+            'https://example.test@wrong.test/', 'https://wrong.test/?host=example.test', 'ftp://example.test/d'];
+        $words = [];
+        foreach ([...$sites, ...$outside] as $index => $url) {
+            $words[] = ['word' => 'private', 'url' => $url, 'weight' => $index < 3 ? 3 - $index : 100];
+        }
+        $this->mongoDatabase->selectCollection('words')->insertMany($words);
+        $this->mongoDatabase->selectCollection('metadata')->insertOne($this->metadataDocument($sites[0], 'Scoped'));
+        $search = app(IndexedPages::class);
+        [$first, $total] = $search->search('Private', 1, 2, ['example.test', 'other.test']);
+        [$last] = $search->search('Private', 2, 2, ['example.test', 'other.test']);
+        $this->assertSame(3, $total);
+        $this->assertSame($sites, array_column([...$first, ...$last], '_id'));
+        $this->assertSame('Scoped', $first[0]['title']);
+        $this->assertEqualsWithDelta(.6, $first[0]['combinedScore'], 1e-12);
     }
 
     public function test_pagerank_scores_the_complete_candidate_set_before_pagination(): void

@@ -12,11 +12,13 @@ class SearchContext
             return null;
         }
         $parts = parse_url($value);
-        if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['fragment'])
-            || ! in_array($parts['path'] ?? '', $allowImages ? ['/search', '/search/exact', '/images'] : ['/search', '/search/exact'], true)) {
+        if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['fragment'])) {
             return null;
         }
         parse_str($parts['query'] ?? '', $query);
+        if (! in_array($parts['path'] ?? '', $allowImages ? ['/search', '/search/exact', '/images'] : ['/search', '/search/exact'], true)) {
+            return $allowImages ? ForumSearch::url($parts['path'] ?? '', $query) : null;
+        }
         if (! is_string($query['q'] ?? null) || ! mb_check_encoding($query['q'], 'UTF-8') || mb_strlen($query['q']) > 500) {
             return null;
         }

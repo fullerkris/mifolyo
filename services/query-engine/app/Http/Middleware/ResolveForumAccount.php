@@ -22,6 +22,7 @@ class ResolveForumAccount
                 }
                 if ($response->successful() && is_array($response->json('data')) && $response->json('data.id')) {
                     $request->session()->put('forum.user', array_intersect_key($response->json('data'), array_flip(['id', 'username', 'name'])));
+                    $request->attributes->set('unread', (int) $response->json('data.unread', 0));
                     Onboarding::receive($request, $response->json('data.onboarding'));
                 }
             } catch (HttpExceptionInterface) {

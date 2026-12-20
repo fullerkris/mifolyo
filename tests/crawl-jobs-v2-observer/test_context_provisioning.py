@@ -49,6 +49,11 @@ def identity_bytes():
     return fixture_pair()[0]
 
 
+def effective_policy():
+    required = provision.ssh_policy() | {"permituserenvironment": "no"}
+    return "".join(key + " " + value + "\n" for key, value in required.items()).encode()
+
+
 def deployment():
     anchor = fixture()[2]
     return {"version": 2, "architecture": anchor["architecture"], "anchor": anchor, "host": "127.0.0.1", "port": 2222, "service_uid": 3001, "service_gid": 3002,
@@ -272,6 +277,78 @@ class ProvisioningTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(c.Invalid):
                 provision.validate_sshd_output("".join(k + " " + v + "\n" for k, v in changed.items()).encode())
         with self.assertRaises(c.Invalid): provision.validate_sshd_output(raw + b"permittty no\n")
+
+    def test_effective_policy_accepts_separate_openssh_list_rows_and_hashes_every_byte(self):
+        # Debian OpenSSH 10 emits one row per address, host key and pattern.
+        extra = (b"listenaddress [::]:22\nlistenaddress 0.0.0.0:22\n"
+            b"hostkey /etc/ssh/ssh_host_ed25519_key\nhostkey /etc/ssh/ssh_host_rsa_key\n"
+            b"acceptenv LANG\nacceptenv LC_*\nacceptenv COLORTERM\nacceptenv NO_COLOR\n"
+            b"subsystem sftp /usr/lib/openssh/sftp-server\n")
+        for raw in (extra + effective_policy(), effective_policy() + extra):
+            self.assertEqual(provision.validate_sshd_output(raw), {"status": "PASS_POLICY_INPUT",
+                "configuration_sha256": c.sha(raw), "live_daemon_verified": False})
+
+    def test_effective_policy_needs_each_exact_restriction_once_even_among_lists(self):
+        raw = b"listenaddress [::]:22\n" + effective_policy() + b"listenaddress 0.0.0.0:22\n"
+        for row in effective_policy().splitlines(keepends=True):
+            changed = row.split(b" ", 1)[0] + b" changed\n"
+            for bad in (raw.replace(row, b""), raw + row, changed + raw, raw + changed):
+                with self.subTest(row=row), self.assertRaises(c.Invalid):
+                    provision.validate_sshd_output(bad)
+
+    def test_effective_policy_refuses_repeated_values_unknown_duplicates_and_unapproved_env(self):
+        for extra in (b"hostkey /one\nhostkey /one\n", b"listenaddress a\nlistenaddress a\n",
+                b"acceptenv LANG\nacceptenv LANG\n", b"other first\nother second\n",
+                b"acceptenv *\n", b"acceptenv LANG\nacceptenv OTHER\n", b"acceptenv LANG LC_*\n"):
+            with self.subTest(extra=extra), self.assertRaises(c.Invalid):
+                provision.validate_sshd_output(effective_policy() + extra)
+
+    def test_effective_policy_refuses_malformed_or_truncated_output(self):
+        raw = effective_policy()
+        for bad in (None, raw.decode(), b"", raw[:-1], raw + b"\n", raw + b"hostkey \n",
+                raw + b"PermitTTY yes\n", raw + b" permittty yes\n", raw + b"hostkey  /two\n",
+                raw + b"x \xff\n", raw + b"x a\0b\n", raw + b"x a\rb\n", raw + b"x a\tb\n"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(c.Invalid, "^CONTEXT_SSHD_OUTPUT$"):
+                provision.validate_sshd_output(bad)
+
+    def test_effective_policy_bound_includes_final_newline(self):
+        prefix = effective_policy() + b"hostkey /"
+        raw = prefix + b"x" * (65535 - len(prefix)) + b"\n"
+        self.assertEqual(provision.validate_sshd_output(raw)["configuration_sha256"], c.sha(raw))
+        with self.assertRaises(c.Invalid):
+            provision.validate_sshd_output(raw[:-1] + b"x\n")
+
+    def test_policy_cli_reads_private_capture_and_returns_only_a_non_live_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "effective"
+            raw = b"hostkey /private/fixture\n" + effective_policy()
+            provision.write_new(path, raw)
+            result = subprocess.run([sys.executable, "-I", "-B", provision.__file__,
+                "--check-sshd-output", str(path)], capture_output=True, timeout=5, check=True)
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(result.stdout, c.canonical({"status": "PASS_POLICY_INPUT",
+                "configuration_sha256": c.sha(raw), "live_daemon_verified": False}))
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_policy_cli_refuses_mixed_modes_unsafe_files_and_bad_policy_without_echoing_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "private-capture"
+            provision.write_new(path, effective_policy())
+            def refused(target, *args):
+                result = subprocess.run([sys.executable, "-I", "-B", provision.__file__,
+                    "--check-sshd-output", str(target), *args], capture_output=True, timeout=5)
+                self.assertEqual((result.returncode, result.stdout, result.stderr),
+                    (1, b"", b"CONTEXT_PROVISIONING_REFUSED\n"))
+            for flag in ("--check-bundle", "--output", "--identity", "--deployment"):
+                refused(path, flag, folder)
+            link = path.with_name("link")
+            link.symlink_to(path)
+            refused(link)
+            path.chmod(0o644)
+            refused(path)
+            path.chmod(0o600)
+            path.write_bytes(effective_policy() + b"forcecommand private-fixture\n")
+            refused(path)
 
     def test_credential_modes_links_and_nonregular_files_refuse(self):
         with tempfile.TemporaryDirectory() as folder:

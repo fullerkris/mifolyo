@@ -5,6 +5,7 @@ import copy
 import ipaddress
 import os
 from pathlib import Path
+import re
 import secrets
 import stat
 import struct
@@ -19,6 +20,7 @@ import runtime_context as context
 
 TRANSPORT_FILES = ("context_files.py", "context_provision.py", "context_transport.py")
 KEYGEN = "/usr/bin/ssh-keygen"
+SSHD_OUTPUT_LIMIT = 65536
 DEPLOYMENT_FIELDS = ("version", "architecture", "anchor", "host", "port", "service_uid", "service_gid", "ssh_host_key", "ssh_client_key", "ssh_client_sha256", "host_python_sha256")
 
 
@@ -98,18 +100,28 @@ def sshd_fragment():
 
 def validate_sshd_output(raw):
     """Validate an operator-collected sshd -T result; this does not attest a live daemon."""
-    require(type(raw) is bytes and 0 < len(raw) <= 65536, "CONTEXT_SSHD_OUTPUT")
+    require(type(raw) is bytes and len(raw) <= SSHD_OUTPUT_LIMIT and raw.endswith(b"\n"), "CONTEXT_SSHD_OUTPUT")
     try:
-        rows = {}
-        for line in raw.decode("ascii").splitlines():
-            key, value = line.split(" ", 1)
-            require(key not in rows, "CONTEXT_SSHD_DUPLICATE")
-            rows[key] = value
-    except (UnicodeError, ValueError):
+        lines = raw[:-1].decode("ascii").split("\n")
+    except UnicodeDecodeError:
         raise Invalid("CONTEXT_SSHD_OUTPUT") from None
-    for key, value in ssh_policy().items():
-        require(rows.get(key) == value, "CONTEXT_SSHD_POLICY")
-    require(rows.get("permituserenvironment") == "no", "CONTEXT_SSHD_POLICY")
+    wanted = ssh_policy() | {"permituserenvironment": "no"}
+    rows = {}
+    for line in lines:
+        match = re.fullmatch(r"([a-z][a-z0-9]*) ([!-~][ -~]*)", line)
+        require(match, "CONTEXT_SSHD_OUTPUT")
+        key, value = match.groups()
+        # OpenSSH emits separate rows for both address families, host keys
+        # and each AcceptEnv pattern. Never pick a winner for a scalar.
+        if key == "acceptenv":
+            require(value in ("LANG", "LC_*", "COLORTERM", "NO_COLOR"), "CONTEXT_SSHD_POLICY")
+        values = rows.setdefault(key, set())
+        if values:
+            require(key not in wanted and key in ("listenaddress", "hostkey", "acceptenv") and
+                value not in values, "CONTEXT_SSHD_DUPLICATE")
+        values.add(value)
+    for key, value in wanted.items():
+        require(rows.get(key) == {value}, "CONTEXT_SSHD_POLICY")
     return {"status": "PASS_POLICY_INPUT", "configuration_sha256": sha(raw), "live_daemon_verified": False}
 
 
@@ -208,25 +220,34 @@ def create_bundle(destination, deployment, ssh_identity, *, key=None):
     return record
 
 
+def read_private(path, limit):
+    uid = os.geteuid()
+    fd = files.directory(path.parent, uid, 0o700)
+    try: return files.read_at(fd, path.name, uid, (0o600,), limit)
+    finally: os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--deployment", type=Path)
     parser.add_argument("--identity", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check-bundle", type=Path)
+    parser.add_argument("--check-sshd-output", type=Path, help="Check a private capture of sshd -T -C output offline")
     args = parser.parse_args()
     try:
-        if args.check_bundle is not None:
+        if args.check_bundle is not None or args.check_sshd_output is not None:
             require(args.deployment is args.identity is args.output is None, "CONTEXT_ARGUMENTS")
-            print(canonical(verify_bundle(args.check_bundle)).decode(), end="")
+            require(args.check_bundle is None or args.check_sshd_output is None, "CONTEXT_ARGUMENTS")
+            if args.check_sshd_output is not None:
+                receipt = validate_sshd_output(read_private(args.check_sshd_output, SSHD_OUTPUT_LIMIT))
+            else:
+                receipt = verify_bundle(args.check_bundle)
+            print(canonical(receipt).decode(), end="")
             return 0
         require(all(path is not None for path in (args.deployment, args.identity, args.output)), "CONTEXT_ARGUMENTS")
-        values = []
-        for path, limit in ((args.deployment, 4096), (args.identity, 16384)):
-            fd = files.directory(path.parent, os.geteuid(), 0o700)
-            try: values.append(files.read_at(fd, path.name, os.geteuid(), (0o600,), limit))
-            finally: os.close(fd)
-        record = create_bundle(args.output, decode(values[0], 4096), values[1])
+        deployment = decode(read_private(args.deployment, 4096), 4096)
+        record = create_bundle(args.output, deployment, read_private(args.identity, 16384))
         print(canonical({key: record[key] for key in ("deployment_sha256", "runtime_context_source", "runtime_context_transport", "installation_performed")}).decode(), end="")
         return 0
     except Exception:

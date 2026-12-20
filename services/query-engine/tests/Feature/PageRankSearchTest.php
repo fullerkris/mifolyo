@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\QuerySearchController;
+use App\Services\IndexedPages;
+use App\Services\ResearchGraph;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -47,6 +49,40 @@ class PageRankSearchTest extends TestCase
         $this->mongoDatabase = null;
 
         parent::tearDown();
+    }
+
+    public function test_indexed_map_edges_are_distinct_from_user_connections_and_only_join_saved_pages(): void
+    {
+        $this->mongoDatabase->selectCollection('outlinks')->insertOne([
+            '_id' => 'https://example.test/a', 'links' => ['https://example.test/b', 'https://example.test/b#section', 'https://example.test/other'],
+        ]);
+        $graph = ResearchGraph::present(['nodes' => [
+            'source:1' => ['source_id' => 1, 'page' => 1, 'url' => 'https://example.test/a#start', 'label' => 'First'],
+            'source:2' => ['source_id' => 2, 'page' => 1, 'url' => 'https://example.test/b', 'label' => 'Second'],
+        ], 'links' => [['id' => 7, 'origin' => 'source:1', 'target' => 'source:2', 'relation' => 'contradicts']]], null);
+        $this->assertSame(['contradicts', 'indexed'], array_column($graph['links'], 'relation'));
+        $this->assertSame(['source:2', 'source:2'], array_column($graph['links'], 'target'));
+        $this->assertArrayNotHasKey('id', $graph['links'][1]);
+    }
+
+    public function test_private_domain_scope_limits_candidates_before_normalization_count_and_pagination(): void
+    {
+        $sites = ['https://EXAMPLE.test:8443/a', 'https://docs.example.test/b', 'http://other.test/c?query'];
+        $outside = ['https://notexample.test/', 'https://example.test.wrong.test/', 'https://wrong.test/example.test',
+            'https://example.test@wrong.test/', 'https://wrong.test/?host=example.test', 'ftp://example.test/d'];
+        $words = [];
+        foreach ([...$sites, ...$outside] as $index => $url) {
+            $words[] = ['word' => 'private', 'url' => $url, 'weight' => $index < 3 ? 3 - $index : 100];
+        }
+        $this->mongoDatabase->selectCollection('words')->insertMany($words);
+        $this->mongoDatabase->selectCollection('metadata')->insertOne($this->metadataDocument($sites[0], 'Scoped'));
+        $search = app(IndexedPages::class);
+        [$first, $total] = $search->search('Private', 1, 2, ['example.test', 'other.test']);
+        [$last] = $search->search('Private', 2, 2, ['example.test', 'other.test']);
+        $this->assertSame(3, $total);
+        $this->assertSame($sites, array_column([...$first, ...$last], '_id'));
+        $this->assertSame('Scoped', $first[0]['title']);
+        $this->assertEqualsWithDelta(.6, $first[0]['combinedScore'], 1e-12);
     }
 
     public function test_pagerank_scores_the_complete_candidate_set_before_pagination(): void

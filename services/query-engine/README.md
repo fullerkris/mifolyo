@@ -36,22 +36,116 @@ The current UI uses Laravel's existing search pipeline and forum proxy:
 - `/discussions?url=...&title=...` — source-linked discussion browsing. Desktop
   result links enhance to a modal side panel; mobile and non-JavaScript links
   navigate to the full page. Loading discussions requires JavaScript.
+- `/communities` and `/spheres/{slug}` — discover boards by sphere, find joined
+  communities, accept or decline private invitations and see creation progress.
+  The [Forum API](../forum-engine/README.md#community-foundations) enforces
+  the provisional 30-active-day rule and all membership and moderation roles.
+- `/communities/{slug}` — join or leave, browse Latest, Popular and Top posts,
+  **Write an original post** or **Start a source discussion**. Owners can edit
+  the welcome, rules and links, manage roles and sphere placements, and start a
+  public sub-sphere. From web results choose **Discuss → Start a thread** and
+  a topic or **Another community** and its short name. Only source discussions
+  affect the web result count. Both formats support replies, votes, author
+  editing and deletion, reporting and up to eight space- or comma-separated tags.
+- `/forum` and `/tags/{tag}` — choose **Forum** on results or enter `#weather`
+  on the home page. Search titles, text and replies, combine words with exact
+  tags and filter by sphere, community, time and sort order. Follow a tag and
+  open **Following** for accessible posts from any community using those tags.
+  The [Forum API](../forum-engine/README.md#publishing-and-discovery) applies
+  visibility rules to results, counts and popular tags. Following is private.
+- `/moderation` — use **Report discussion**, **Report comment** or **Report
+  community** to flag an incorrect sphere placement. Owners and moderators
+  review open reports with context and current post tags, dismiss, lock or
+  remove eligible targets, and see reviewed reports and action history. If an
+  author edits the text or tags, reload the queue before deciding. Report
+  details and review notes are submitted by POST. Community and moderation
+  forms work without JavaScript.
+- `/navigators` — signed-in readers can create and switch private research
+  workspaces. The Forum service stores one copy of a source per workspace.
+  Run its [migrations](../forum-engine/README.md#private-research-navigators) first.
+  - **Save to Navigator** on a result lets you pick a workspace, reuse or type a
+    collection label, set a review status and add a private note. Select text from
+    the indexed excerpt or paste a passage to save a dated highlight.
+  - **Add annotation** keeps quotes, personal interpretations and open questions
+    together. Mark questions resolved as you work. Filter sources by collection,
+    status or search scope; a blank query applies just the selected filters.
+  - **Save search** remembers the current filters and scope. Rerun, rename or
+    remove searches under **Saved searches**. Private searches and pagination
+    use POST. Opening a saved web, exact web or image search explicitly runs
+    that public query again from the first page.
+  - To search beyond this library, choose **Indexed web**, **Communities** or
+    **Research + forum + web** and open **Limit sites or communities**. Enter
+    up to eight domains (including their subdomains) or community short names
+    per list. Blank means unrestricted within the selected scope. Indexed web
+    and combined searches require a query. Domain limits
+    run before MongoDB counts, ranking and pagination. Private searches bypass
+    public search logging. Combined results link back to matching saved
+    sources across pages, with the original reading URLs and notes intact.
+  - **View discussions** sends only the source URL. **Save discussion** on a
+    thread bookmarks it privately and checks current access on each visit.
+    Saving a source, discussion or search alone never turns on alerts.
+  - **Switch Navigator** changes the active workspace. During that sign-in,
+    **Navigators** returns to its dashboard and save forms preselect it.
+    You can change the destination before submitting.
+  - **Dashboard** opens the active Navigator's editable template. Choose
+    **Customize** to move, order or hide widgets, select pins, spheres,
+    followed and muted tags, and set the default feed and suggestion level.
+    **Following** matches any of this Navigator's interests. **Latest** and
+    **Trending** browse accessible posts. Pin a board to write a post here.
+    **Saved & search** opens the original library. Template changes only
+    replace the widget arrangement. All controls work without JavaScript.
+  - `/communities/{slug}/calendar` — owners create, edit and cancel events
+    in UTC. Add one event or the entire schedule to a Navigator; check the
+    separate box for alerts. **Calendar** filters upcoming or past events
+    by community. Overlapping selections share the latest event.
+  - **Watches** lists URL and calendar activity. Watch a URL directly, from
+    a saved page or by checking the optional box when saving. Participation
+    watches add URLs from linked conversations you start or reply to anywhere
+    after enabling the setting in a Navigator. Stopping a watch blocks
+    future automatic additions for that URL until you explicitly watch it
+    again. Manage watches separately from saved content.
+- `/inbox` — opt into direct replies, read activity and mark individual
+  updates read or unread. An update shared by several Navigators appears
+  once here. See [Forum ownership and delivery rules](../forum-engine/README.md#personalized-dashboards-calendars-and-in-app-activity).
 
 Light/dark preference is stored in `mifolyo-theme`, with the system preference
-as the initial default. Search forms and pagination use regular GET navigation,
+as the initial default. Web search and pagination use regular GET navigation,
 so query text and page state survive refresh and browser history. Source text is
 escaped, and result actions require an HTTP(S) URL. Discussion fetches support
-sorting, pagination, timeout/retry and stale-response cancellation. The existing
-beta thread-creation form accepts a forum token for that submission; it does not
-persist the token in browser storage. Account UI and individual comment journeys
-are subsequent product work.
+sorting, pagination, timeout/retry and stale-response cancellation. The signed-in
+UI uses the encrypted forum token in the server-side session for both discussions
+and private research.
 
 The design lives in `resources/css/search-ui.css`, shared Blade components and
-`resources/js/{search-ui,thread-browser}.js`; the mark comes from the existing
+`resources/js/{search-ui,thread-browser,navigator}.js`; the mark comes from the existing
 MiFolyo prototype. Every displayed result and discussion comes from the configured
 services. Set `MONGODB_URI` / `MONGODB_DATABASE` to the intended local index and
 `FORUM_API_BASE_URL` to the forum service before running the application. The UI
 can be developed against an existing index independently of the crawler runtime.
+
+#### Advanced research
+
+Each Navigator has three additional destinations. Selections, filters,
+research links and sharing confirmations use request bodies. The Forum
+service checks [workspace ownership and library access](../forum-engine/README.md#advanced-research-and-shared-libraries).
+
+- **Citations** — review the title separately from your saved heading. Enter
+  authors as `Family, Given; Organization`, check DOI/ISBN suggestions and
+  leave unknown fields blank. Filter by collection, select reviewed sources
+  and preview APA, MLA or Chicago drafts for web references. Download up to
+  500 references as Markdown for Obsidian, text, BibTeX or RIS for Zotero.
+  Markdown, BibTeX and RIS retain the original reading URL even with a DOI.
+- **Research map** — connect sources, notes, highlights, interpretations,
+  questions and visible discussion bookmarks. Explore incoming and outgoing
+  connections or use the list. The web index adds separately labelled
+  `outlinks` between saved pages. Your own links also work without MongoDB.
+- **Sharing** — select up to 100 reviewed citations, choose an audience and
+  check the exact fields and URLs before confirming. Only these snapshots
+  are shared. Changes to private work do not update a library. Use
+  `/libraries` to accept invitations, suggest or review contributions and
+  copy a public collection into an independent private Navigator. Community
+  libraries also appear under Resources for current members. Copying a
+  library leaves watches and alerts off.
 
 #### Verification
 
@@ -83,7 +177,19 @@ and failure traces are written to ignored `test-results/`.
 
 For validation with the actual search and forum services, use the dedicated
 [local staging stack](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FDocumentation%2FSearch%20UI%20Local%20Staging) and
-`npm run test:staging`.
+`npm run test:staging`. Use `npm run test:staging -- navigator.spec.js` for
+desktop and mobile journeys covering workspace isolation, saved queries,
+highlights, review filters, question resolution and discussion bookmarks.
+Use `npm run test:staging -- communities.spec.js` for creation, multiple
+placements, moderation and private membership on desktop and mobile. Run the
+staging Forum seed after migration so the controlled staging reader is eligible.
+Use `npm run test:staging -- publishing.spec.js contributions.spec.js communities.spec.js navigator.spec.js`
+for publishing, discovery, author controls, private membership and combined
+search, including desktop, 320 px mobile and JavaScript-disabled journeys.
+Run `npm run test:staging -- dashboard.spec.js` for dashboard persistence,
+watch and reply delivery, and HTML-only event editing and cancellation.
+Run `npm run test:staging -- research.spec.js` for citation downloads, map
+navigation, public copies, invitation revocation and community suggestions.
 
 ### Using Docker
 

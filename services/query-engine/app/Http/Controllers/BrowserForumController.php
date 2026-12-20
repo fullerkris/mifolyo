@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ForumApi;
+use App\Support\PostTags;
 use App\Support\SearchContext;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,13 +43,24 @@ class BrowserForumController extends Controller
 
     public function create(Request $request, ForumApi $forum)
     {
+        $actor = $request->session()->get('forum.user.id') ?? $request->attributes->get('expired_forum_actor');
+        if ($request->has('user_id') && filter_var($request->input('user_id'), FILTER_VALIDATE_INT) !== $actor) {
+            return response()->json(['message' => 'Your account changed. Reload the discussion before posting.'], 409);
+        }
         $input = $request->validate([
             'title' => ['required', 'string', 'max:300'],
             'body' => ['nullable', 'string', 'max:50000'],
+            'tags' => PostTags::rules(),
             'source_url' => ['required', 'url:http,https', 'max:2048'],
-            'community_slug' => ['sometimes', 'required', 'string', Rule::in(array_keys(config('topics')))],
+            'community_slug' => ['sometimes', 'required', 'string', Rule::in([...array_keys(config('topics')), 'custom'])],
+            'board' => ['exclude_unless:community_slug,custom', 'required', 'string', 'regex:/\A[a-z0-9_-]{1,140}\z/'],
         ]);
-        $request->session()->put('forum_thread_draft', $input);
+        $request->session()->put('forum_thread_draft', $input + ['actor' => $actor]);
+        $input['tags'] = PostTags::parse($input['tags'] ?? null);
+        if (isset($input['board'])) {
+            $input['community_slug'] = $input['board'];
+            unset($input['board']);
+        }
         $context = SearchContext::parameters($request);
         $back = route('discussions', ['url' => $input['source_url']] + $context, false);
         if (! $request->session()->has('forum.user')) {
@@ -73,8 +85,11 @@ class BrowserForumController extends Controller
                 ->with('notice', 'Please sign in again to create your thread. Your draft is saved.');
         }
         $status = in_array($response->status(), [401, 403, 422, 429], true) ? $response->status() : 503;
-        $message = $status === 503 ? 'Could not confirm whether your thread was created. Refresh the discussions before trying again.'
-            : ($response->json('message') ?: 'Could not create the thread.');
+        $message = match (true) {
+            $status === 503 => 'Could not confirm whether your thread was created. Refresh the discussions before trying again.',
+            $status === 403 || ($status === 422 && $response->json('errors.community_slug')) => 'Choose an available community where you can post.',
+            default => $response->json('message') ?: 'Could not create the thread.',
+        };
 
         return $request->expectsJson() ? response()->json(['message' => $message], $status) : redirect($back)->withErrors(['thread' => $message]);
     }

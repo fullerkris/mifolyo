@@ -10,6 +10,7 @@
                 <p class="mf-muted">{{ number_format($total) }} {{ $total == 1 ? 'result' : 'results' }} · Page {{ $page }}</p>
             @endif
         </div>
+        <x-save-search :query="$originalQuery ?? $query" :scope="request()->routeIs('search.exact') ? 'exact' : 'web'" />
         @if ($suggestions)
             <p class="mf-spelling">Showing results for <strong>{{ $query }}</strong>. Search for <a href="{{ route('search.exact', ['q' => $originalQuery]) }}">{{ $originalQuery }}</a> instead.</p>
         @endif

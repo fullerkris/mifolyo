@@ -227,7 +227,8 @@ variables.env
 .vscode
 certbot
 
-# Primary prose lives in Obsidian; docs/ retains machine-readable evidence.
+# Project notes and evidence live in Obsidian. Keep the migration ledgers in Git.
+/docs/evidence/
 /docs/**/*.md
 /docs/**/*.markdown
 /docs/**/*.mdown

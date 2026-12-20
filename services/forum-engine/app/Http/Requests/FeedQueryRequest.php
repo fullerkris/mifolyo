@@ -17,6 +17,8 @@ class FeedQueryRequest extends FormRequest
         return [
             'sort' => ['sometimes', Rule::in(['hot', 'new', 'top'])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'spheres' => ['sometimes', 'array', 'list', 'min:1', 'max:20'],
+            'spheres.*' => ['required', 'string', 'max:140'],
         ];
     }
 }

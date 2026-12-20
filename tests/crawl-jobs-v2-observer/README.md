@@ -509,7 +509,7 @@ The closed deployment object contains:
   `anchor` with the same architecture;
 - a canonical numeric IPv4/IPv6 `host` and integer `port` (no DNS names/options);
 - dedicated `service_uid` / `service_gid`, neither root nor actor UID/GID 999;
-- exactly one out-of-band verified `ssh-ed25519` host key and client public key,
+- distinct, out-of-band verified `ssh-ed25519` host and client public keys,
   each in `ssh-ed25519 BASE64` form without comments/options;
 - reviewed `ssh_client_sha256` for controller `/usr/bin/ssh` and
   `host_python_sha256` for the host's forced-command interpreter.
@@ -527,6 +527,14 @@ python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
 python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
   --check-bundle /absolute/private/new-context-bundle
 ```
+
+Before creating the directory, when checking the bundle and when loading the
+controller credentials, the local OpenSSH `ssh-keygen -y` command reads the
+validated private bytes through a pipe. Its public key must match the pinned
+client key. The check discards the comment and refuses an encrypted, malformed
+or mismatched identity. It needs a local user with a passwd entry, `/dev/stdin`
+and the system `/usr/bin/ssh-keygen` (part of `openssh-client` on Debian).
+It does not contact the server, authenticate the host or approve the deployment.
 
 The generator creates separate `host/` and `controller/` payloads. It generates
 a fresh 32-byte HMAC key unless one is supplied to the Python API, and places
@@ -555,9 +563,8 @@ On the independently identified test host, the operator must:
    `/etc/ssh/sshd_config.d/obs1-context.conf`, with its `Match User obs1-context`
    restrictions. Confirm the server includes that directory and validates with
    `sshd -t`; collect the effective `sshd -T -C ...` configuration for this user
-   and actual client address. `validate_sshd_output()` checks the required policy
-   and global `permituserenvironment no`; validating supplied text alone is not
-   proof that the live daemon loaded it. Reload belongs to the operator's change.
+   and actual client address. Check that capture as described below. Reload
+   belongs to the operator's change.
 5. Verify collector placement and permissions without adding capabilities,
    changing Yama/LSM policy, mounting securityfs, or joining host namespaces.
    Missing observations remain a refusal.
@@ -568,6 +575,30 @@ requires original command `obs1-context-v1`, the admitted service identity,
 matching service/anchor architecture, exact root-owned code inventory and
 architecture-checked interpreter digest. It then delegates to
 the bounded signed context worker. It does not offer a shell or caller pathname.
+
+#### Check an effective SSH configuration offline
+
+Keep the complete `sshd -T -C` stdout in a private file (0600, single link)
+inside an owned 0700 directory. Use a successful capture for the intended
+account and address, with stderr separate. Preserve the original bytes,
+including the final newline. From the repository root, with `capture` set to
+the file path, run:
+
+```sh
+python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
+  --check-sshd-output "$capture"
+```
+
+The checker reads at most 65,536 bytes. Each required setting, including
+`permituserenvironment no`, must occur exactly once. OpenSSH may print separate
+`listenaddress`, `hostkey` and `acceptenv` rows. Only distinct entries may
+repeat; accepted environment patterns are limited to `LANG`, `LC_*`,
+`COLORTERM` and `NO_COLOR`. Other repeated keys, malformed rows and changed
+restrictions fail closed. Keep the capture private; the receipt contains the
+SHA-256 of the entire input, `PASS_POLICY_INPUT` and a false
+`live_daemon_verified` flag. It cannot establish where the text came from, which keys are installed,
+whether the daemon loaded it, or whether a session authenticated. The checker
+never starts or reloads a server.
 
 #### Controller preflight
 

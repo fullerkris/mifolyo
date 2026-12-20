@@ -27,6 +27,13 @@
         </header>
         <x-navigator-tabs :id="$id" :tab="$tab" />
         @switch($tab)
+            @case('citations')
+            @case('sharing')
+                @include('components.research-references')
+                @break
+            @case('map')
+                @include('components.research-map')
+                @break
             @case('customize')
                 @include('components.dashboard-settings')
                 @break

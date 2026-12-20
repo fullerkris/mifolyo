@@ -63,7 +63,7 @@ class ForumApi
         if (is_string($path) && preg_match('~\A/(?:communities(?:/[a-z0-9_-]+)?|spheres/[a-z0-9_-]+|moderation)(?:\?(?:mine=1|sort=(?:new|top|hot)|view=(?:open|resolved|dismissed|history)|page=[1-9][0-9]*)(?:&page=[1-9][0-9]*)?)?\z~', $path)) {
             return $path;
         }
-        if (is_string($path) && preg_match('~\A/(?:inbox|navigators(?:/[1-9][0-9]*(?:/(?:dashboard|customize|calendar|watches))?)?|communities/[a-z0-9_-]+/calendar(?:\?event=[1-9][0-9]*)?)\z~', $path)) {
+        if (is_string($path) && preg_match('~\A/(?:inbox|libraries(?:/[1-9][0-9]*)?|navigators(?:/[1-9][0-9]*(?:/(?:dashboard|customize|calendar|watches|citations|map|sharing))?)?|communities/[a-z0-9_-]+/calendar(?:\?event=[1-9][0-9]*)?)\z~', $path)) {
             return $path;
         }
         if (is_string($path) && str_ends_with($path, '#mf-return')) {

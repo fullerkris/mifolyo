@@ -52,6 +52,7 @@
         <a href="{{ route('home') }}#about">About MiFolyo</a>
         <a href="{{ route('topics') }}">Explore discussions</a>
         <a href="{{ route('communities.index') }}">Communities</a>
+        <a href="{{ route('libraries.index') }}">Research libraries</a>
         <a href="{{ route('guidelines', ['return_to' => $readingReturn]) }}">Community guidelines</a>
         <span>Search-first. Community-powered.</span>
     </footer>

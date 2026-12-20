@@ -3,15 +3,16 @@
 The caller must supply trusted, separately captured source cursors and exit
 observations. This module has no kernel, transport or admission authority.
 """
-from contracts import LIMITS, canonical, clock_ns, decode, digest, exact, integer, require, sha
+from contracts import LIMITS, TRIALS, canonical, clock_ns, decode, digest, exact, integer, require, sha
 
 
 def scope(peer):
     # These fields are known before launch. The controller subsequently checks
     # the main task against the original IDENTITY frame, including start ticks.
     require(peer["role"] in ("target", "observer", "oracle"), "TASK_ROLE")
-    return sha(canonical({"role": peer["role"], **{k: digest(peer[k]) for k in
-        ("invocation_sha256", "container_sha256", "context_sha256")}}))
+    require(peer["case_id"] in TRIALS and not peer["case_id"].startswith("N."), "TASK_CASE")
+    return sha(canonical({"role": peer["role"], "case_id": peer["case_id"], **{k: digest(peer[k]) for k in
+        ("invocation_sha256", "container_sha256", "context_sha256", "preparation_sha256")}}))
 
 
 def _record(raw, fields):
@@ -36,7 +37,10 @@ def history(peer, *, armed, events, drained, confirmations):
     require(first["scope"] == scope(peer), "TASK_SCOPE")
     digest(first["epoch"])
     window = sha(armed)
-    last = _record(drained, ("window", "at_ns", "next_seq", "dropped", "drained"))
+    last = _record(drained, ("window", "epoch", "at_ns", "next_seq", "dropped", "drained"))
+    # The producer must report its current generation at the barrier. Echoing
+    # a window identifier by itself cannot detect a reset of both counters.
+    require(last["epoch"] == first["epoch"], "TASK_SOURCE_RESET")
     require(last["window"] == window and last["drained"] is True, "TASK_BARRIER")
     begin = clock_ns(first["at_ns"], 1)
     end = clock_ns(last["at_ns"], begin)
@@ -49,7 +53,7 @@ def history(peer, *, armed, events, drained, confirmations):
     require(type(confirmations) is list and len(confirmations) == count // 2, "TASK_EXIT_COUNT")
 
     normalized, live, closed = [], {}, {}
-    previous = begin
+    previous = begin + 1
     for i, (raw, kind) in enumerate(zip(events, kinds)):
         row = _record(raw, ("window", "seq", "kind", "at_ns", "pid", "tid", "start_ticks"))
         require(row["window"] == window and row["kind"] == kind, "TASK_SOURCE")

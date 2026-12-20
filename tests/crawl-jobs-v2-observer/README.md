@@ -788,9 +788,10 @@ and exit before observed completion. A child process, two successive workers
 with the same peak, or a substituted exit generation invalidates the case.
 
 Before creating that frame, `task_history.py` checks a private, dedicated
-stream for each simulated role. The opening cursor binds an invocation,
-container, role, clock context and source generation. A separate closing
-cursor records the producer position after draining. An advanced drop counter,
+stream for each simulated role. The opening cursor precedes the first creation
+and binds the preparation, invocation, case, container, role, clock context and
+source generation. A separate closing cursor records the producer position
+and generation after draining. A changed generation or drop counter,
 missing drain confirmation, duplicate, gap or mismatch with the producer count
 invalidates the interval before any event is renumbered. Each task also needs
 a matching live observation and exit confirmation. These corroborate known

@@ -67,9 +67,11 @@ class TaskHistoryTests(unittest.TestCase):
             self.reject(drained=edit(seal, **{key: value}))
 
     def test_other_generation_container_clock_or_source_cannot_supply_records(self):
-        for key in ("invocation_sha256", "container_sha256", "context_sha256"):
+        for key in ("invocation_sha256", "container_sha256", "context_sha256", "preparation_sha256"):
             with self.assertRaisesRegex(c.Invalid, "TASK_SCOPE"):
                 task_history.history(self.peer | {key: c.sha(b"other")}, **self.data)
+        with self.assertRaisesRegex(c.Invalid, "TASK_SCOPE"):
+            task_history.history(self.peer | {"case_id": "P3.heartbeat.2"}, **self.data)
         self.reject(armed=edit(self.data["armed"], epoch=c.sha(b"new source")))
         _, other = feed(role="observer")
         for key in ("armed", "drained", "events", "confirmations"):
@@ -77,6 +79,18 @@ class TaskHistoryTests(unittest.TestCase):
         for key in ("events", "confirmations"):
             rows = self.data[key]
             self.reject(**{key: [edit(rows[0], window=c.sha(b"reader")), *rows[1:]]})
+
+    def test_barrier_rechecks_producer_generation_even_if_counters_match(self):
+        seal = edit(self.data["drained"], epoch=c.sha(b"restarted"))
+        with self.assertRaisesRegex(c.Invalid, "TASK_SOURCE_RESET"):
+            task_history.history(self.peer, **(self.data | {"drained": seal}))
+        # An earlier loss outside this window is harmless. A reset is not.
+        armed = edit(self.data["armed"], dropped=19)
+        window = c.sha(armed)
+        stream = {key: [edit(row, window=window) for row in self.data[key]] for key in ("events", "confirmations")}
+        seal = edit(self.data["drained"], window=window, dropped=19)
+        self.assertEqual(task_history.history(self.peer, armed=armed, drained=seal, **stream)["lost_events"], 0)
+        self.reject(armed=armed, drained=edit(seal, dropped=0), **stream)
 
     def test_exit_observations_cannot_replace_source_events(self):
         main, worker = self.data["confirmations"]
@@ -93,6 +107,7 @@ class TaskHistoryTests(unittest.TestCase):
                 dict(at_ns=999999), dict(at_ns=5750001), dict(seq=True), dict(tid=4194305)):
             self.reject(events=[first, edit(born, **change), gone, last])
         self.reject(events=[first, born, edit(gone, start_ticks=127), last])
+        self.reject(events=[edit(first, at_ns=1000000), born, gone, last])
         self.reject(events=[first, born, edit(gone, tid=1, start_ticks=124), edit(last, tid=3, start_ticks=126)])
         self.reject(events=[first, edit(born, tid=2), edit(gone, tid=2), last])
 

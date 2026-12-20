@@ -27,10 +27,11 @@ def task_feed(peer, identity):
     role = peer["role"]
     heartbeat = role == "target" and peer["case_id"].startswith("P3.heartbeat.")
     main = {key: identity[key] for key in ("pid", "tid", "start_ticks")}
-    armed = c.canonical(dict(scope=task_history.scope(peer), epoch=c.sha(b"fixture-" + role.encode()),
+    epoch = c.sha(b"fixture-" + role.encode())
+    armed = c.canonical(dict(scope=task_history.scope(peer), epoch=epoch,
         at_ns=1000000, next_seq=41, dropped=0))
     window = c.sha(armed)
-    drained = c.canonical(dict(window=window, at_ns=7500000, next_seq=45 if heartbeat else 43,
+    drained = c.canonical(dict(window=window, epoch=epoch, at_ns=7500000, next_seq=45 if heartbeat else 43,
         dropped=0, drained=True))
     events = [dict(main, seq=41, kind="main", at_ns=1500000)]
     checks = [dict(main, live_ns=2100000, exited_ns=7000000)]

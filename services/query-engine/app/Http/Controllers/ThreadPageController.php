@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\ForumApi;
+use App\Support\PostTags;
 use App\Support\SearchContext;
+use App\Support\SourceUrl;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -12,7 +14,8 @@ class ThreadPageController extends Controller
     public function show(Request $request, int $thread, ForumApi $forum)
     {
         $post = $forum->data($forum->call($request, 'get', '/api/posts/'.$thread));
-        abort_unless(isset($post['id'], $post['title']), 503);
+        abort_unless(($post['id'] ?? null) === $thread && is_string($post['title'] ?? null)
+            && empty($post['is_removed']) && PostTags::valid($post['tags'] ?? []), 503);
         $commentsUnavailable = false;
         try {
             $comments = $forum->data($forum->call($request, 'get', '/api/posts/'.$thread.'/comments'));
@@ -43,10 +46,8 @@ class ThreadPageController extends Controller
         };
         $find($comments);
         $replyUnavailable = $replyTo !== null && $reply === null;
-        $sourceUrl = $post['source_url'] ?? $post['url'] ?? '';
-        if (! is_string($sourceUrl) || ! filter_var($sourceUrl, FILTER_VALIDATE_URL) || ! in_array(strtolower(parse_url($sourceUrl, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)) {
-            $sourceUrl = '';
-        }
+        $sourceUrl = ($post['content_type'] ?? null) === 'text' ? ''
+            : (SourceUrl::http($post['reading_url'] ?? null) ?? SourceUrl::http($post['source_url'] ?? $post['url'] ?? null) ?? '');
 
         return response()->view('thread', compact('post', 'comments', 'commentsUnavailable', 'missingComment', 'reply', 'replyUnavailable', 'draft', 'sourceUrl'))
             ->header('Cache-Control', 'private, no-store');

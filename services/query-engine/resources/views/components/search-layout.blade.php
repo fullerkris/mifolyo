@@ -1,4 +1,4 @@
-@props(['title' => 'MiFolyo', 'query' => '', 'home' => false, 'searchMode' => 'web'])
+@props(['title' => 'MiFolyo', 'query' => '', 'home' => false, 'searchMode' => 'web', 'searchFilters' => []])
 @php($readingReturn = \App\Services\ForumApi::returnTo(request()->routeIs('account.show', 'guidelines') ? request()->query('return_to') : request()->getRequestUri()))
 <!DOCTYPE html>
 <html lang="en">
@@ -26,10 +26,14 @@
             <img src="/mifolyo-mark.svg" width="100" height="32" alt=""><span>MiFolyo</span>
         </a>
         @unless ($home)
-            <x-search-form :query="$query" :mode="$searchMode" />
+            <x-search-form :query="$query" :mode="$searchMode" :filters="$searchFilters" />
         @endunless
         <nav class="mf-header-actions" aria-label="Main navigation">
             @if (session()->has('forum.user'))
+                <a class="mf-nav-link" href="{{ route('navigators.index') }}" @if (request()->routeIs('navigators.*')) aria-current="page" @endif><x-search-icon name="bookmark" /> Navigators</a>
+                <a class="mf-nav-link mf-inbox-link" href="{{ route('inbox.index') }}" @if (request()->routeIs('inbox.*')) aria-current="page" @endif>
+                    Inbox @if ($unread = request()->attributes->get('unread'))<span>{{ $unread > 99 ? '99+' : $unread }}<span class="mf-sr-only"> unread</span></span>@endif
+                </a>
                 <a class="mf-account-name" aria-label="Your account" href="{{ route('account.show', ['return_to' => $readingReturn]) }}">{{ session('forum.user.username') }}</a>
                 <form method="POST" action="{{ route('account.sign-out') }}">@csrf<button class="mf-text-link" type="submit">Sign out</button></form>
             @else
@@ -47,6 +51,7 @@
         <span>Made for curious people.</span>
         <a href="{{ route('home') }}#about">About MiFolyo</a>
         <a href="{{ route('topics') }}">Explore discussions</a>
+        <a href="{{ route('communities.index') }}">Communities</a>
         <a href="{{ route('guidelines', ['return_to' => $readingReturn]) }}">Community guidelines</a>
         <span>Search-first. Community-powered.</span>
     </footer>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureApiTokenIsFresh;
+use App\Http\Middleware\RecordCommunityActivity;
 use App\Http\Middleware\RequestContextMiddleware;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.token.fresh' => EnsureApiTokenIsFresh::class,
         ]);
 
-        $middleware->appendToGroup('api', RequestContextMiddleware::class);
+        $middleware->appendToGroup('api', [RequestContextMiddleware::class, RecordCommunityActivity::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (AuthenticationException $exception, Request $request) {

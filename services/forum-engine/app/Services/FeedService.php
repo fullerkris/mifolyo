@@ -10,40 +10,29 @@ use Illuminate\Database\Eloquent\Builder;
 
 class FeedService
 {
-    public function homeFeed(?User $user, string $sort, int $perPage): LengthAwarePaginator
+    public function homeFeed(?User $user, string $sort, int $perPage, array $spheres = []): LengthAwarePaginator
     {
-        $query = Post::query()
-            ->with(['community', 'author'])
-            ->whereNull('author_deleted_at')
-            ->where('is_removed', false)
-            ->where(function (Builder $query) use ($user): void {
-                $query->whereHas('community', function (Builder $communityQuery): void {
-                    $communityQuery->where('is_private', false);
-                });
-
-                if ($user) {
-                    $query->orWhereHas('community.memberships', function (Builder $membershipQuery) use ($user): void {
-                        $membershipQuery->where('user_id', $user->id);
-                    });
-                }
-            });
+        $query = Post::query()->visibleTo($user)
+            ->with(['community', 'author:id,username,name,level', 'tagLinks']);
+        if ($spheres) {
+            // EXISTS keeps a post unique even when several placements match.
+            $query->whereHas('community.placements.sphere', fn ($q) => $q->whereIn('slug', $spheres));
+        }
 
         $this->applySort($query, $sort);
 
-        return $query->paginate($perPage);
+        return $query->paginate($perPage)->through(fn (Post $post) => $post->append('tags'));
     }
 
     public function communityFeed(Community $community, string $sort, int $perPage): LengthAwarePaginator
     {
-        $query = Post::query()
-            ->with(['community', 'author'])
-            ->where('community_id', $community->id)
-            ->whereNull('author_deleted_at')
-            ->where('is_removed', false);
+        $query = Post::query()->published()
+            ->with(['community', 'author:id,username,name,level', 'tagLinks'])
+            ->where('community_id', $community->id);
 
         $this->applySort($query, $sort);
 
-        return $query->paginate($perPage);
+        return $query->paginate($perPage)->through(fn (Post $post) => $post->append('tags'));
     }
 
     public function canViewCommunityFeed(Community $community, ?User $user): bool
@@ -59,7 +48,7 @@ class FeedService
         return $community->memberships()->where('user_id', $user->id)->exists();
     }
 
-    private function applySort(Builder $query, string $sort): void
+    public function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
             'new' => $query

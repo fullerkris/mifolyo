@@ -91,6 +91,29 @@ cat >"${community_payload}" <<JSON
 JSON
 
 community_output="${tmp_dir}/community.out.json"
+denied_status="$(request_json POST "/api/communities" "${community_payload}" "${community_output}" "${token}")"
+if [[ "${denied_status}" != "403" ]]; then
+  printf 'Expected a new account to be ineligible, got %s\n' "${denied_status}" >&2
+  exit 1
+fi
+
+# Use a provisioned test account for an external stack, or age only this fresh
+# disposable fixture in the local Compose database. There is no HTTP bypass.
+if [[ -n "${MIFOLYO_SMOKE_CREATOR_TOKEN:-}" ]]; then
+  token="${MIFOLYO_SMOKE_CREATOR_TOKEN}"
+else
+  docker compose -p "${MIFOLYO_PROJECT_NAME:-mifolyo-stack}" -f "${ROOT_DIR}/services/forum-engine/docker-compose.yml" \
+    exec -T forum-engine php -r '
+      require "vendor/autoload.php";
+      $app = require "bootstrap/app.php";
+      $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+      if (!$app->environment("local", "testing")) exit(1);
+      $changed = App\Models\User::where("email", "smoke-".$argv[1]."@example.com")
+        ->where("username", "smoke_".$argv[1])->where("api_token", hash("sha256", trim(stream_get_contents(STDIN))))
+        ->update(["community_active_days" => 30]);
+      if ($changed !== 1) exit(1);
+    ' "${timestamp}" <<<"${token}"
+fi
 community_status="$(request_json POST "/api/communities" "${community_payload}" "${community_output}" "${token}")"
 if [[ "${community_status}" != "201" ]]; then
   printf 'Create community failed with status %s\n' "${community_status}" >&2

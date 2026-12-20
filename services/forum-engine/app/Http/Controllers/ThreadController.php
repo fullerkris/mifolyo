@@ -4,61 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreThreadRequest;
 use App\Http\Requests\ThreadsByUrlRequest;
-use App\Models\Community;
 use App\Models\Post;
-use App\Models\User;
+use App\Services\PostPublisher;
 use App\Support\SourceUrlNormalizationException;
 use App\Support\SourceUrlNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ThreadController extends Controller
 {
-    public function store(StoreThreadRequest $request): JsonResponse
+    public function store(StoreThreadRequest $request, PostPublisher $publisher): JsonResponse
     {
-        $validated = $request->validated();
-        $community = Community::query()->where('slug', $validated['community_slug'])->firstOrFail();
-        $user = $request->user();
-
-        if (! $this->canCreateInCommunity($community, $user)) {
-            return response()->json([
-                'message' => 'You must be a member to create a thread in this private community.',
-            ], 403);
-        }
-
-        $source = $this->normalizeSourceUrl($validated['source_url'], 'source_url');
-
-        $thread = DB::transaction(function () use ($validated, $community, $user, $source): Post {
-            $thread = Post::query()->create(array_merge([
-                'community_id' => $community->id,
-                'author_user_id' => $user->id,
-                'title' => $validated['title'],
-                'slug' => $this->generateUniqueSlug($community->id, $validated['title']),
-                'body' => $validated['body'] ?? null,
-                'url' => $source['source_url'],
-                'content_type' => 'link',
-                'is_nsfw' => $validated['is_nsfw'] ?? false,
-                'published_at' => now(),
-            ], $source));
-
-            Community::query()->whereKey($community->id)->update([
-                'post_count' => DB::raw('post_count + 1'),
-                'last_posted_at' => now(),
-            ]);
-
-            return $thread;
-        });
-
-        $thread->load(['author', 'community']);
+        $thread = DB::transaction(fn () => $publisher->publish($this->lockedActor($request), $request->validated()), 3);
 
         return response()->json([
             'data' => $this->serializeThread($thread),
-        ], 201);
+        ], 201)->header('Cache-Control', 'private, no-store');
     }
 
     public function byUrl(ThreadsByUrlRequest $request): JsonResponse
@@ -67,8 +32,8 @@ class ThreadController extends Controller
         $source = $this->normalizeSourceUrl($validated['url'], 'url');
         $sort = $validated['sort'] ?? 'top';
         $perPage = (int) ($validated['per_page'] ?? 20);
-        $query = $this->visibleThreads($request->user('api'))
-            ->with(['author', 'community'])
+        $query = Post::visibleTo($request->user('api'))->where('content_type', 'link')
+            ->with(['author', 'community', 'tagLinks'])
             ->where('source_url_canonicalization_version', SourceUrlNormalizer::CANONICALIZATION_VERSION)
             ->where('source_url_hash', $source['source_url_hash'])
             ->where('source_url', $source['source_url']);
@@ -100,7 +65,7 @@ class ThreadController extends Controller
                 'current_page' => $threads->currentPage(),
                 'last_page' => $threads->lastPage(),
             ],
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function suggestions(Request $request): JsonResponse
@@ -111,14 +76,13 @@ class ThreadController extends Controller
         ]);
         $interests = $request->user('api')?->interests ?? [];
         $topics = isset($input['topic']) ? [$input['topic']] : ($interests ?: array_keys(config('topics')));
-        $threads = $this->visibleThreads($request->user('api'))
-            ->with(['author', 'community'])
+        $threads = Post::visibleTo($request->user('api'))->where('content_type', 'link')
+            ->with(['author', 'community', 'tagLinks'])
             // Recommendations only promote public, published, source-linked conversations.
             ->whereHas('community', fn (Builder $query) => $query->where('is_private', false)->where('is_nsfw', false)->whereIn('slug', $topics))
             ->where('is_nsfw', false)
             ->whereNotNull('source_url')
             ->where('source_url_canonicalization_version', SourceUrlNormalizer::CANONICALIZATION_VERSION)
-            ->where('published_at', '<=', now())
             ->orderByDesc('comment_count')->orderByDesc('score')->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(12);
 
@@ -152,7 +116,7 @@ class ThreadController extends Controller
         $identities = array_filter($sources);
         $counts = collect();
         if ($identities !== []) {
-            $counts = $this->visibleThreads($request->user('api'))
+            $counts = Post::visibleTo($request->user('api'))->where('content_type', 'link')
                 ->where('source_url_canonicalization_version', SourceUrlNormalizer::CANONICALIZATION_VERSION)
                 ->where(function (Builder $query) use ($identities): void {
                     foreach ($identities as $source) {
@@ -175,45 +139,6 @@ class ThreadController extends Controller
         }, $input['urls'])])->header('Cache-Control', 'private, no-store');
     }
 
-    private function visibleThreads(?User $user): Builder
-    {
-        return Post::query()->where('is_removed', false)->whereNull('author_deleted_at')
-            ->where(function (Builder $query) use ($user): void {
-                $query->whereHas('community', fn (Builder $community) => $community->where('is_private', false));
-                if ($user !== null) {
-                    $query->orWhereHas('community.memberships', fn (Builder $membership) => $membership->where('user_id', $user->id));
-                }
-            });
-    }
-
-    private function canCreateInCommunity(Community $community, User $user): bool
-    {
-        if (! $community->is_private) {
-            return true;
-        }
-
-        return $community->memberships()->where('user_id', $user->id)->exists();
-    }
-
-    private function generateUniqueSlug(int $communityId, string $title): string
-    {
-        $baseSlug = Str::slug($title);
-
-        if ($baseSlug === '') {
-            $baseSlug = 'thread';
-        }
-
-        $candidate = $baseSlug;
-        $suffix = 2;
-
-        while (Post::query()->where('community_id', $communityId)->where('slug', $candidate)->exists()) {
-            $candidate = $baseSlug.'-'.$suffix;
-            $suffix++;
-        }
-
-        return $candidate;
-    }
-
     private function serializeThread(Post $post): array
     {
         return [
@@ -221,6 +146,8 @@ class ThreadController extends Controller
             'title' => $post->title,
             'slug' => $post->slug,
             'body' => $post->body,
+            'tags' => $post->tags,
+            'reading_url' => $post->reading_url,
             'content_revision' => $post->content_revision,
             'edited_at' => $post->edited_at?->toISOString(),
             'score' => $post->score,

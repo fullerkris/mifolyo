@@ -67,8 +67,8 @@ Laravel service for MiFolyo's community platform (communities, posts, comments, 
 
 - Current scaffold defaults to PostgreSQL and Redis.
 - Shared infra is defined in `scripts/docker/infra.compose.yml`.
-- Search functionality is integrated through external API contracts later; this service does not
-  implement search engine internals.
+- Forum Engine searches conversations and tags in PostgreSQL. Query Engine
+  searches the web index and combines the results in private Navigators.
 
 ## Health Endpoints
 
@@ -106,6 +106,9 @@ Configured in `config/services.php` under `search` and backed by env vars:
 - `POST /api/auth/onboarding` (Bearer token; complete `welcome` or `discuss`)
 - `PUT /api/auth/interests` (Bearer token; replace or clear optional interests)
 - `GET /api/threads/suggestions` (optional `topic`, `page`; saved interests by default)
+- `GET /api/threads/search` (public and accessible private posts, replies and tags)
+- `PUT` or `DELETE /api/tag-follows` (Bearer token)
+- `POST /api/threads` (Bearer token), `GET /api/threads/by-url`, `POST /api/threads/counts`
 - `POST /api/auth/forgot-password`
 - `POST /api/auth/reset-password`
 - `DELETE /api/auth/account` (Bearer token, current password, confirmation)
@@ -116,10 +119,204 @@ Configured in `config/services.php` under `search` and backed by env vars:
 - `GET /api/posts/{post}`
 - `GET /api/posts/{post}/comments`
 - `POST /api/posts/{post}/comments` (Bearer token)
+- `PATCH` or `DELETE /api/posts/{post}` and `/api/posts/{post}/comments/{comment}` (author only)
 - `POST /api/votes` (Bearer token)
 - `POST /api/reports` (Bearer token)
 - `GET /api/mod/queue` (Bearer token, moderator/owner)
+- `GET /api/mod/actions` (Bearer token, moderator/owner)
 - `POST /api/mod/actions` (Bearer token, moderator/owner)
+- `POST /api/mod/reports/{report}/dismiss` (Bearer token, moderator/owner)
+
+## Community foundations
+
+Run `php artisan migrate` first. The migration adds the launch spheres, maps
+existing topic boards to them, and credits distinct historical post, comment
+and vote dates. Re-running the topic seeder does not reinstate removed placements.
+
+- `GET /api/communities` accepts `sphere` (slug), `mine=1`, `page` and `per_page`.
+  The paginated `data` includes placements and the reader's role. `spheres`
+  lists full spheres. `eligibility`, `invitations` and `moderator` are specific
+  to the current viewer. An invitation conveys a name and slug, not read access.
+- `GET /api/communities/{slug}` returns the profile, moderators, related boards,
+  sub-spheres and recent visible sub-sphere discussions. Use the existing
+  `/api/feeds/community/{slug}` with `sort=new|hot|top` for posts. On
+  `/api/feeds/home`, `spheres[]=technology&spheres[]=education` matches either
+  placement without repeating a post. Private boards require membership.
+- `POST /api/communities` accepts `name`, optional `description`, `is_private`
+  and `spheres` (1–8 full sphere slugs, default `general`). The creator becomes
+  the owner. The provisional gate is 30 distinct UTC activity days, not account
+  age or level. Signed-in community, feed, thread, vote and Navigator use counts;
+  token checks and background counts do not. Only a capped total and last date
+  are stored for this gate. The directory records today's visit before returning
+  progress. Creation returns 403 before eligibility.
+- Under `/api/communities/{slug}`, `POST /join` joins a public board or accepts
+  a private invitation. `DELETE /invitation` declines a pending invitation.
+  `DELETE /membership` leaves a board; owners cannot leave.
+  Owners use `POST /members` with `username` and `operation` (`member` or
+  `moderator`; also `invite` or `remove` on private boards). `PUT` on the
+  profile updates `description`, `welcome`, `rules` and up to five `resources`
+  with `label` and an HTTP(S) `url`.
+- Owners can `POST /placements` with `sphere` or `DELETE /placements/{id}`.
+  Eligible public board owners can `POST /sub-spheres` with `name` and optional
+  `description`. The new public board has independent members and discussions.
+  After manual review, `php artisan spheres:promote <slug>` makes the same sphere
+  available for other boards. IDs, slugs, placements and parent links survive.
+  Promotion criteria and final governance are still open.
+
+### Reporting and decisions
+
+`POST /api/reports` takes `reportable_type` (`post`, `comment` or `placement`),
+`reportable_id`, `reason` and `details` (required for a disputed placement).
+Send `thread_id` for thread context or `community_slug` to bind the placement
+to the board being viewed. Duplicate open reports by the same person
+return 409. Queue status is `open`, `resolved` or `dismissed`. Only owners and
+moderators of the affected community can review its reports and action history.
+Use `POST /api/mod/actions` with `report_id`, `target_type`, `target_id`,
+`action` (`remove` or `lock`) and `reason`. A placement requires a matching
+open report and supports removal only. A re-added placement gets a new ID.
+Dismiss with a `reason` at `/api/mod/reports/{report}/dismiss`. Decisions lock
+and recheck the report; a closed report cannot be acted upon again.
+
+Run `vendor/bin/phpunit --filter 'CommunityEndpointsTest|ReportsModerationEndpointsTest'`.
+`scripts/smoke-forum.sh` checks the gate before provisioning its disposable
+local Compose fixture. For a separate test stack use `--no-stack` with
+`MIFOLYO_BASE_URL` and an eligible test account's `MIFOLYO_SMOKE_CREATOR_TOKEN`.
+
+## Publishing and discovery
+
+Run `php artisan migrate` before upgrading Query Engine. The author-revision
+migration must run before `2026_12_13_040000_add_publishing_and_discovery`.
+
+- Send `community_slug`, `title` and `body` to `POST /api/posts` for an original
+  text post. Use `POST /api/threads` with `source_url` and optional `body` to
+  discuss a page. The existing `/api/posts` link form (`content_type: link`
+  with `url`) also works. Only links receive a V1 identity and appear in URL
+  lookups and counts. `reading_url` retains the submitted URL including the
+  fragment; fall back to `source_url` for older rows.
+- Both formats support `tags`: up to eight strings of 1–40 letters, numbers,
+  combining marks, underscores or hyphens, beginning with a letter or number.
+  A leading `#` is optional. Tags are lowercased and deduplicated.
+- Send the current `content_revision` on every author PATCH or DELETE. PATCH
+  replaces supplied fields (`title`, `body`, `tags` for posts; `body` for
+  replies). Omitted tags are preserved; `[]` clears them. A real change marks
+  the item edited and advances its revision. Source and community are fixed.
+  Stale edits return 409, locked content 423. The moderation queue includes
+  current post tags. Send the reviewed `content_revision` when locking,
+  removing or dismissing to reject intervening edits. Author deletion
+  removes attribution, text and tags while preserving replies and vote records.
+- `GET /api/threads/search?q=rain%20%23weather` matches text in posts or
+  visible replies and requires every `#tag` (up to 20 words and eight tags).
+  A single bare term also matches an exact tag. Optional filters: `tag`,
+  `community` and `sphere` slugs, `period=day|week|month|year`,
+  `sort=relevance|new|hot|top`, `following=1` (authenticated) and `page`.
+  PostgreSQL uses weighted title/body full-text search, a reply search and
+  partial GIN indexes. SQLite uses a literal development fallback.
+- Results contain up to 12 unique posts, a `matching_comment_id` when
+  applicable and `popular_tags` for the complete filtered set. Membership,
+  publication time, moderation, deletion and NSFW rules apply before totals
+  and pagination. Send `{"tag":"weather"}` to PUT/DELETE `/api/tag-follows`.
+  Follows are private, idempotent and limited to 100 per account. They select
+  a feed, with no alerts or changes to community membership.
+
+Run `vendor/bin/phpunit --filter 'PublishingDiscoveryTest|ContributionTest'`.
+
+## Private Research Navigators
+
+Run `php artisan migrate` before using these endpoints. All require a current
+bearer token. Access is scoped to the owner, then to the selected Navigator.
+Account deletion cascades to the owner's Navigators, sources, annotations,
+saved searches and discussion bookmarks. Saving does not publish or subscribe.
+
+- `GET /api/navigators` lists names, source counts and the collection labels
+  currently in use in each Navigator. `POST /api/navigators`
+  creates a workspace with `name` (up to 80 characters). `PUT` and `DELETE`
+  `/api/navigators/{id}` rename it or delete it when empty. All three save
+  endpoints accept either `navigator_id` or a new Navigator `name`.
+- `POST /api/navigator-sources` accepts `source_url`, `title`, optional `collection`,
+  `note`, `review_status`, and an optional first `passage` with `accessed_on`.
+  The first save returns 201. A repeat of the same V1 URL in that workspace
+  returns 200 with `created: false` and preserves the existing fields. The
+  original reading link is retained, including its fragment.
+- `POST /api/navigators/{id}/search` takes `q` (up to 200 characters), `scope`
+  (`all`, `sources`, `notes`, `highlights` or `questions`), `collection`,
+  `review_status` and `page` in the body. It returns up to 12 sources ordered by
+  last update, plus the Navigator's saved searches and discussion bookmarks.
+  `sources` matches titles, URLs and collections; `notes` matches notes,
+  interpretations and questions. `highlights` and `questions` return only the
+  matching annotations, with resolved questions excluded from `questions`.
+- Additional private scopes: `indexed`, `communities` and `combined`. Web and
+  combined searches require `q`. Optional `domains` (web) and `communities`
+  (forum) accept up to eight hostnames or community slugs respectively. A
+  combined search accepts both, plus library filters. Query Engine reads the
+  web index directly and may send up to 12 `web_urls` for V1 matching. The
+  response includes `forum` results where applicable, and references to the
+  filtered library (`id`, `page`) for matching links and web results. Saving
+  stores the scope and filters; reruns check current membership.
+- `PUT` and `DELETE` `/api/navigators/{id}/sources/{source}` require the
+  current `revision`. PUT accepts a title, collection, note and `review_status`
+  (`unread` by default, `reviewing`, `relevant`, `needs_verification`,
+  `conflicting`, `referenced` or `archived`). A stale revision or an attempt
+  to delete a nonempty workspace returns 409.
+- `POST /api/navigators/{id}/sources/{source}/annotations` accepts `accessed_on`
+  (YYYY-MM-DD), at least one of `passage`, `commentary` and `question`, and
+  optional `resolved`. Use `PUT` or `DELETE` on the same path with `/{annotation}`
+  appended. Each write requires and advances the parent source's `revision`.
+  Removing a source removes its annotations in this Navigator only.
+- `POST /api/navigator-searches` saves a unique `label` with a private scope,
+  query and filters, or `web`, `exact` or `images` with a required query
+  (up to 500 characters) and no private filters. Use `PUT` with `label` to rename
+  or `DELETE` to remove `/api/navigators/{id}/searches/{search}`.
+- `POST /api/navigator-discussions` bookmarks a readable, published `post_id`
+  once per Navigator. Access is checked again when listing bookmarks. Unavailable
+  discussions return a null title and post ID; the owner can still use
+  `DELETE /api/navigators/{id}/discussions/{bookmark}`.
+
+## Personalized dashboards, calendars and in-app activity
+
+Run `php artisan migrate` before upgrading either service. The additive
+`2026_12_14_000000` migration gives existing workspaces a Research layout on
+read. Watches, reply alerts and calendar alerts start off. No scheduler, mail
+service or queue worker is needed.
+
+- `POST /api/navigators` also accepts `template` (personal, research, community,
+  newsroom, learning, project or blank) and optional `copy_interests`. This
+  takes a one-time snapshot of matching account spheres, except for Blank.
+  `POST /api/navigators/{id}/dashboard` reads widgets or the editor (`edit:
+  true`). Following matches pinned communities, spheres **or** workspace tags;
+  latest and trending cover visible posts. Muted tags apply to all three.
+  Feed selection and paging in the body override the default for one request.
+- `PUT /api/navigators/{id}/dashboard` requires the last `revision` (409 on
+  conflict). Send a `template` to replace just the arrangement, or `layout`
+  (left, center and right arrays of unique widget IDs), `feed`, `pins`,
+  `spheres`, `tags`, `muted` (up to 24 per list) and `recommendations`
+  (`regular`, `fewer` or `off`). Membership, roles and global tag follows are
+  independent of these private settings.
+- `GET /api/communities/{slug}/events` returns the upcoming agenda, `past=1`
+  returns history and `event={id}` opens a single event. Only owners publish
+  with POST (`title`, `location`, optional `details`, `starts_at`, `ends_at`
+  as `YYYY-MM-DDTHH:mm` UTC). PUT or DELETE on `/{event}` requires the current
+  revision. Cancellation keeps the event and its links.
+- `POST /api/navigators/{id}/calendar/entries` selects `community_id` **or**
+  `community_event_id`, optionally `alerts: true`. PUT `alerts` or DELETE
+  `/{entry}` to manage. `POST /api/navigators/{id}/calendar` reads a live
+  agenda (`community_id`, `past`, `page`), with one row per event even when
+  selections overlap. Inaccessible selections expose only removal handles.
+- `POST /api/navigators/{id}/watches` lists watched URLs and activity. PUT
+  `source_url` to watch new discussions by V1 identity, or PUT `participation`
+  to enable/disable adding URLs when posting or replying anywhere. A source
+  save may explicitly include `watch: true`. Deleting a saved note never
+  changes a watch. DELETE `/{watch}` to stop; a hash-only exclusion prevents
+  automatic re-addition even after participation is toggled. Remove active
+  watches and calendar selections before deleting a Navigator.
+- `GET /api/inbox` returns account activity and unread count; PUT `replies`
+  controls direct replies to a post or immediate parent comment. PUT `read`
+  on `/api/inbox/{item}` changes one shared read state. Publishing records
+  references transactionally in batches of 250 selections. Unique recipient
+  and occurrence keys (post, comment, or event revision) prevent duplicates.
+  Self-events are skipped. Current membership, publication, moderation,
+  author deletion, sensitive-content restrictions and active selection links
+  are checked before counting or paging. Stopping a watch removes its activity
+  unless another selection still matches. Account deletion cascades private data.
 
 ## Thread and comment votes
 

@@ -1,8 +1,8 @@
 # Project documentation
 
-Obsidian is the primary home for MiFolyo's plans, delivery status and runbooks.
-Repository service READMEs describe their code; `docs/` holds machine-readable
-evidence and the migration ledger.
+Obsidian is the primary home for MiFolyo's plans, delivery status, runbooks and
+evidence. Service READMEs describe the code. `docs/` holds the migration ledgers
+and the project illustration.
 
 ## Current status
 
@@ -10,6 +10,7 @@ Open these notes in the **MiFolyo** vault, or read their vault-relative paths
 through MCPVault:
 
 - [Current Delivery Status](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Current%20Delivery%20Status)
+- [Evidence Index](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FEvidence%2F00%20-%20Evidence%20Index)
 - [Master Roadmap](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Master%20Roadmap)
 - [C0 Source and Native Runtime Handoff](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FCrawler%20-%20C0%20-%20notes%20and%20reports%2FMiFolyo%20-%20C0%20Native%20Runtime%20Admission%20-%202026-10-17)
 - [Search UI Progress and Next Steps](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FMiFolyo%20-%20Search%20UI%20Progress%20and%20Next%20Steps)
@@ -28,6 +29,26 @@ snapshots. Historical imports and evidence are records of their own checkpoints.
 
 Commands in these notes run from the repository root unless stated otherwise.
 
+## Finding evidence
+
+Open `Projects/MiFolyo/Evidence/00 - Evidence Index.md` in the **MiFolyo**
+vault or through MCPVault. For an original path such as `docs/evidence/…`,
+prepend `Projects/MiFolyo/Documentation/` in the vault. Use a file manager
+for formats that Obsidian hides.
+
+The [evidence ledger](docs/vault-migration-evidence-2026-12-20.json) records
+1,664 files from `efd5b0e` and 112 historical Markdown files from `0ba792c`.
+Each entry identifies the source revision, path, byte count and SHA-256.
+For example, to check the December 8 integration record without a vault:
+
+```sh
+git show efd5b0ed07b3148701f2f1b6d9fb56f8ab59d9e4:docs/evidence/m4-c0-current-main-2026-12-08/integration.json | shasum -a 256
+```
+
+Keep new test output in a private working directory. After checking for secrets
+and session data, archive the results in the vault and link them from the
+evidence index. There is no automatic synchronization.
+
 ## Archives and historical replay
 
 The [migration index](obsidian://open?vault=MiFolyo&file=Projects%2FMiFolyo%2FArchive%2FArchive-GitHub%20Docs%2F2026-12-05%2F00%20-%20Migration%20Index)
@@ -38,16 +59,15 @@ Exact copies were read back through MCPVault before removal.
 
 The additive [C0 path/hash ledger](docs/vault-migration-c0-2026-12-08.json)
 maps another 26 historical Markdown versions from candidate `0ba792c` to their
-existing exact-byte vault archive. Its 286 non-Markdown evidence files retain
-their original repository paths and bytes. These dated reports describe the
-preserved candidate; the [current-main integration record](docs/evidence/m4-c0-current-main-2026-12-08/integration.json)
+existing exact-byte vault archive. Its 286 non-Markdown evidence files are
+included in the evidence ledger. These dated reports describe the preserved
+candidate; the [December 8 integration record](https://github.com/fullerkris/mifolyo/blob/efd5b0ed07b3148701f2f1b6d9fb56f8ab59d9e4/docs/evidence/m4-c0-current-main-2026-12-08/integration.json)
 binds fresh 338-test Linux offline runs under umasks 022/077, source continuity
 and protocol checks.
 
-Historical documentation links use immutable Git revisions. Existing evidence
-JSON, hash inventories and review/reproduction scripts retain their original
-paths and identities. Replay a record from its own source revision in a separate
-worktree, rather than from the current source tree:
+Historical documentation links use immutable Git revisions. Paths inside
+evidence, planning fixtures and review scripts refer to the original checkout.
+Replay a record from its own source revision in a separate worktree:
 
 ```sh
 git worktree add --detach /absolute/replay/path <recorded-source-commit>

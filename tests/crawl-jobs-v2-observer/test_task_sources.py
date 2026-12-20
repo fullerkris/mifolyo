@@ -2,6 +2,7 @@
 import ctypes
 import errno
 import gzip
+import os
 import struct
 import unittest
 from unittest.mock import Mock, mock_open, patch
@@ -44,8 +45,13 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(sources._observe(lambda: sources._paranoid(reader)), "UNAVAILABLE")
 
     def test_disabled_self_event_has_no_external_selector_and_closes_even_fd_zero(self):
+        # Patching os.close process-wide also intercepts unrelated cleanup
+        # (including file finalizers) while the fake descriptor is in use.
+        real_close = os.close
         for arch,number in (("aarch64", 241), ("x86_64", 298)):
-            with self.subTest(arch=arch), patch("task_sources.ctypes.CDLL") as libc, patch("task_sources.os.close") as close:
+            with self.subTest(arch=arch), patch("task_sources.ctypes.CDLL") as libc, \
+                    patch.object(sources, "os", spec_set=["close"]) as probe_os:
+                self.assertIs(os.close, real_close)
                 def check(call, attr, pid, cpu, group, flags):
                     self.assertEqual((call, pid, cpu, group, flags), (number, 0, -1, -1, 8))
                     expected = struct.pack("<IIQQQQQ16x", 1, 64, 9, 0, 0, 0, 0x2063)
@@ -54,7 +60,7 @@ class SourceTests(unittest.TestCase):
                 libc.return_value.syscall.side_effect = check
                 self.assertEqual(sources._self_event(arch), "OPENED_DISABLED")
                 libc.return_value.syscall.assert_called_once()
-                close.assert_called_once_with(0)
+                probe_os.close.assert_called_once_with(0)
         with patch("task_sources.ctypes.CDLL") as libc, self.assertRaises(Invalid):
             sources._self_event("arm64")
         libc.assert_not_called()

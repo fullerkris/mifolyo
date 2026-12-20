@@ -509,7 +509,7 @@ The closed deployment object contains:
   `anchor` with the same architecture;
 - a canonical numeric IPv4/IPv6 `host` and integer `port` (no DNS names/options);
 - dedicated `service_uid` / `service_gid`, neither root nor actor UID/GID 999;
-- exactly one out-of-band verified `ssh-ed25519` host key and client public key,
+- distinct, out-of-band verified `ssh-ed25519` host and client public keys,
   each in `ssh-ed25519 BASE64` form without comments/options;
 - reviewed `ssh_client_sha256` for controller `/usr/bin/ssh` and
   `host_python_sha256` for the host's forced-command interpreter.
@@ -527,6 +527,14 @@ python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
 python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
   --check-bundle /absolute/private/new-context-bundle
 ```
+
+Before creating the directory, when checking the bundle and when loading the
+controller credentials, the local OpenSSH `ssh-keygen -y` command reads the
+validated private bytes through a pipe. Its public key must match the pinned
+client key. The check discards the comment and refuses an encrypted, malformed
+or mismatched identity. It needs a local user with a passwd entry, `/dev/stdin`
+and the system `/usr/bin/ssh-keygen` (part of `openssh-client` on Debian).
+It does not contact the server, authenticate the host or approve the deployment.
 
 The generator creates separate `host/` and `controller/` payloads. It generates
 a fresh 32-byte HMAC key unless one is supplied to the Python API, and places

@@ -2,6 +2,7 @@
 import base64
 import copy
 import errno
+from functools import cache
 import os
 from pathlib import Path
 import select
@@ -33,16 +34,25 @@ def public_key(number):
     return "ssh-ed25519 " + base64.b64encode(raw).decode()
 
 
+@cache
+def fixture_pair(passphrase="", comment="ephemeral test identity"):
+    # Disposable local keys for these offline checks only. No SSH connection.
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "fixture"
+        subprocess.run([provision.KEYGEN, "-q", "-t", "ed25519", "-N", passphrase, "-C", comment,
+            "-f", str(path)], check=True, timeout=5, stdin=subprocess.DEVNULL, capture_output=True)
+        public = " ".join(path.with_suffix(".pub").read_text().split()[:2])
+        return path.read_bytes(), public
+
+
 def identity_bytes():
-    # Deliberately invalid, public fixture material. Real authentication is not
-    # attempted by the Python stand-ins or the offline `ssh -G` check.
-    return b"-----BEGIN OPENSSH " + b"PRIVATE KEY-----\nfixture-only-not-a-key\n-----END OPENSSH " + b"PRIVATE KEY-----\n"
+    return fixture_pair()[0]
 
 
 def deployment():
     anchor = fixture()[2]
     return {"version": 2, "architecture": anchor["architecture"], "anchor": anchor, "host": "127.0.0.1", "port": 2222, "service_uid": 3001, "service_gid": 3002,
-        "ssh_host_key": public_key(1), "ssh_client_key": public_key(2),
+        "ssh_host_key": public_key(1), "ssh_client_key": fixture_pair()[1],
         "ssh_client_sha256": c.sha(Path(transport.SSH).read_bytes()), "host_python_sha256": c.sha(b"operator-pinned-host-python")}
 
 
@@ -99,7 +109,8 @@ class ProvisioningTests(unittest.TestCase):
             for name, digest in record["files"].items(): self.assertEqual(c.sha((root / name).read_bytes()), digest)
             raw = c.canonical(record)
             self.assertNotIn(KEY, raw); self.assertNotIn(KEY.hex().encode(), raw)
-            self.assertNotIn(identity_bytes(), raw)
+            self.assertFalse(identity_bytes() in raw or c.sha(identity_bytes()).encode() in raw)
+            self.assertNotIn(b"ephemeral test identity", raw)
             self.assertFalse(record["installation_performed"] or record["runtime_evidence"] or record["execution_authorized"])
             self.assertEqual((root / "host/etc/authorized_keys").read_text(),
                 'restrict,command="' + files.FORCED_COMMAND + '" ' + value["ssh_client_key"] + "\n")
@@ -151,6 +162,90 @@ class ProvisioningTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr.decode())
             self.assertEqual(c.decode(result.stdout)["status"], "PASS_PRIVATE_BUNDLE")
             self.assertNotIn(KEY, result.stdout + result.stderr)
+
+    def test_identity_must_match_before_writing_any_private_output(self):
+        value = deployment()
+        other, public = fixture_pair(comment="")
+        provision.verify_identity(other, public)
+        for raw in (other, identity_bytes() * 2, identity_bytes()[:-1], b"x" * 16385,
+                b"-----BEGIN OPENSSH " + b"PRIVATE KEY-----\nplaceholder\n-----END OPENSSH " + b"PRIVATE KEY-----\n"):
+            with tempfile.TemporaryDirectory() as folder:
+                destination = Path(folder) / "bundle"
+                with self.assertRaises(c.Invalid):
+                    provision.create_bundle(destination, value, raw)
+                self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_encrypted_identity_refuses_even_with_correct_public_key(self):
+        raw, public = fixture_pair(passphrase="offline-fixture")
+        with self.assertRaisesRegex(c.Invalid, "CONTEXT_IDENTITY_MISMATCH"):
+            provision.verify_identity(raw, public)
+
+    def test_host_and_client_key_roles_must_be_distinct(self):
+        value = deployment()
+        with self.assertRaisesRegex(c.Invalid, "CONTEXT_KEY_ROLES"):
+            provision.validate_deployment(value | {"ssh_host_key": value["ssh_client_key"]})
+
+    def test_replaced_controller_identity_refused_during_recheck_and_load(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "bundle"
+            provision.create_bundle(root, deployment(), identity_bytes(), key=KEY)
+            client = root / "controller"
+            (client / "id_ed25519").write_bytes(fixture_pair(comment="private-canary")[0])
+            with self.assertRaisesRegex(c.Invalid, "CONTEXT_IDENTITY_MISMATCH"):
+                provision.verify_bundle(root)
+            with patch.object(transport, "exchange_process") as exchange, self.assertRaises(c.Invalid):
+                transport.SSHContextTransport(client)
+            exchange.assert_not_called()
+            result = subprocess.run([sys.executable, "-I", "-B", provision.__file__, "--check-bundle", str(root)],
+                capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout, result.stderr), (1, b"", b"CONTEXT_PROVISIONING_REFUSED\n"))
+
+    def test_keygen_is_local_bounded_and_cannot_use_an_agent(self):
+        value = deployment()
+        public = value["ssh_client_key"]
+        raw = identity_bytes()
+        with patch.object(subprocess, "run", wraps=subprocess.run) as check:
+            provision.verify_identity(raw, public)
+        self.assertEqual(check.call_count, 1)
+        args, kwargs = check.call_args
+        self.assertEqual(args[0], ["/usr/bin/ssh-keygen", "-y", "-P", "", "-f", "/dev/stdin"])
+        self.assertTrue(kwargs["input"] == raw and kwargs["start_new_session"])
+        self.assertEqual(kwargs["stderr"], subprocess.DEVNULL)
+        self.assertEqual(kwargs["env"], {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "SSH_ASKPASS_REQUIRE": "never"})
+        self.assertEqual(kwargs["timeout"], 3)
+        for failure in (OSError("private-canary"), subprocess.TimeoutExpired("ssh-keygen", 3)):
+            with patch.object(subprocess, "run", side_effect=failure), self.assertRaises(c.Invalid) as problem:
+                provision.verify_identity(raw, public)
+            self.assertEqual(str(problem.exception), "CONTEXT_IDENTITY_UNAVAILABLE")
+
+    def test_keygen_missing_writable_symlink_or_changed_fails_closed(self):
+        raw, public = fixture_pair()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "keygen"
+            with patch.object(provision, "KEYGEN", str(path)), patch.object(subprocess, "run") as call:
+                with self.assertRaises(c.Invalid):
+                    provision.verify_identity(raw, public)
+                path.touch()
+                path.chmod(0o777)
+                with self.assertRaisesRegex(c.Invalid, "CONTEXT_KEYGEN"):
+                    provision.verify_identity(raw, public)
+                path.unlink()
+                path.symlink_to("/usr/bin/ssh-keygen")
+                with self.assertRaisesRegex(c.Invalid, "CONTEXT_KEYGEN"):
+                    provision.verify_identity(raw, public)
+                call.assert_not_called()
+            before, after = os.stat(provision.KEYGEN), os.stat(path, follow_symlinks=False)
+            with patch.object(os, "stat", side_effect=[before, after]), patch.object(subprocess, "run"), \
+                    self.assertRaisesRegex(c.Invalid, "CONTEXT_KEYGEN"):
+                provision.verify_identity(raw, public)
+
+    def test_identity_check_needs_one_successful_public_key_line(self):
+        raw, public = fixture_pair()
+        key = public.encode()
+        for code, output in ((1, key + b"\n"), (0, key), (0, key + b"\nextra\n"), (0, key + b"x\n")):
+            reply = subprocess.CompletedProcess([], code, stdout=output)
+            with patch.object(subprocess, "run", return_value=reply), self.assertRaises(c.Invalid):
+                provision.verify_identity(raw, public)
 
     def test_host_and_key_injection_and_invalid_service_identity_refuse(self):
         for name, bad in (("host", "-oProxyCommand=bad"), ("host", "example.org"), ("host", "::%en0"),
@@ -294,7 +389,7 @@ class SSHTransportTests(unittest.TestCase):
                 identity = Path(argv[argv.index("-i") + 1])
                 options = dict(argv[i + 1].split("=", 1) for i, part in enumerate(argv[:-1]) if part == "-o")
                 known = Path(shlex.split(options["UserKnownHostsFile"])[0])
-                self.assertEqual(identity.read_bytes(), identity_bytes())
+                self.assertTrue(identity.read_bytes() == identity_bytes())
                 self.assertEqual(stat.S_IMODE(identity.stat().st_mode), 0o600)
                 self.assertEqual(stat.S_IMODE(identity.parent.stat().st_mode), 0o700)
                 self.assertEqual(known.read_text(), files.HOST_ALIAS + " " + value["ssh_host_key"] + "\n")

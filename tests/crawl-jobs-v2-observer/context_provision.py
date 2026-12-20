@@ -6,7 +6,9 @@ import ipaddress
 import os
 from pathlib import Path
 import secrets
+import stat
 import struct
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -16,6 +18,7 @@ from linux_observation import source_hash
 import runtime_context as context
 
 TRANSPORT_FILES = ("context_files.py", "context_provision.py", "context_transport.py")
+KEYGEN = "/usr/bin/ssh-keygen"
 DEPLOYMENT_FIELDS = ("version", "architecture", "anchor", "host", "port", "service_uid", "service_gid", "ssh_host_key", "ssh_client_key", "ssh_client_sha256", "host_python_sha256")
 
 
@@ -30,6 +33,31 @@ def public_key(value):
     require(len(raw) == 51 and raw[:19] == struct.pack(">I", 11) + b"ssh-ed25519" + struct.pack(">I", 32) and
         raw[19:] != bytes(32) and base64.b64encode(raw).decode() == parts[1], "CONTEXT_SSH_KEY")
     return value
+
+
+def verify_identity(identity, expected):
+    """Check the private bytes already read, without opening a session or a key path."""
+    public_key(expected)
+    require(type(identity) is bytes and 0 < len(identity) <= 16384 and
+        identity.startswith(b"-----BEGIN OPENSSH PRIVATE KEY-----\n") and
+        identity.endswith(b"-----END OPENSSH PRIVATE KEY-----\n") and
+        identity.count(b"-----BEGIN ") == identity.count(b"-----END ") == 1, "CONTEXT_IDENTITY_FORMAT")
+    try:
+        before = os.stat(KEYGEN, follow_symlinks=False)
+        require(stat.S_ISREG(before.st_mode) and before.st_uid == 0 and
+            before.st_mode & 0o111 and not before.st_mode & 0o022, "CONTEXT_KEYGEN")
+        # An empty passphrase is explicit. No agent, askpass, controlling TTY,
+        # ambient configuration or additional on-disk copy of the identity.
+        result = subprocess.run([KEYGEN, "-y", "-P", "", "-f", "/dev/stdin"], input=identity,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True, timeout=3,
+            env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "SSH_ASKPASS_REQUIRE": "never"})
+        require(files.identity(before) == files.identity(os.stat(KEYGEN, follow_symlinks=False)), "CONTEXT_KEYGEN")
+    except (OSError, subprocess.SubprocessError):
+        raise Invalid("CONTEXT_IDENTITY_UNAVAILABLE") from None
+    # OpenSSH can append a private-file comment. Never include it in a receipt.
+    line = result.stdout
+    require(result.returncode == 0 and line.endswith(b"\n") and line.count(b"\n") == 1 and
+        b" ".join(line[:-1].split(b" ", 2)[:2]) == expected.encode("ascii"), "CONTEXT_IDENTITY_MISMATCH")
 
 
 def validate_deployment(value):
@@ -48,6 +76,7 @@ def validate_deployment(value):
     for name in ("service_uid", "service_gid"):
         require(integer(value[name], 1, 2**31 - 1) != 999, "CONTEXT_SERVICE_IDENTITY")
     public_key(value["ssh_host_key"]); public_key(value["ssh_client_key"])
+    require(value["ssh_host_key"] != value["ssh_client_key"], "CONTEXT_KEY_ROLES")
     digest(value["ssh_client_sha256"]); digest(value["host_python_sha256"])
     require(len(canonical(value)) <= 4096, "CONTEXT_DEPLOYMENT_BOUND")
     return copy.deepcopy(value)
@@ -141,8 +170,7 @@ def verify_bundle(root):
     require(host_key == read(root / "controller", "context-source.key", 32), "CONTEXT_KEY_PAIR")
     context.mac(host_key, b"")
     identity = read(root / "controller", "id_ed25519", 16384)
-    require(identity.startswith(b"-----BEGIN OPENSSH PRIVATE KEY-----\n") and
-        identity.endswith(b"-----END OPENSSH PRIVATE KEY-----\n"), "CONTEXT_IDENTITY_FORMAT")
+    verify_identity(identity, value["ssh_client_key"])
     record = manifest(value, {name: sha(raw) for name, raw in expected.items()})
     require(read(root, "manifest.json") == canonical(record), "CONTEXT_BUNDLE_MANIFEST")
     permitted = set(expected) | set(record["secret_files"]) | {"manifest.json"} | expected_dirs - {""}
@@ -154,9 +182,7 @@ def verify_bundle(root):
 def create_bundle(destination, deployment, ssh_identity, *, key=None):
     """Create a new private staging bundle. Existing destinations are never replaced."""
     value = validate_deployment(deployment)
-    require(type(ssh_identity) is bytes and 0 < len(ssh_identity) <= 16384 and
-        ssh_identity.startswith(b"-----BEGIN OPENSSH PRIVATE KEY-----\n") and
-        ssh_identity.endswith(b"-----END OPENSSH PRIVATE KEY-----\n"), "CONTEXT_IDENTITY_FORMAT")
+    verify_identity(ssh_identity, value["ssh_client_key"])
     key = secrets.token_bytes(32) if key is None else key
     context.mac(key, b"")
     public = host_files(value)

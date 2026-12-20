@@ -123,6 +123,30 @@ services. Set `MONGODB_URI` / `MONGODB_DATABASE` to the intended local index and
 `FORUM_API_BASE_URL` to the forum service before running the application. The UI
 can be developed against an existing index independently of the crawler runtime.
 
+#### Advanced research
+
+Each Navigator has three additional destinations. Selections, filters,
+research links and sharing confirmations use request bodies. The Forum
+service checks [workspace ownership and library access](../forum-engine/README.md#advanced-research-and-shared-libraries).
+
+- **Citations** — review the title separately from your saved heading. Enter
+  authors as `Family, Given; Organization`, check DOI/ISBN suggestions and
+  leave unknown fields blank. Filter by collection, select reviewed sources
+  and preview APA, MLA or Chicago drafts for web references. Download up to
+  500 references as Markdown for Obsidian, text, BibTeX or RIS for Zotero.
+  Markdown, BibTeX and RIS retain the original reading URL even with a DOI.
+- **Research map** — connect sources, notes, highlights, interpretations,
+  questions and visible discussion bookmarks. Explore incoming and outgoing
+  connections or use the list. The web index adds separately labelled
+  `outlinks` between saved pages. Your own links also work without MongoDB.
+- **Sharing** — select up to 100 reviewed citations, choose an audience and
+  check the exact fields and URLs before confirming. Only these snapshots
+  are shared. Changes to private work do not update a library. Use
+  `/libraries` to accept invitations, suggest or review contributions and
+  copy a public collection into an independent private Navigator. Community
+  libraries also appear under Resources for current members. Copying a
+  library leaves watches and alerts off.
+
 #### Verification
 
 With PHP 8.4+ and the locked MongoDB extension dependency available:
@@ -164,6 +188,8 @@ for publishing, discovery, author controls, private membership and combined
 search, including desktop, 320 px mobile and JavaScript-disabled journeys.
 Run `npm run test:staging -- dashboard.spec.js` for dashboard persistence,
 watch and reply delivery, and HTML-only event editing and cancellation.
+Run `npm run test:staging -- research.spec.js` for citation downloads, map
+navigation, public copies, invitation revocation and community suggestions.
 
 ### Using Docker
 

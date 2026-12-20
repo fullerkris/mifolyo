@@ -11,10 +11,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NavigatorController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\ThreadController;
 use App\Http\Controllers\VoteController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,8 @@ Route::middleware(['auth.token.fresh', 'throttle:api-read'])->group(function () 
     Route::get('/health/live', [HealthController::class, 'live']);
     Route::get('/health/ready', [HealthController::class, 'ready']);
     Route::get('/feeds/home', [FeedController::class, 'home']);
+    Route::get('/libraries', [LibraryController::class, 'index']);
+    Route::get('/libraries/{library}', [LibraryController::class, 'show'])->whereNumber('library');
     Route::get('/feeds/community/{community:slug}', [FeedController::class, 'community']);
     Route::get('/communities', [CommunityController::class, 'index']);
     Route::get('/communities/{community:slug}', [CommunityController::class, 'show']);
@@ -52,6 +56,9 @@ Route::middleware(['auth:api', 'auth.token.fresh', 'throttle:api-read'])->group(
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/refresh', [AuthController::class, 'refresh']);
     Route::get('/navigators', [NavigatorController::class, 'index']);
+    Route::post('/navigators/{navigator}/citations', [ResearchController::class, 'citations'])->whereNumber('navigator');
+    Route::get('/navigators/{navigator}/map', [ResearchController::class, 'map'])->whereNumber('navigator');
+    Route::post('/navigators/{navigator}/sharing', [LibraryController::class, 'share'])->whereNumber('navigator');
     Route::post('/navigators/{navigator}/dashboard', [DashboardController::class, 'show'])->whereNumber('navigator');
     Route::post('/navigators/{navigator}/calendar', [CalendarController::class, 'agenda'])->whereNumber('navigator');
     Route::post('/navigators/{navigator}/watches', [DashboardController::class, 'watches'])->whereNumber('navigator');
@@ -66,6 +73,12 @@ Route::middleware(['auth:api', 'auth.token.fresh', 'throttle:api-write'])->group
     Route::post('/auth/onboarding', [AuthController::class, 'onboarding']);
     Route::put('/auth/interests', [AuthController::class, 'interests']);
     Route::post('/navigators', [NavigatorController::class, 'store']);
+    Route::match(['put', 'delete'], '/navigators/{navigator}/sources/{source}/citation', [ResearchController::class, 'review'])
+        ->whereNumber(['navigator', 'source']);
+    Route::post('/navigators/{navigator}/links', [ResearchController::class, 'link'])->whereNumber('navigator');
+    Route::delete('/navigators/{navigator}/links/{link}', [ResearchController::class, 'link'])->whereNumber(['navigator', 'link']);
+    Route::put('/navigators/{navigator}/sharing', [LibraryController::class, 'share'])->whereNumber('navigator');
+    Route::post('/libraries/{library}', [LibraryController::class, 'manage'])->whereNumber('library');
     Route::put('/navigators/{navigator}/dashboard', [DashboardController::class, 'update'])->whereNumber('navigator');
     Route::put('/navigators/{navigator}/watches', [DashboardController::class, 'changeWatch'])->whereNumber('navigator');
     Route::delete('/navigators/{navigator}/watches/{watch}', [DashboardController::class, 'changeWatch'])->whereNumber(['navigator', 'watch']);

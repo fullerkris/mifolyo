@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Rules\SourceUrlV1;
 use App\Services\DiscussionSearch;
 use App\Services\NavigatorDashboard;
+use App\Services\ResearchMap;
 use App\Support\SourceUrlNormalizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -114,7 +115,7 @@ class NavigatorController extends Controller
 
         return DB::transaction(function () use ($request, $input) {
             $owner = $this->lockOwner($request);
-            $workspace = $this->named($owner, $input['name']);
+            $workspace = Navigator::named($owner, $input['name']);
             $workspace->dashboard = NavigatorDashboard::defaults($input['template'] ?? 'research',
                 ($input['copy_interests'] ?? false) ? ($owner->interests ?? []) : []);
             $workspace->save();
@@ -129,7 +130,7 @@ class NavigatorController extends Controller
 
         return DB::transaction(function () use ($request, $input, $navigator) {
             $owner = $this->lockOwner($request);
-            $workspace = $this->named($owner, $input['name'], $this->owned($owner, $navigator));
+            $workspace = Navigator::named($owner, $input['name'], $this->owned($owner, $navigator));
 
             return $this->result($workspace->only('id', 'name'));
         }, 3);
@@ -188,7 +189,7 @@ class NavigatorController extends Controller
         $owner = $this->lockOwner($request);
 
         return isset($input['name'])
-            ? $this->named($owner, $input['name'])
+            ? Navigator::named($owner, $input['name'])
             : $this->owned($owner, (int) $input['navigator_id']);
     }
 
@@ -202,9 +203,13 @@ class NavigatorController extends Controller
             $item = $workspace->sources()->findOrFail($source);
             abort_if($item->revision !== (int) $input['revision'], 409, 'Review the latest note before changing it.');
             if ($delete) {
+                ResearchMap::forgetSource($item);
                 $item->delete();
             } else {
                 $item->fill(Arr::except($input, 'revision'));
+                if ($item->note === null) {
+                    ResearchMap::forget($navigator, ["note:$source"]);
+                }
                 $item->revision++;
                 $item->save();
             }
@@ -230,6 +235,9 @@ class NavigatorController extends Controller
             // The revision covers the source and all its annotations, including stale source deletes.
             abort_if($item->revision !== (int) $input['revision'], 409);
             $entry = $annotation === null ? $item->annotations()->make() : $item->annotations()->findOrFail($annotation);
+            if ($annotation !== null) {
+                ResearchMap::forgetAnnotation($navigator, $annotation, $delete ? [] : $input);
+            }
             if ($delete) {
                 $entry->delete();
             } else {
@@ -311,6 +319,7 @@ class NavigatorController extends Controller
         return DB::transaction(function () use ($request, $navigator, $bookmark) {
             $workspace = $this->owned($this->lockOwner($request), $navigator);
             $workspace->discussions()->findOrFail($bookmark)->delete();
+            ResearchMap::forget($navigator, ["discussion:$bookmark"]);
 
             return $this->result(['id' => $bookmark, 'navigator_id' => $navigator, 'deleted' => true]);
         }, 3);
@@ -319,26 +328,6 @@ class NavigatorController extends Controller
     private function owned(User $user, int $id): Navigator
     {
         return Navigator::query()->where('user_id', $user->id)->findOrFail($id);
-    }
-
-    private function named(User $owner, string $name, ?Navigator $existing = null): Navigator
-    {
-        $name = Str::squish($name);
-        $key = hash('sha256', mb_strtolower($name));
-        $sameName = Navigator::query()->where('user_id', $owner->id)->where('name_key', $key);
-        if ($existing) {
-            $sameName->whereKeyNot($existing->id);
-        }
-        if ($name === '' || $sameName->exists()) {
-            throw ValidationException::withMessages(['name' => 'Choose a distinct Navigator name.']);
-        }
-        $workspace = $existing ?? new Navigator;
-        $workspace->user_id = $owner->id;
-        $workspace->name = $name;
-        $workspace->name_key = $key;
-        $workspace->save();
-
-        return $workspace;
     }
 
     // Serialize private writes with each other, token rotation and account deletion.

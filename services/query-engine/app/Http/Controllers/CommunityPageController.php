@@ -52,7 +52,14 @@ class CommunityPageController extends Controller
                 && PostTags::valid($item['tags'] ?? []), 503);
         }
 
-        return view('community', ['board' => $board, 'page' => $page, 'sort' => $input['sort'], 'role' => $board['viewer_role'] ?? null]);
+        $role = $board['viewer_role'] ?? null;
+        $board['libraries'] ??= [];
+        abort_unless(is_array($board['libraries']) && ($role || ! $board['libraries']), 503);
+        foreach ($board['libraries'] as $library) {
+            abort_unless(is_int($library['id'] ?? null) && is_string($library['title'] ?? null), 503);
+        }
+
+        return view('community', ['board' => $board, 'page' => $page, 'sort' => $input['sort'], 'role' => $role]);
     }
 
     public function create(Request $request, CommunityApi $api, ?string $slug = null)

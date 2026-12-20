@@ -72,6 +72,12 @@
                     @empty
                         <p>No links added yet.</p>
                     @endforelse
+                    @if ($board['libraries'])
+                        <h3>Member libraries</h3>
+                        @foreach ($board['libraries'] as $library)
+                            <p><a class="mf-text-link" href="{{ route('libraries.show', $library['id']) }}">{{ $library['title'] }}</a></p>
+                        @endforeach
+                    @endif
                 </section>
             </aside>
             <section id="posts" class="mf-board-stack">

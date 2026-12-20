@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\QuerySearchController;
 use App\Services\IndexedPages;
+use App\Services\ResearchGraph;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -48,6 +49,20 @@ class PageRankSearchTest extends TestCase
         $this->mongoDatabase = null;
 
         parent::tearDown();
+    }
+
+    public function test_indexed_map_edges_are_distinct_from_user_connections_and_only_join_saved_pages(): void
+    {
+        $this->mongoDatabase->selectCollection('outlinks')->insertOne([
+            '_id' => 'https://example.test/a', 'links' => ['https://example.test/b', 'https://example.test/b#section', 'https://example.test/other'],
+        ]);
+        $graph = ResearchGraph::present(['nodes' => [
+            'source:1' => ['source_id' => 1, 'page' => 1, 'url' => 'https://example.test/a#start', 'label' => 'First'],
+            'source:2' => ['source_id' => 2, 'page' => 1, 'url' => 'https://example.test/b', 'label' => 'Second'],
+        ], 'links' => [['id' => 7, 'origin' => 'source:1', 'target' => 'source:2', 'relation' => 'contradicts']]], null);
+        $this->assertSame(['contradicts', 'indexed'], array_column($graph['links'], 'relation'));
+        $this->assertSame(['source:2', 'source:2'], array_column($graph['links'], 'target'));
+        $this->assertArrayNotHasKey('id', $graph['links'][1]);
     }
 
     public function test_private_domain_scope_limits_candidates_before_normalization_count_and_pagination(): void

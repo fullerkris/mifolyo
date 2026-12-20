@@ -15,6 +15,7 @@ class RequireForumAccount
                 'return_to' => $request->isMethod('GET') ? $request->getPathInfo() : match (true) {
                     $request->routeIs('navigators.*') => '/navigators',
                     $request->routeIs('inbox.*') => '/inbox',
+                    $request->routeIs('libraries.*') => '/libraries',
                     $request->routeIs('moderation.*') => '/moderation',
                     default => '/communities',
                 },

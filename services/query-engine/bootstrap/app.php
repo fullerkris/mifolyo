@@ -73,17 +73,24 @@ return Application::configure(basePath: dirname(__DIR__))
                     $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [])
                     ->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
             }
-            if ($request->is('navigators', 'navigators/*', 'inbox', 'inbox/*') && ($exception instanceof ValidationException || $exception instanceof HttpExceptionInterface)) {
+            if ($request->is('navigators', 'navigators/*', 'inbox', 'inbox/*', 'libraries', 'libraries/*') && ($exception instanceof ValidationException || $exception instanceof HttpExceptionInterface)) {
                 // Render in place: redirecting with old input could flash private notes into unrelated forms.
                 $status = $exception instanceof ValidationException ? 422 : $exception->getStatusCode();
                 $message = match ($status) {
                     401 => 'Sign in again to open your private workspaces.',
-                    403, 404 => $request->routeIs('inbox.*', 'navigators.calendar.*') ? 'This item is no longer available.' : 'This Navigator or saved source is unavailable.',
-                    409 => $request->routeIs('navigators.manage') && $request->isMethod('DELETE')
-                        ? 'Check your current account and remove all sources, searches, discussion bookmarks, calendar selections and watches before deleting this Navigator.'
-                        : 'Your account or research has changed. Check the latest version before trying again.',
+                    403, 404 => $request->routeIs('inbox.*', 'navigators.calendar.*', 'libraries.*') ? 'This item is no longer available.' : 'This Navigator or saved source is unavailable.',
+                    409 => match (true) {
+                        $request->routeIs('navigators.manage') && $request->isMethod('DELETE') => 'Check your current account and remove all sources, searches, discussion bookmarks, calendar selections and watches before deleting this Navigator.',
+                        $request->routeIs('navigators.share') => 'Check your account and preview the latest references. Libraries can hold 500 distinct sources, including pending suggestions.',
+                        $request->routeIs('navigators.links.*') => 'Check your account and the latest map. Each connection can only be added once.',
+                        default => 'Your account or research has changed. Check the latest version before trying again.',
+                    },
                     419 => 'This page has expired. Open your Navigator again before making changes.',
                     422 => match (true) {
+                        $request->routeIs('navigators.citation') => 'Check the title, publication year or date, access date, DOI and ISBN check digit.',
+                        $request->routeIs('navigators.export') => 'Select up to 500 reviewed citations to export.',
+                        $request->routeIs('navigators.links.*') => 'Choose two different items in this Navigator.',
+                        $request->routeIs('navigators.share', 'libraries.*') => 'Select reviewed references and check the library name, destination or username.',
                         $request->routeIs('navigators.layout') => 'Check the available communities, spheres and tags. Each list can have up to 24 entries.',
                         $request->routeIs('navigators.watch') => 'Enter a valid public HTTP or HTTPS page URL without a username or password.',
                         $request->routeIs('inbox.*', 'navigators.calendar*') => 'Check your selection and try again.',

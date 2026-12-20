@@ -1,7 +1,5 @@
 @php
     $settings = $data['settings'];
-    $active = array_merge(...$settings['layout']);
-    $widgets = config('navigator.widgets');
 @endphp
 <div class="mf-dash-editor">
     <form method="POST" action="{{ route('navigators.layout', $id) }}" class="mf-board-stack" data-posting-form>
@@ -11,25 +9,7 @@
         <section class="mf-board-card">
             <h2>Arrange widgets</h2>
             <p class="mf-muted">Choose a column or hide a widget. Lower numbers appear first. On small screens the center column comes first, followed by left and right.</p>
-            @foreach (array_unique([...$active, ...array_keys($widgets)]) as $key)
-                @php
-                    $lane = collect($settings['layout'])->search(fn ($items) => in_array($key, $items, true));
-                    $position = $lane === false ? 1 : array_search($key, $settings['layout'][$lane], true) + 1;
-                @endphp
-                <div class="mf-widget-control">
-                    <label for="column-{{ $key }}">{{ $widgets[$key] }}</label>
-                    <select id="column-{{ $key }}" name="column[{{ $key }}]">
-                        @foreach (['Left', 'Center', 'Right'] as $index => $column)
-                            <option value="{{ $index }}" @selected($lane === $index)>{{ $column }}</option>
-                        @endforeach
-                        <option value="hidden" @selected($lane === false)>Hidden</option>
-                    </select>
-                    <label class="mf-sr-only" for="position-{{ $key }}">Position: {{ $widgets[$key] }}</label>
-                    <select id="position-{{ $key }}" name="position[{{ $key }}]">
-                        @for ($i = 1; $i <= count($widgets); $i++)<option @selected($i === $position)>{{ $i }}</option>@endfor
-                    </select>
-                </div>
-            @endforeach
+            <x-widget-controls :layout="$settings['layout']" :widgets="config('navigator.widgets')" />
         </section>
         <section class="mf-board-card" id="interests">
             <h2>Interests & feed</h2>

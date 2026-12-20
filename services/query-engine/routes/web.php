@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountSettingsController;
+use App\Http\Controllers\AppearancePageController;
 use App\Http\Controllers\BrowserForumController;
 use App\Http\Controllers\CalendarPageController;
 use App\Http\Controllers\CommunityPageController;
@@ -109,6 +110,9 @@ Route::middleware('throttle:communities')->group(function () {
     Route::get('/communities/{slug}', [CommunityPageController::class, 'show'])->name('communities.show');
     Route::get('/communities/{slug}/calendar', [CalendarPageController::class, 'show'])->name('communities.calendar');
     Route::middleware(RequireForumAccount::class)->group(function () {
+        Route::get('/communities/{slug}/appearance', [AppearancePageController::class, 'show'])->name('communities.appearance');
+        Route::get('/communities/{slug}/appearance/preview', [CommunityPageController::class, 'show'])->name('communities.appearance.preview');
+        Route::put('/communities/{slug}/appearance', [AppearancePageController::class, 'update'])->name('communities.appearance.update');
         Route::post('/communities', [CommunityPageController::class, 'create'])->name('communities.create');
         Route::post('/communities/compose', [CommunityPageController::class, 'discuss'])->name('communities.compose');
         Route::post('/communities/{slug}/calendar', [CalendarPageController::class, 'publish'])->name('communities.events.store');

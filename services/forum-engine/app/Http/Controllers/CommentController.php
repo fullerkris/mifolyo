@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCommentRequest;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Vote;
+use App\Services\ActivityInbox;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,10 +59,10 @@ class CommentController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function store(StoreCommentRequest $request, Post $post): JsonResponse
+    public function store(StoreCommentRequest $request, Post $post, ActivityInbox $inbox): JsonResponse
     {
         $validated = $request->validated();
-        $comment = DB::transaction(function () use ($request, $post, $validated) {
+        $comment = DB::transaction(function () use ($request, $post, $validated, $inbox) {
             $actor = $this->lockedActor($request);
             $post = Post::query()->lockForUpdate()->findOrFail($post->id);
             abort_unless($post->accessibleTo($actor), 403, 'You must be a member to comment in this private community.');
@@ -87,6 +88,7 @@ class CommentController extends Controller
             ]);
 
             Post::query()->whereKey($post->id)->increment('comment_count');
+            $inbox->replied($post, $comment, $parentComment);
 
             return $comment;
         }, 3);

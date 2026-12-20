@@ -10,6 +10,7 @@
             <div><p class="mf-eyebrow">Image search</p><h1>{{ trim($displayQuery) !== '' ? 'Images for “'.$displayQuery.'”' : 'Find a different perspective.' }}</h1></div>
             @if ($total > 0)<p class="mf-muted">{{ number_format($total) }} {{ $total == 1 ? 'image' : 'images' }} · Page {{ $page }}</p>@endif
         </div>
+        <x-save-search :query="$displayQuery" scope="images" />
         @if (count($results) > 0)
             <p class="mf-discovery-note">Images from indexed pages. Visit the source for context and image usage information.</p>
             <ul class="mf-image-grid" aria-label="Image results">

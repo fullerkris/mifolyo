@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AuthLoginRequest;
 use App\Http\Requests\AuthRegisterRequest;
 use App\Models\User;
+use App\Services\ActivityInbox;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,12 +48,13 @@ class AuthController extends Controller
         }, 3);
     }
 
-    public function me(Request $request): JsonResponse
+    public function me(Request $request, ActivityInbox $inbox): JsonResponse
     {
         return response()->json([
             'data' => array_merge($request->user()->toArray(), [
                 'onboarding' => $request->user()->onboardingState(),
                 'interests' => $request->user()->interests ?? [],
+                'unread' => $inbox->visible($request->user())->whereNull('read_at')->count(),
             ]),
         ])->header('Cache-Control', 'private, no-store');
     }

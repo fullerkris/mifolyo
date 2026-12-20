@@ -11,8 +11,8 @@
             @error('q')
                 <p class="mf-form-error" role="alert">{{ $message }}</p>
             @enderror
-            <p class="mf-search-hint">Search indexed pages by keyword, then open a result’s discussions.</p>
-            <p class="mf-home-topics"><a class="mf-button mf-secondary" href="{{ route('topics') }}">Find a conversation →</a><span>Explore discussions by topic{{ session()->has('forum.user') ? ' and your saved interests' : '' }}.</span></p>
+            <p class="mf-search-hint">Search indexed pages by keyword, or try a #tag to <a class="mf-text-link" href="{{ route('forum.search') }}">search the forum</a>.</p>
+            <p class="mf-home-topics"><a class="mf-button mf-secondary" href="{{ route('topics') }}">Find a conversation →</a><span>Explore discussions by topic{{ session()->has('forum.user') ? ' and your saved interests' : '' }}.</span> <a class="mf-text-link" href="{{ route('communities.index') }}">Browse communities</a></p>
         </section>
         <section id="how-it-works" class="mf-how" aria-labelledby="how-title">
             <div class="mf-section-heading">

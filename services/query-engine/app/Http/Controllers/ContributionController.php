@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ForumApi;
+use App\Support\PostTags;
 use App\Support\ThreadContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class ContributionController extends Controller
         } elseif ($comment === null) {
             $rules['title'] = ['required', 'string', 'max:300'];
             $rules['body'] = ['present', 'nullable', 'string', 'max:50000'];
+            $rules['tags'] = PostTags::rules();
         } else {
             $rules['body'] = ['required', 'string', 'max:10000'];
         }
@@ -29,7 +31,10 @@ class ContributionController extends Controller
         // Keep edits separate from the reply composer and from other authors' sessions.
         $feedback = compact('actor', 'thread', 'comment', 'delete');
         if (! $delete) {
-            foreach (['title' => 300, 'body' => $comment === null ? 50000 : 10000] as $field => $limit) {
+            foreach (['title' => 300, 'body' => $comment === null ? 50000 : 10000, 'tags' => 400] as $field => $limit) {
+                if ($field === 'tags' && ! $request->has('tags')) {
+                    continue;
+                }
                 $value = $request->input($field);
                 if (isset($rules[$field]) && (is_string($value) || $value === null) && mb_strlen((string) $value) <= $limit) {
                     $feedback['draft'][$field] = (string) $value;
@@ -51,6 +56,9 @@ class ContributionController extends Controller
         }
 
         $input = $validator->validated();
+        if (array_key_exists('tags', $input)) {
+            $input['tags'] = PostTags::parse($input['tags']);
+        }
         unset($input['confirm_delete']);
         $revision = (int) $input['content_revision'];
         $input['content_revision'] = $revision;

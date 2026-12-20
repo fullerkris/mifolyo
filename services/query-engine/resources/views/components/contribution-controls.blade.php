@@ -43,6 +43,9 @@
                 @endunless
                 <label for="{{ $key }}-body">{{ $comment ? 'Reply text' : 'Thread text' }}</label>
                 <textarea id="{{ $key }}-body" name="body" rows="5" maxlength="{{ $comment ? 10000 : 50000 }}" @required($comment || ($item['content_type'] ?? '') === 'text')>{{ $draft['body'] ?? $item['body'] ?? '' }}</textarea>
+                @unless ($comment)
+                    <x-tag-field :id="$key.'-tags'" :value="$draft['tags'] ?? implode(', ', $item['tags'] ?? [])" />
+                @endunless
                 <button class="mf-button mf-primary" type="submit">Save {{ $label }}</button>
             </form>
         </details>

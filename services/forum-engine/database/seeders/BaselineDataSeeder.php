@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\Community;
 use App\Models\CommunityMembership;
 use App\Models\Post;
+use App\Models\Sphere;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Seeder;
@@ -74,6 +75,9 @@ class BaselineDataSeeder extends Seeder
             ]
         );
 
+        if ($general->wasRecentlyCreated) {
+            $general->placements()->create(['sphere_id' => Sphere::where('slug', 'general')->firstOrFail()->id]);
+        }
         $this->upsertMembership($general->id, $admin->id, 'owner');
         $this->upsertMembership($general->id, $moderator->id, 'moderator');
         $this->upsertMembership($general->id, $member->id, 'member');

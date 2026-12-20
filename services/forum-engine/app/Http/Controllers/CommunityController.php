@@ -7,6 +7,7 @@ use App\Models\Community;
 use App\Models\CommunityEvent;
 use App\Models\CommunityMembership;
 use App\Models\Post;
+use App\Models\ResearchLibrary;
 use App\Models\Sphere;
 use App\Services\CommunityEligibility;
 use App\Services\DiscussionSearch;
@@ -70,6 +71,8 @@ class CommunityController extends Controller
 
         return response()->json(['data' => $community->toArray() + [
             'viewer_role' => $role,
+            'libraries' => $role ? ResearchLibrary::visibleTo($user)->where('community_id', $community->id)
+                ->orderBy('title')->get(['id', 'title']) : [],
             'events' => $community->is_nsfw ? [] : CommunityEvent::where('community_id', $community->id)
                 ->agenda()->limit(3)->get(['id', 'title', 'starts_at', 'cancelled_at']),
             'related' => $related,

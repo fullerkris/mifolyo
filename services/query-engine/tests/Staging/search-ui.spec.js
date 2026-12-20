@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
+import { submitAccount } from './account-helpers.js';
 import { assertStaging, forumURL, sourceURL, signIn } from './helpers.js';
 
 test.beforeEach(async ({ request }) => assertStaging(request));
@@ -131,9 +132,10 @@ test('sign-in, thread creation, nested replies and expired-session drafts persis
         await expect(page.locator('[data-thread-status]')).toContainText('No discussions yet');
         await page.getByRole('link', { name: 'Sign in to start a thread' }).click();
         if (!isMobile) {
-            await page.getByLabel('Email', { exact: true }).fill('reader@staging.mifolyo.test');
-            await page.getByLabel('Password', { exact: true }).fill('incorrect-password');
-            await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+            await submitAccount(page, 'Sign in', async () => {
+                await page.getByLabel('Email', { exact: true }).fill('reader@staging.mifolyo.test');
+                await page.getByLabel('Password', { exact: true }).fill('incorrect-password');
+            });
             await expect(page.getByRole('alert')).toContainText('Invalid credentials');
             await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
         }
@@ -203,13 +205,14 @@ test('registration returns to the selected conversation and sign-out ends access
     const username = `staging_${randomUUID().replaceAll('-', '').slice(0, 16)}`;
     await page.goto(`/threads/${thread.id}`);
     await page.getByRole('link', { name: 'create an account', exact: true }).click();
-    await page.getByLabel('Display name').fill('Staging browser reader');
-    await page.getByLabel('Username', { exact: true }).fill(username);
-    await page.getByLabel('Email', { exact: true }).fill(`${username}@staging.mifolyo.test`);
-    await page.getByLabel('Password', { exact: true }).fill('local-staging-only-password');
-    await page.getByLabel('Confirm password').fill('local-staging-only-password');
-    await page.screenshot({ path: testInfo.outputPath('registration.png'), fullPage: true });
-    await page.getByRole('button', { name: 'Create account', exact: true }).click();
+    await submitAccount(page, 'Create account', async () => {
+        await page.getByLabel('Display name').fill('Staging browser reader');
+        await page.getByLabel('Username', { exact: true }).fill(username);
+        await page.getByLabel('Email', { exact: true }).fill(`${username}@staging.mifolyo.test`);
+        await page.getByLabel('Password', { exact: true }).fill('local-staging-only-password');
+        await page.getByLabel('Confirm password').fill('local-staging-only-password');
+        await page.screenshot({ path: testInfo.outputPath('registration.png'), fullPage: true });
+    });
     await expect(page).toHaveURL(new RegExp(`/threads/${thread.id}$`));
     await expect(page.locator('.mf-account-name')).toHaveText(username);
     const cookie = (await page.context().cookies()).find((cookie) => cookie.name === 'mifolyo_search_staging_session');

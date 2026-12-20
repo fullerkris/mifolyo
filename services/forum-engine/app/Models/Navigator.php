@@ -7,9 +7,31 @@ use App\Support\SourceUrlNormalizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Navigator extends Model
 {
+    public static function named(User $owner, string $name, ?self $existing = null): self
+    {
+        $name = Str::squish($name);
+        $key = hash('sha256', mb_strtolower($name));
+        $sameName = self::query()->where('user_id', $owner->id)->where('name_key', $key);
+        if ($existing) {
+            $sameName->whereKeyNot($existing->id);
+        }
+        if ($name === '' || $sameName->exists()) {
+            throw ValidationException::withMessages(['name' => 'Choose a distinct Navigator name.']);
+        }
+        $workspace = $existing ?? new self;
+        $workspace->user_id = $owner->id;
+        $workspace->name = $name;
+        $workspace->name_key = $key;
+        $workspace->save();
+
+        return $workspace;
+    }
+
     protected function casts(): array
     {
         return ['dashboard' => 'array', 'watch_participation' => 'boolean', 'dashboard_revision' => 'integer'];

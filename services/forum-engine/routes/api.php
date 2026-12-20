@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AccountController;
-use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CommentController;
@@ -55,7 +54,6 @@ Route::delete('/auth/account', [AccountController::class, 'destroy'])
 
 Route::middleware(['auth:api', 'auth.token.fresh', 'throttle:api-read'])->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
-    Route::get('/communities/{community:slug}/appearance', [AppearanceController::class, 'show']);
     Route::post('/auth/refresh', [AuthController::class, 'refresh']);
     Route::get('/navigators', [NavigatorController::class, 'index']);
     Route::post('/navigators/{navigator}/citations', [ResearchController::class, 'citations'])->whereNumber('navigator');
@@ -104,7 +102,6 @@ Route::middleware(['auth:api', 'auth.token.fresh', 'throttle:api-write'])->group
     Route::delete('/navigators/{navigator}/discussions/{bookmark}', [NavigatorController::class, 'removeDiscussion'])
         ->whereNumber(['navigator', 'bookmark']);
     Route::post('/communities', [CommunityController::class, 'store']);
-    Route::put('/communities/{community:slug}/appearance', [AppearanceController::class, 'update']);
     Route::post('/communities/{community:slug}/events', [CalendarController::class, 'publish']);
     Route::match(['put', 'delete'], '/communities/{community:slug}/events/{event}', [CalendarController::class, 'publish'])->whereNumber('event');
     Route::post('/communities/{community:slug}/join', [CommunityController::class, 'join']);

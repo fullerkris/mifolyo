@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Services\ForumApi;
-use App\Support\BoardTheme;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -114,62 +113,5 @@ class CommunityPageTest extends TestCase
         $this->signedIn();
         $this->get('/communities/club')->assertServiceUnavailable()->assertDontSee('Confidential club');
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/api/feeds/'));
-    }
-
-    public function test_theme_renders_only_compiled_markup_and_falls_back_without_losing_core_controls(): void
-    {
-        $board = ['id' => 7, 'name' => 'Garden <club>', 'slug' => 'club', 'member_count' => 2,
-            'placements' => [], 'is_private' => false, 'viewer_role' => null, 'description' => null,
-            'moderators' => [], 'related' => [], 'sub_spheres' => [], 'sub_sphere_posts' => [],
-            'available_spheres' => [], 'rules' => null, 'welcome' => null, 'resources' => []];
-        $theme = ['mark' => 'GC', 'layout' => [[], ['feature'], ['about', 'resources', 'spheres']],
-            'panel' => [['tag' => 'h2', 'styles' => ['color' => '#124432']], ['text' => 'Join {{name}} <img>'], ['end' => 'h2']],
-        ] + BoardTheme::DEFAULT;
-        $responses = Http::sequence();
-        foreach ([$theme, $theme,
-            ['panel' => [['tag' => 'script', 'styles' => []], ['end' => 'script']]] + $theme,
-            ['panel' => [['tag' => 'div', 'styles' => ['color' => '#ffffff;position:fixed']], ['end' => 'div']]] + $theme,
-            ['panel' => [['tag' => 'p', 'styles' => []], ['tag' => 'section', 'styles' => []], ['end' => 'section'], ['end' => 'p']]] + $theme,
-            ['layout' => [['about'], ['feature'], ['resources']]] + $theme,
-        ] as $design) {
-            $responses->push(['data' => ['theme' => $design] + $board]);
-        }
-        Http::fake(['forum.test/api/communities/club' => $responses,
-            'forum.test/api/feeds/community/club*' => Http::response(['data' => [], 'current_page' => 1, 'last_page' => 1])]);
-        $this->get('/communities/club')->assertOk()->assertSee('Join Garden <club> <img>')
-            ->assertSee('<h2 style="color:#124432">', false)->assertDontSee('Join Garden <club>', false);
-        foreach (['?plain=1', '', '', '', ''] as $suffix) {
-            $this->get('/communities/club'.$suffix)->assertOk()->assertDontSee('mf-theme-panel')->assertDontSee('position:fixed')
-                ->assertSee('Search this community')->assertSee('Sign in to join')->assertSee('id="sub-spheres"', false);
-        }
-    }
-
-    public function test_the_editor_rejects_future_or_unordered_publication_history(): void
-    {
-        $draft = ['viewer_id' => 4, 'board' => ['name' => 'Club', 'slug' => 'club'], 'revision' => 4,
-            'draft' => ['html' => 'Private design'] + BoardTheme::DEFAULT, 'preview' => BoardTheme::DEFAULT];
-        $responses = Http::sequence();
-        foreach ([[5], [2, 4], [4, 4]] as $versions) {
-            $history = array_map(fn ($revision) => ['revision' => $revision, 'created_at' => '2026-12-14 12:00:00'], $versions);
-            $responses->push(['data' => $draft + ['history' => $history]]);
-        }
-        $this->signedIn(['forum.test/api/communities/club/appearance' => $responses]);
-        for ($request = 0; $request < 3; $request++) {
-            $this->get('/communities/club/appearance')->assertServiceUnavailable()->assertDontSee('Private design');
-        }
-    }
-
-    public function test_editor_checks_viewer_and_rejects_stale_or_cross_account_publications(): void
-    {
-        $path = '/communities/club/appearance';
-        $this->get($path)->assertRedirect('/sign-in?return_to=%2Fcommunities%2Fclub%2Fappearance');
-        $this->signedIn(['forum.test/api/communities/club/appearance' => Http::sequence()
-            ->push(['data' => ['viewer_id' => 6, 'draft' => ['html' => 'Private panel']]])
-            ->push([], 409)]);
-        $this->get($path)->assertServiceUnavailable()->assertDontSee('Private panel');
-        $this->put($path, ['user_id' => '8', 'action' => 'publish', 'revision' => 1])->assertConflict();
-        $this->put($path, ['user_id' => '4', 'action' => 'publish', 'revision' => 1, 'html' => 'Do not forward'])
-            ->assertConflict()->assertSee('Review the latest draft')->assertDontSee('Do not forward')->assertSessionMissing('_old_input');
-        Http::assertSent(fn ($r) => $r->method() === 'PUT' && $r['revision'] === 1 && ! isset($r['html']));
     }
 }

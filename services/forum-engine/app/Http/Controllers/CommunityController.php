@@ -10,7 +10,6 @@ use App\Models\Post;
 use App\Models\ResearchLibrary;
 use App\Models\Sphere;
 use App\Services\CommunityEligibility;
-use App\Services\CommunityTheme;
 use App\Services\DiscussionSearch;
 use App\Services\FeedService;
 use Illuminate\Http\JsonResponse;
@@ -72,7 +71,6 @@ class CommunityController extends Controller
 
         return response()->json(['data' => $community->toArray() + [
             'viewer_role' => $role,
-            'theme' => CommunityTheme::published($community),
             'libraries' => $role ? ResearchLibrary::visibleTo($user)->where('community_id', $community->id)
                 ->orderBy('title')->get(['id', 'title']) : [],
             'events' => $community->is_nsfw ? [] : CommunityEvent::where('community_id', $community->id)

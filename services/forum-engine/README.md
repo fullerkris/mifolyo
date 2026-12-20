@@ -356,24 +356,6 @@ use the authenticated account. Responses are private and non-cacheable.
   are independent private Navigators; sharing never copies subscriptions,
   notes, annotations, discussion bookmarks, maps, searches or collections.
 
-## Community appearance
-
-`2026_12_14_020000` adds one replaceable draft and immutable published
-versions per board. Owners use `GET /api/communities/{slug}/appearance` to
-read the current `revision`, draft, compiled preview and publication history.
-`PUT` requires that revision (initially 0; stale requests return 409):
-
-- `action=preset` starts a draft using `preset` `forum`, `magazine`,
-  `gallery`, `journal`, `bulletin` or `showcase`.
-- `action=save` replaces the draft with a validated design. `layout` holds
-  three ordered widget lists. About, resources and sub-spheres are required.
-  `ThemePanel` parses the optional HTML and CSS into bounded text, element
-  and style tokens; selectors, source markup and scripts never run on a board.
-- `action=publish` publishes the stored draft; `action=restore` publishes
-  an earlier published `version` as a new revision. Both discard the draft.
-  Board readers receive the compiled publication only. An invalid publication
-  falls back to the standard layout. See the [editor and supported markup](../query-engine/README.md#community-appearance).
-
 ## Thread and comment votes
 
 `POST /api/votes` sets the authenticated user's vote explicitly:

@@ -95,25 +95,70 @@ def timing(context, armed_from_ns, held, dispatch_ns, final, finished_ns):
         "arm_begin_ns": start, "finished_observed_ns": end}
 
 
-def confinement(raw, admission, frames, start, end, collected):
-    """Validate a separate lifetime inventory, not just a startup cgroup sample."""
+def _task_lifetime(row, identities, admitted, bounds, stopped):
+    """Check the closed per-role event sequence against the admitted generation."""
+    role = row["role"]
+    main = identities[role]
+    heartbeat = role == "target" and main["case_id"].startswith("P3.heartbeat.")
+    events = row["task_events"]
+    # Two successive workers have the same peak as one worker. Accept only
+    # the complete sequence, never an inferred lifetime from a peak or a poll.
+    kinds = ("main", "thread", "exit", "exit") if heartbeat else ("main", "exit")
+    require(type(events) is list and len(events) == len(kinds), "TASK_COUNT")
+    previous = row["from_ns"]
+    for seq, (event, kind) in enumerate(zip(events, kinds)):
+        exact(event, ("seq", "kind", "at_ns", "pid", "tid", "start_ticks"))
+        integer(event["seq"], seq, seq)
+        require(event["kind"] == kind, "TASK_ORDER")
+        previous = clock_ns(event["at_ns"], previous)
+        integer(event["pid"], main["pid"], main["pid"])
+        integer(event["tid"], 1, 4194304)
+        integer(event["start_ticks"], main["start_ticks"])
+
+    for event in (events[0], events[-1]):
+        require(event["tid"] == main["tid"] and event["start_ticks"] == main["start_ticks"], "TASK_MAIN")
+    witness = bounds["witness"]
+    # The observer can exit after dispatch; the oracle serves the final read
+    # after FINISHED. The target may exit before FINISHED reaches the controller.
+    earliest_exit = {"observer": witness["dispatch_ns"], "target": witness["post_continuation_ns"],
+        "oracle": bounds["finished_observed_ns"]}[role]
+    require(events[0]["at_ns"] <= admitted and earliest_exit <= events[-1]["at_ns"] <= stopped, "TASK_INTERVAL")
+    if heartbeat:
+        created, exited = events[1:3]
+        # Only the observer shares the target PID namespace.
+        require(created["tid"] not in (main["tid"], identities["observer"]["tid"]) and
+            all(created[k] == exited[k] for k in ("tid", "start_ticks")), "TASK_THREAD")
+        require(bounds["arm_begin_ns"] <= created["at_ns"] <= witness["pre_witness_ns"] and
+            witness["post_continuation_ns"] <= exited["at_ns"] <= bounds["finished_observed_ns"], "TASK_HEARTBEAT")
+    peak = len(events) // 2
+    integer(row["tasks_peak"], peak, peak)
+
+
+def confinement(raw, admission, frames, bounds, end, collected):
+    """Validate separate lifetime inventories against the rejoined frames and timing."""
     exact(raw, ACTORS)
-    clock_ns(collected, clock_ns(end, clock_ns(start, 1)))
+    exact(frames, ACTORS)
+    exact(admission, ACTORS)
+    identities = {role: native_frame(frames[role][0], "IDENTITY") for role in ACTORS}
+    clocks = {role: native_frame(frames[role][3], "CLOCK")["monotonic_ns"] for role in ACTORS}
+    clock_ns(bounds["arm_begin_ns"], max(clocks.values()))
+    clock_ns(collected, clock_ns(end, bounds["finished_observed_ns"]))
     peaks = {}
     for role in ACTORS:
         row = decode(raw[role], LIMITS["receipt_bytes"])
         exact(row, ("role", "invocation_sha256", "container_sha256", "identity_sha256", "observation_sha256",
-            "from_ns", "until_ns", "memory_peak", "tasks_peak", "restarts", "oom_events", "unexpected_tasks",
+            "from_ns", "until_ns", "memory_peak", "tasks_peak", "task_events", "restarts", "oom_events", "unexpected_tasks",
             "policy_changes", "identity_changes", "lost_events"))
         for key in ("role", "invocation_sha256", "container_sha256", "identity_sha256", "observation_sha256"):
             require(row[key] == admission[role][key], "MONITOR_BINDING")
+        require(row["role"] == role and row["identity_sha256"] == sha(frames[role][0]) and
+            row["observation_sha256"] == sha(b"".join(frames[role])), "MONITOR_GENERATION")
         sample = native_frame(frames[role][2], "RESOURCES")
-        require(clock_ns(row["from_ns"], 1) <= start, "MONITOR_INTERVAL")
+        require(clock_ns(row["from_ns"], 1) <= min(clocks.values()), "MONITOR_INTERVAL")
         require(clock_ns(row["until_ns"], end) <= collected, "MONITOR_FUTURE")
         for key in ("restarts", "oom_events", "unexpected_tasks", "policy_changes", "identity_changes", "lost_events"):
             integer(row[key], 0, 0)
-        expected = 2 if role == "target" and admission[role]["case_id"].startswith("P3.heartbeat.") else 1
-        integer(row["tasks_peak"], expected, expected)
+        _task_lifetime(row, identities, clocks[role], bounds, end)
         peaks[role] = integer(row["memory_peak"], sample["memory_peak"], LIMITS[role + "_memory"])
     return peaks
 
@@ -243,7 +288,6 @@ class Rehearsal:
     def _drive(self):
         streams, peers, frames, session = self._join()
         observer, target = streams["observer"], streams["target"]
-        first = min(native_frame(rows[3], "CLOCK")["monotonic_ns"] for rows in frames.values())
         start = self._now(max(native_frame(rows[3], "CLOCK")["monotonic_ns"] for rows in frames.values()))
         require(start < self.context["not_after_ns"], "TRIAL_EXPIRED")
         for stream in streams.values():
@@ -288,7 +332,7 @@ class Rehearsal:
         stopped = self._now()
         raw = self.monitor()
         collected = self._now()
-        peaks = confinement(raw, peers, frames, first, stopped, collected)
+        peaks = confinement(raw, peers, frames, bounds, stopped, collected)
         for row in raw.values():
             target.budget.frame()
             target.budget.consume(len(row))

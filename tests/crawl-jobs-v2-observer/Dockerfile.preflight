@@ -6,10 +6,11 @@ COPY --from=cli /usr/local/bin/docker /usr/bin/docker
 WORKDIR /probe
 COPY --chmod=0644 contracts.py controller.py desktop_clock.py docker_backend.py engine_metadata.py host_preflight.py \
     linux_observation.py local_process.py oracle.py owned_resources.py profiles.py \
-    runtime_admission.py runtime_context.py streams.py context_files.py ./
+    runtime_admission.py runtime_context.py streams.py context_files.py task_sources.py ./
 # Verify the clock probe can load its modules as its actual user, even after a 077 checkout.
 USER 999:999
 RUN python3 -E -s -B /probe/desktop_clock.py --help > /dev/null
+RUN python3 -E -s -B /probe/task_sources.py --help > /dev/null
 USER 0:0
 # Check the adapter's ownership/mode contract and native ELF without invoking it.
 RUN python3 -B -c 'import os, contracts, docker_backend as d; d.verify_cli(); contracts.require(contracts.elf_architecture(open(d.DOCKER, "rb").read(64)) == os.uname().machine, "DOCKER_ARCHITECTURE")'

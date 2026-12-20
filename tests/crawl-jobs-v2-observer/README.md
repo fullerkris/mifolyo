@@ -263,6 +263,41 @@ true, `pair_differences` lists the clock fields that differ for each pair.
 Look at `private1_joined` in particular: sharing a PID namespace does not
 guarantee a shared time namespace. No native actor or collector is started.
 
+#### Task event prerequisites on Docker Desktop
+
+Use the freshly built preflight image to check which event sources warrant
+further testing. Run this probe as the only process in a disposable container,
+with no socket or host mounts:
+
+```sh
+docker --context desktop-linux run --rm --pull=never --platform linux/arm64 \
+  --network none --read-only --user 999:999 --cap-drop ALL \
+  --security-opt no-new-privileges --ulimit core=0:0 --cpus 1 \
+  --pids-limit 16 --memory 64m --memory-swap 64m --entrypoint python3 \
+  "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')" \
+  -E -s -B /probe/task_sources.py
+```
+
+`DIAGNOSTIC_ONLY` (exit 0) means the check completed. `UNAVAILABLE` (exit 1)
+discards the observations, including when the probe cannot confirm its
+architecture or confinement. Neither result admits the host.
+
+- The kernel configuration records build options for the process connector,
+  task accounting, perf and tracing. `UNREPORTED` means the option was absent
+  from the configuration. `TASKSTATS` exit accounting alone cannot establish
+  when a thread was created.
+- `fork_id` and `exit_id` check the corresponding scheduler event IDs under
+  `/sys/kernel/tracing`. A missing file describes this container's view.
+- `perf_self` tries one disabled software dummy event for the calling thread
+  with lifecycle records requested. It closes the descriptor immediately.
+  `OPENED_DISABLED` says nothing about observing another process. A denial
+  such as `EPERM` does not identify the policy responsible. No retry, policy
+  change, trace subscription or record collection follows.
+
+An independent source still has to cover each admitted generation through
+exit, distinguish threads from children and detect lost events. Keep the
+collector, common clock and native authorization checks separate.
+
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
 retains its historical host and evidence scope.
@@ -751,6 +786,22 @@ process ID, thread ID and start ticks. Only a heartbeat target can add a
 thread, exactly once. The same worker must span the selected pre/post witnesses
 and exit before observed completion. A child process, two successive workers
 with the same peak, or a substituted exit generation invalidates the case.
+
+Before creating that frame, `task_history.py` checks a private, dedicated
+stream for each simulated role. The opening cursor precedes the first creation
+and binds the preparation, invocation, case, container, role, clock context and
+source generation. A separate closing cursor records the producer position
+and generation after draining. A changed generation or drop counter,
+missing drain confirmation, duplicate, gap or mismatch with the producer count
+invalidates the interval before any event is renumbered. Each task also needs
+a matching live observation and exit confirmation. These corroborate known
+tasks; they cannot replace a missing event. The cursor records and confirmations
+are local inputs and never enter the controller wire format or exported data.
+
+The fixtures supply both cursors and the confirmations. This tests the checks a
+collector needs. A real source still has to establish independent provenance,
+deliver original sequence numbers and loss counters, and guarantee the final
+drain. A reader cannot reconstruct these guarantees from the events it received.
 
 The controller also requires bounded memory, matching task peaks and zero
 lost events, unexpected tasks, OOMs, restarts or policy/identity changes.

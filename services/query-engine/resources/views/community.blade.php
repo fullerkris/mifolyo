@@ -109,7 +109,7 @@
                         <article class="mf-thread">
                             <p class="mf-eyebrow">{{ ($post['content_type'] ?? 'link') === 'text' ? 'Original post' : 'Source discussion' }}{{ !empty($post['edited_at']) ? ' · Edited' : '' }}</p>
                             <h3><a href="{{ route('threads.show', $post['id']) }}">{{ $post['title'] }}</a></h3>
-                            <p class="mf-thread-meta"><x-forum-author :author="$post['author'] ?? null" /> · {{ $post['score'] }} points · {{ $post['comment_count'] }} {{ $post['comment_count'] === 1 ? 'reply' : 'replies' }}{{ $post['is_locked'] ? ' · Locked' : '' }}</p>
+                            <p class="mf-thread-meta"><x-forum-author :author="$post['author'] ?? null" :link="true" /> · {{ $post['score'] }} points · {{ $post['comment_count'] }} {{ $post['comment_count'] === 1 ? 'reply' : 'replies' }}{{ $post['is_locked'] ? ' · Locked' : '' }}</p>
                             @if ($post['body'])<p class="mf-thread-body">{{ Str::limit($post['body'], 260) }}</p>@endif
                             <x-post-tags :tags="$post['tags'] ?? []" />
                             @if ($url = \App\Support\SourceUrl::http($post['reading_url'] ?? $post['source_url'] ?? null))

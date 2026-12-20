@@ -176,6 +176,15 @@ selector and contrasting six-digit hex colors. The server compiles styles
 to individual panel elements. Remote content, scripts and global selectors
 are outside this vocabulary. Shared controls stay in the application layout.
 
+#### Contributor profiles
+
+Follow a username on a thread or reply to `/contributors/{username}`.
+Each page shows up to 12 contributions, newest first. Totals reflect what
+you can read now. Reply links go to the exact comment; **Back to contributions**
+restores the page. A deleted account or removed reply has no profile link.
+The page works without JavaScript. On seeded staging, try
+`/contributors/staging_reader` or run `npm run test:staging -- contributors.spec.js`.
+
 #### Verification
 
 With PHP 8.4+ and the locked MongoDB extension dependency available:

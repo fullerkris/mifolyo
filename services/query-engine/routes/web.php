@@ -6,6 +6,7 @@ use App\Http\Controllers\BrowserForumController;
 use App\Http\Controllers\CalendarPageController;
 use App\Http\Controllers\CommunityPageController;
 use App\Http\Controllers\ContributionController;
+use App\Http\Controllers\ContributorPageController;
 use App\Http\Controllers\DashboardPageController;
 use App\Http\Controllers\DiscoveryPageController;
 use App\Http\Controllers\ForumAccountController;
@@ -102,6 +103,8 @@ Route::prefix('navigators')->name('navigators.')->middleware([RequireForumAccoun
 Route::middleware('throttle:communities')->group(function () {
     Route::pattern('slug', '[a-z0-9_-]{1,140}');
     Route::get('/forum', [DiscoveryPageController::class, 'index'])->name('forum.search');
+    Route::get('/contributors/{username}', ContributorPageController::class)
+        ->where('username', '[a-z0-9_-]{3,40}')->name('contributors.show');
     Route::get('/tags/{tag}', [DiscoveryPageController::class, 'index'])->name('tags.show');
     Route::match(['put', 'delete'], '/tags/{tag}', [DiscoveryPageController::class, 'follow'])
         ->middleware(RequireForumAccount::class)->name('tags.follow');

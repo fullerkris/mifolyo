@@ -38,11 +38,13 @@ test('related thumbnail failure has a readable fallback and keyboard-accessible 
 test('discussion cards, threads and nested replies show author levels and tolerate missing authors', async ({ page, browser, baseURL }, info) => {
     await page.goto('/discussions?url=https%3A%2F%2Fexample.test%2Fsource');
     await expect(page.locator('.mf-thread .mf-author-level')).toHaveText(['Level 4', 'Level 2']);
+    await expect(page.locator('.mf-thread a.mf-author-name').first()).toHaveAttribute('href', '/contributors/reader');
     await page.locator('.mf-thread-open').first().click();
     await expect(page.locator('.mf-thread-detail .mf-author-level')).toHaveText('Level 4');
     await expect(page.locator('#comment-4 > article .mf-author-level')).toHaveText('Level 4');
     await expect(page.locator('#comment-5 .mf-author-level')).toHaveText('Level 2');
     await expect(page.locator('#comment-6 .mf-author-name')).toHaveText('Community member');
+    await expect(page.locator('#comment-6 a.mf-author-name, #comment-7 a.mf-author-name')).toHaveCount(0);
     await expect(page.locator('#comment-6 .mf-author-level, #comment-7 .mf-author-level')).toHaveCount(0);
     for (const width of info.project.name === 'mobile' ? [320] : [1440, 768]) {
         await page.setViewportSize({ width, height: 1000 });
@@ -58,6 +60,7 @@ test('discussion cards, threads and nested replies show author levels and tolera
         await noScript.goto('/threads/1');
         await expect(noScript.locator('.mf-thread-detail .mf-author-level')).toHaveText('Level 4');
         await expect(noScript.locator('#comment-5 .mf-author-level')).toHaveText('Level 2');
+        await expect(noScript.locator('#comment-5 a.mf-author-name')).toHaveAttribute('href', /\/contributors\/curious$/);
     } finally { await context.close(); }
 });
 

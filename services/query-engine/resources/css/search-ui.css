@@ -202,6 +202,10 @@ body:has(.mf-discussion-dialog[open]) { overflow: hidden; }
 .mf-create-thread button { align-self: start; margin-top: 6px; }
 .mf-form-error { color: var(--mf-error); margin: 12px 0; font-size: 14px; }
 .mf-discussion-page { max-width: 920px; }
+.mf-contributor .mf-discussion-heading { margin-bottom: 24px; }
+.mf-contributor h2 { font-size: 19px; line-height: 1.5; }
+.mf-contributor h2 a { text-decoration-color: var(--mf-line); text-underline-offset: 4px; }
+.mf-contributor h2 a:hover { color: var(--mf-blue); }
 .mf-back-link { display: inline-block; margin-bottom: 28px; }
 .mf-reading-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 24px; }
 .mf-reading-nav .mf-back-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0; }

@@ -7,10 +7,17 @@ import { initOnboarding } from './onboarding.js';
 import { initNavigator } from './navigator.js';
 
 const themeButton = document.querySelector('[data-theme-toggle]');
+const designPreview = document.querySelector('[data-design-preview]');
+const syncPreview = () => {
+    const root = designPreview?.contentDocument?.documentElement;
+    if (root) root.dataset.theme = document.documentElement.dataset.theme;
+};
+designPreview?.addEventListener('load', syncPreview);
 const updateThemeButton = () => {
     const dark = document.documentElement.dataset.theme === 'dark';
     themeButton?.setAttribute('aria-pressed', String(dark));
     themeButton?.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+    syncPreview();
 };
 if (themeButton) {
     themeButton.hidden = false;

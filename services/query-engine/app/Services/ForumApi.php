@@ -60,6 +60,9 @@ class ForumApi
 
     public static function returnTo(mixed $path): string
     {
+        if (is_string($path) && preg_match('~\A/communities/[a-z0-9_-]+/appearance\z~', $path)) {
+            return $path;
+        }
         if (is_string($path) && preg_match('~\A/(?:communities(?:/[a-z0-9_-]+)?|spheres/[a-z0-9_-]+|moderation)(?:\?(?:mine=1|sort=(?:new|top|hot)|view=(?:open|resolved|dismissed|history)|page=[1-9][0-9]*)(?:&page=[1-9][0-9]*)?)?\z~', $path)) {
             return $path;
         }
@@ -71,7 +74,7 @@ class ForumApi
 
             return $search === null ? '/' : $search.'#mf-return';
         }
-        if (is_string($path) && (str_starts_with($path, '/forum') || str_starts_with($path, '/tags/'))) {
+        if (is_string($path) && (str_starts_with($path, '/forum') || str_starts_with($path, '/tags/') || str_starts_with($path, '/contributors/'))) {
             return SearchContext::url($path) ?? '/';
         }
         if (is_string($path) && preg_match('~\A(/threads/[1-9][0-9]*(?:\?[^#]*)?)#(?:comment-[1-9][0-9]*|thread-votes)\z~', $path, $matches)) {

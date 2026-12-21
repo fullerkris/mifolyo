@@ -147,6 +147,44 @@ service checks [workspace ownership and library access](../forum-engine/README.m
   libraries also appear under Resources for current members. Copying a
   library leaves watches and alerts off.
 
+#### Community appearance
+
+Owners open **Edit appearance** on the board. Choose a template, place
+widgets in three columns, change palette, font, background, navigation,
+post layout or monogram, then **Save draft and preview**. Fit, desktop and
+mobile previews show the real feed for the saved design. If another tab
+changes the draft first, reload the editor to review the new version.
+Publish the saved draft or restore a
+published version. **Use default view** switches readers to the standard
+layout (`?plain=1`). The editor and preview work with JavaScript disabled.
+
+**Advanced HTML and CSS** applies to the custom panel only. For example:
+
+```html
+<section class="field"><h2>{{name}}</h2><p>Bring a notebook.</p></section>
+```
+
+```css
+.field { color: #164565; background-color: #e3f2fb; padding: 16px; }
+```
+
+Use paired `section`, `div`, `h2`, `h3`, `p`, `span`, `strong`, `em`,
+`small`, `ul`, `ol` and `li` tags with one optional class. Text can use
+`{{name}}`, `{{members}}`, `{{description}}` and `{{welcome}}`. The editor
+lists the supported CSS properties and ranges. Use a single tag or class
+selector and contrasting six-digit hex colors. The server compiles styles
+to individual panel elements. Remote content, scripts and global selectors
+are outside this vocabulary. Shared controls stay in the application layout.
+
+#### Contributor profiles
+
+Follow a username on a thread or reply to `/contributors/{username}`.
+Each page shows up to 12 contributions, newest first. Totals reflect what
+you can read now. Reply links go to the exact comment; **Back to contributions**
+restores the page. A deleted account or removed reply has no profile link.
+The page works without JavaScript. On seeded staging, try
+`/contributors/staging_reader` or run `npm run test:staging -- contributors.spec.js`.
+
 #### Verification
 
 With PHP 8.4+ and the locked MongoDB extension dependency available:
@@ -188,8 +226,11 @@ for publishing, discovery, author controls, private membership and combined
 search, including desktop, 320 px mobile and JavaScript-disabled journeys.
 Run `npm run test:staging -- dashboard.spec.js` for dashboard persistence,
 watch and reply delivery, and HTML-only event editing and cancellation.
-Run `npm run test:staging -- research.spec.js` for citation downloads, map
-navigation, public copies, invitation revocation and community suggestions.
+Run `npm run test:staging -- research.spec.js appearance.spec.js` for citation
+downloads, maps, audience checks, public copies, member suggestions, owner
+previews, publishing, default view and restoration on desktop and mobile.
+Reapply the Forum staging seed before these journeys. It supplies a separate
+eligible designer so preview requests have their own per-reader quota.
 
 ### Using Docker
 

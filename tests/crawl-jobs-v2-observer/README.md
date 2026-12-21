@@ -237,6 +237,12 @@ python3 -B tests/crawl-jobs-v2-observer/desktop_clock.py \
   --image "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')"
 ```
 
+The preflight and oracle recipes install their listed Python files as
+root-owned `0644` inside the images. This keeps them readable by `999:999`
+even when a checkout made with `umask 077` has owner-only files. The
+preflight build loads the clock command's help as that user. Rebuild older
+images after switching checkouts; keep local file permissions intact.
+
 This diagnostic launches two overlapping non-root probes with no mounts,
 network or Docker socket. The first holds its namespace until the second
 has finished. Each must repeat its observation before exiting. A difference
@@ -245,6 +251,52 @@ zero offsets and clock resolution. `MATCH` (exit 0) is only a comparison
 between the probes. `MISMATCH`, `UNAVAILABLE` and `CLEANUP_UNCONFIRMED` return
 1; for the last case use the reported label to check the remaining probes.
 The result never admits a host or substitutes for the trusted clock binding.
+
+Add `--topology` to the same command to compare three probes: two with
+private PID namespaces and one sharing the first probe's PID namespace.
+The diagnostic accepts no container name or ID. It uses the first probe's
+fresh Docker ID only after checking it against the unique run label. The
+shared pair must report the same PID namespace and the other private probe
+must report a different one on the same boot and namespace device. Missing
+or unstable observations return `UNAVAILABLE`. With `pid_layout_verified`
+true, `pair_differences` lists the clock fields that differ for each pair.
+Look at `private1_joined` in particular: sharing a PID namespace does not
+guarantee a shared time namespace. No native actor or collector is started.
+
+#### Task event prerequisites on Docker Desktop
+
+Use the freshly built preflight image to check which event sources warrant
+further testing. Run this probe as the only process in a disposable container,
+with no socket or host mounts:
+
+```sh
+docker --context desktop-linux run --rm --pull=never --platform linux/arm64 \
+  --network none --read-only --user 999:999 --cap-drop ALL \
+  --security-opt no-new-privileges --ulimit core=0:0 --cpus 1 \
+  --pids-limit 16 --memory 64m --memory-swap 64m --entrypoint python3 \
+  "$(docker --context desktop-linux image inspect mifolyo-c0-preflight:local --format '{{.Id}}')" \
+  -E -s -B /probe/task_sources.py
+```
+
+`DIAGNOSTIC_ONLY` (exit 0) means the check completed. `UNAVAILABLE` (exit 1)
+discards the observations, including when the probe cannot confirm its
+architecture or confinement. Neither result admits the host.
+
+- The kernel configuration records build options for the process connector,
+  task accounting, perf and tracing. `UNREPORTED` means the option was absent
+  from the configuration. `TASKSTATS` exit accounting alone cannot establish
+  when a thread was created.
+- `fork_id` and `exit_id` check the corresponding scheduler event IDs under
+  `/sys/kernel/tracing`. A missing file describes this container's view.
+- `perf_self` tries one disabled software dummy event for the calling thread
+  with lifecycle records requested. It closes the descriptor immediately.
+  `OPENED_DISABLED` says nothing about observing another process. A denial
+  such as `EPERM` does not identify the policy responsible. No retry, policy
+  change, trace subscription or record collection follows.
+
+An independent source still has to cover each admitted generation through
+exit, distinguish threads from children and detect lost events. Keep the
+collector, common clock and native authorization checks separate.
 
 See the [current C0 handoff](../../DOCUMENTATION.md#current-status). The
 [October host checkpoint](https://github.com/fullerkris/mifolyo/blob/0ba792cd25441747ccb95e5ceed7c7a1acc3d03a/docs/crawl-jobs-v2-m4-c0-native-preflight-2026-10-17.md)
@@ -457,7 +509,7 @@ The closed deployment object contains:
   `anchor` with the same architecture;
 - a canonical numeric IPv4/IPv6 `host` and integer `port` (no DNS names/options);
 - dedicated `service_uid` / `service_gid`, neither root nor actor UID/GID 999;
-- exactly one out-of-band verified `ssh-ed25519` host key and client public key,
+- distinct, out-of-band verified `ssh-ed25519` host and client public keys,
   each in `ssh-ed25519 BASE64` form without comments/options;
 - reviewed `ssh_client_sha256` for controller `/usr/bin/ssh` and
   `host_python_sha256` for the host's forced-command interpreter.
@@ -475,6 +527,14 @@ python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
 python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
   --check-bundle /absolute/private/new-context-bundle
 ```
+
+Before creating the directory, when checking the bundle and when loading the
+controller credentials, the local OpenSSH `ssh-keygen -y` command reads the
+validated private bytes through a pipe. Its public key must match the pinned
+client key. The check discards the comment and refuses an encrypted, malformed
+or mismatched identity. It needs a local user with a passwd entry, `/dev/stdin`
+and the system `/usr/bin/ssh-keygen` (part of `openssh-client` on Debian).
+It does not contact the server, authenticate the host or approve the deployment.
 
 The generator creates separate `host/` and `controller/` payloads. It generates
 a fresh 32-byte HMAC key unless one is supplied to the Python API, and places
@@ -503,9 +563,8 @@ On the independently identified test host, the operator must:
    `/etc/ssh/sshd_config.d/obs1-context.conf`, with its `Match User obs1-context`
    restrictions. Confirm the server includes that directory and validates with
    `sshd -t`; collect the effective `sshd -T -C ...` configuration for this user
-   and actual client address. `validate_sshd_output()` checks the required policy
-   and global `permituserenvironment no`; validating supplied text alone is not
-   proof that the live daemon loaded it. Reload belongs to the operator's change.
+   and actual client address. Check that capture as described below. Reload
+   belongs to the operator's change.
 5. Verify collector placement and permissions without adding capabilities,
    changing Yama/LSM policy, mounting securityfs, or joining host namespaces.
    Missing observations remain a refusal.
@@ -516,6 +575,30 @@ requires original command `obs1-context-v1`, the admitted service identity,
 matching service/anchor architecture, exact root-owned code inventory and
 architecture-checked interpreter digest. It then delegates to
 the bounded signed context worker. It does not offer a shell or caller pathname.
+
+#### Check an effective SSH configuration offline
+
+Keep the complete `sshd -T -C` stdout in a private file (0600, single link)
+inside an owned 0700 directory. Use a successful capture for the intended
+account and address, with stderr separate. Preserve the original bytes,
+including the final newline. From the repository root, with `capture` set to
+the file path, run:
+
+```sh
+python3 -I -B tests/crawl-jobs-v2-observer/context_provision.py \
+  --check-sshd-output "$capture"
+```
+
+The checker reads at most 65,536 bytes. Each required setting, including
+`permituserenvironment no`, must occur exactly once. OpenSSH may print separate
+`listenaddress`, `hostkey` and `acceptenv` rows. Only distinct entries may
+repeat; accepted environment patterns are limited to `LANG`, `LC_*`,
+`COLORTERM` and `NO_COLOR`. Other repeated keys, malformed rows and changed
+restrictions fail closed. Keep the capture private; the receipt contains the
+SHA-256 of the entire input, `PASS_POLICY_INPUT` and a false
+`live_daemon_verified` flag. It cannot establish where the text came from, which keys are installed,
+whether the daemon loaded it, or whether a session authenticated. The checker
+never starts or reloads a server.
 
 #### Controller preflight
 
@@ -726,11 +809,39 @@ the last phase and a value-free invalid chain. An absence event may follow
 an invalid event only when cleanup was independently reconciled in time;
 it never turns the experiment into a successful sample.
 
-The lifetime inventory validator requires an interval enclosing admission
-through observed exit, bounded memory peaks, exact task peaks, and zero lost
-events, unexpected tasks, OOMs, restarts or policy/identity changes. Its fixture
-inputs and the explicitly simulated clock do not prove live monitoring.
-Loss receipts always remain invalid experiments, even with complete cleanup.
+Each simulated monitor frame covers first admission through observed exit.
+It binds the container, invocation and original admission frames. The controller
+checks a gap-free sequence of task events against the admitted main thread
+and the operation times. Each event carries its sequence, kind, timestamp,
+process ID, thread ID and start ticks. Only a heartbeat target can add a
+thread, exactly once. The same worker must span the selected pre/post witnesses
+and exit before observed completion. A child process, two successive workers
+with the same peak, or a substituted exit generation invalidates the case.
+
+Before creating that frame, `task_history.py` checks a private, dedicated
+stream for each simulated role. The opening cursor precedes the first creation
+and binds the preparation, invocation, case, container, role, clock context and
+source generation. A separate closing cursor records the producer position
+and generation after draining. A changed generation or drop counter,
+missing drain confirmation, duplicate, gap or mismatch with the producer count
+invalidates the interval before any event is renumbered. Each task also needs
+a matching live observation and exit confirmation. These corroborate known
+tasks; they cannot replace a missing event. The cursor records and confirmations
+are local inputs and never enter the controller wire format or exported data.
+
+The fixtures supply both cursors and the confirmations. This tests the checks a
+collector needs. A real source still has to establish independent provenance,
+deliver original sequence numbers and loss counters, and guarantee the final
+drain. A reader cannot reconstruct these guarantees from the events it received.
+
+The controller also requires bounded memory, matching task peaks and zero
+lost events, unexpected tasks, OOMs, restarts or policy/identity changes.
+The private events fit inside the existing 1,024-byte per-role frames. The
+export retains their combined monitor digest and memory peaks, not the raw
+task events. A cgroup peak may already include container startup; samples or
+peaks alone cannot establish a task history. The fixture models a complete
+feed, not its independent collection or authenticity. Loss receipts always
+remain invalid experiments, even with complete cleanup.
 
 ### Full offline exercise
 
@@ -763,6 +874,36 @@ synthetic actor clocks, policy, memory, lifetimes and namespace data provide
 no calibration credit. This longer exercise is separate from CI's offline
 unit suite, which checks representative cases, the complete witness matrix,
 loss injection and abort semantics.
+
+### Verify an exported rehearsal
+
+For a cross-machine handoff, run the exercise above with `GITHUB_SHA` set
+to the full revision of a clean checkout. After success, from the Linux
+results directory run `LC_ALL=C sh -c 'sha256sum ./*.json ./*.jsonl' > ../results.sha256`.
+Retain the digest printed by `sha256sum ../results.sha256` and the commit
+**separately** from the exported directory. Transfer only the 542 result
+files into a fresh private directory; keep manifests outside it.
+
+From the same clean revision on the receiving machine, set `manifest_sha256`
+to that independently retained digest and `results` to the copied directory.
+Use Linux Python 3.13, with no network, Docker socket or write access needed:
+
+```sh
+python3 -B tests/crawl-jobs-v2-observer/verify_rehearsal.py \
+  --results "$results" --commit "$(git rev-parse HEAD)" --manifest-sha256 "$manifest_sha256"
+```
+
+`VERIFIED_COPY` checks exact source, registry, ordering, elapsed budgets,
+watchdog histories and cleanup, coordinator chains and inert controls. For
+positive cases it reconstructs the fixture admissions, task histories and
+exit observations from the journal's owned identities. It replays the fixed
+witness and client inputs in memory and compares every coordinator receipt,
+the monitor digest and exact shared wire totals. No peer or daemon starts. It
+reconstructs the manifest from the bytes it read, without trusting filenames
+in a supplied checksum list. File identities change in transit: the original
+Linux supervisor still checks them in place. A matching digest checks the
+copy against the sender's record; it does not authenticate the sender, prove
+live execution or grant calibration credit.
 
 ### Outstanding native work
 

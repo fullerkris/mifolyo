@@ -11,7 +11,7 @@ import tempfile
 
 from contracts import LIMITS, Invalid, canonical, decode, require, runtime_architecture, sha, validate_preparation
 import context_files as files
-from context_provision import deployment_digest, transport_digest, validate_deployment, write_new
+from context_provision import deployment_digest, transport_digest, validate_deployment, verify_identity, write_new
 from runtime_context import ContextSource
 
 SSH = "/usr/bin/ssh"
@@ -128,6 +128,7 @@ class SSHContextTransport:
         require(self.bundle.is_absolute(), "CONTEXT_BUNDLE_PATH")
         self._credentials = credentials(self.bundle)
         self._deployment = validate_deployment(decode(self._credentials["deployment.json"], 4096))
+        verify_identity(self._credentials["id_ed25519"], self._deployment["ssh_client_key"])
 
     @property
     def deployment(self):

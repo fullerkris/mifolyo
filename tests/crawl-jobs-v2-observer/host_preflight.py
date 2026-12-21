@@ -30,8 +30,14 @@ COLLECTOR_PATHS = {"anchor": ("/etc/obs1/context-source.json", "file"),
 POLICY_PATHS = {"yama": "/proc/sys/kernel/yama/ptrace_scope", "lsm": "/sys/kernel/security/lsm"}
 
 
-def kernel_build(raw):
-    """Diagnostic only. Build options cannot substitute for runtime policy."""
+def read_config():
+    fd = os.open("/proc/config.gz", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        require(stat.S_ISREG(os.fstat(fd).st_mode), "KCONFIG_FILE")
+        return stream.read(262145)
+
+
+def decompress_config(raw):
     require(type(raw) is bytes and 0 < len(raw) <= 262144, "KCONFIG_SIZE")
     decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
     try:
@@ -39,6 +45,12 @@ def kernel_build(raw):
     except zlib.error:
         raise Invalid("KCONFIG_ENCODING") from None
     require(decoder.eof and not decoder.unused_data and 0 < len(data) <= 1048576 and b"\0" not in data, "KCONFIG_ENCODING")
+    return data
+
+
+def kernel_build(raw):
+    """Diagnostic only. Build options cannot substitute for runtime policy."""
+    data = decompress_config(raw)
     lines = data.splitlines()
     def option(key):
         matches = [line for line in lines if line.startswith((key + b"=", b"# " + key + b" "))]
@@ -62,10 +74,7 @@ def policy_diagnostics(reader):
         except (OSError, Invalid):
             result[key] = "UNAVAILABLE"
     try:
-        fd = os.open("/proc/config.gz", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
-        with os.fdopen(fd, "rb") as stream:
-            require(stat.S_ISREG(os.fstat(fd).st_mode), "KCONFIG_FILE")
-            result["build"] = kernel_build(stream.read(262145))
+        result["build"] = kernel_build(read_config())
     except (OSError, Invalid):
         result["build"] = None
     return result

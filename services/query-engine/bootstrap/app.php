@@ -25,11 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['token']);
         $exceptions->render(function (Throwable $exception, Request $request) {
-            if ($request->is('communities', 'communities/*', 'spheres/*', 'reports', 'moderation', 'moderation/*', 'forum', 'tags/*')
+            if ($request->is('communities', 'communities/*', 'spheres/*', 'reports', 'moderation', 'moderation/*', 'forum', 'tags/*', 'contributors/*')
                 && ($exception instanceof ValidationException || $exception instanceof HttpExceptionInterface)) {
                 $status = $exception instanceof ValidationException ? 422 : $exception->getStatusCode();
                 $back = match (true) {
-                    $request->is('forum', 'tags/*') => '/forum',
+                    $request->is('forum', 'tags/*', 'contributors/*') => '/forum',
                     $request->is('moderation', 'moderation/*') => '/moderation',
                     default => '/communities',
                 };
@@ -43,8 +43,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 $message = match ($status) {
                     401 => 'Please sign in again to continue.',
                     403 => $request->routeIs('communities.create') ? 'You need 30 active days to create a community.' : 'You don’t have access to this action or page.',
-                    404 => 'This community, member or item is unavailable.',
+                    404 => $request->is('contributors/*') ? 'No contributions are visible on this page.' : 'This community, member or item is unavailable.',
                     409 => match (true) {
+                        $request->routeIs('communities.appearance.preview') => 'This preview is out of date. Reload the editor to see the latest design.',
+                        $request->routeIs('communities.appearance.update') => 'This design or your account changed. Review the latest draft before publishing or restoring.',
                         $request->routeIs('communities.events.*') => 'Check your account and the latest event. Cancelled, past or changed events cannot be updated from this form.',
                         $request->routeIs('tags.follow') => 'Check your account and followed tags. You can follow up to 100 tags.',
                         $request->is('moderation/*') => 'The report, item or your account changed. Check the queue before acting again.',
@@ -53,20 +55,22 @@ return Application::configure(basePath: dirname(__DIR__))
                     },
                     419 => 'This page has expired. Open the page again before submitting.',
                     422 => match (true) {
+                        $request->routeIs('communities.appearance.update') => 'Check the monogram, widget positions and custom panel. Use supported tags and styles, balanced closing tags and contrasting colors.',
                         $request->routeIs('communities.events.*') => 'Check the event details. Choose a future start and a later end time in UTC.',
                         $request->routeIs('communities.create', 'communities.sub') => 'Choose an unused name and check your community details.',
                         $request->routeIs('communities.discuss', 'communities.publish') => $exception instanceof ValidationException ? $exception->validator->errors()->first() : 'Check your post, source link and tags.',
+                        $request->is('contributors/*') => 'Choose a valid page of contributions.',
                         $request->is('forum', 'tags/*') => 'Check your filters. Search with up to 20 terms and eight tags.',
                         default => 'Check the form fields and try again.',
                     },
                     429 => 'Please wait a minute, then try again.',
-                    default => 'We couldn’t confirm the result. Check the latest page before submitting again.',
+                    default => $request->is('contributors/*') ? 'We couldn’t load these contributions. Try again shortly.' : 'We couldn’t confirm the result. Check the latest page before submitting again.',
                 };
                 // Keep private reports out of session-wide old input and return URLs.
                 $draft = [];
                 if (in_array($status, [422, 429, 503], true) && ! $request->isMethod('GET')
                     && $request->session()->has('forum.user.id') && (string) $request->session()->get('forum.user.id') === $request->post('user_id')) {
-                    $draft = array_filter($request->only(['reason', 'details', 'description', 'welcome', 'rules', 'title', 'body', 'source_url', 'tags']), 'is_string');
+                    $draft = array_filter($request->only(['reason', 'details', 'description', 'welcome', 'rules', 'title', 'body', 'source_url', 'tags', 'html', 'css']), 'is_string');
                 }
 
                 return response()->view('community-problem', compact('status', 'message', 'back', 'draft'), $status,

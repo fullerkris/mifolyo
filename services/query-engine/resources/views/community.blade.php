@@ -1,6 +1,13 @@
-<x-search-layout :title="$board['name'].' — MiFolyo'">
-    <main id="main" class="mf-page mf-boards" tabindex="-1">
-        <a class="mf-text-link" href="{{ route('communities.index') }}">← All communities</a>
+<x-search-layout :title="$board['name'].' — MiFolyo'" :preview="$preview">
+    <main id="main" class="mf-page mf-boards mf-themed mf-palette-{{ $theme['palette'] }} mf-face-{{ $theme['font'] }} mf-bg-{{ $theme['background'] }} mf-menu-{{ $theme['navigation'] }} mf-posts-{{ $theme['posts'] }}" tabindex="-1">
+        <div class="mf-board-actions">
+            <a class="mf-text-link" href="{{ route('communities.index') }}">← All communities</a>
+            @if ($preview)
+                <span class="mf-eyebrow">Owner preview</span>
+            @elseif (!empty($board['theme']))
+                <a class="mf-text-link" href="{{ route('communities.show', ['slug' => $board['slug'], 'sort' => $sort] + ($plain ? [] : ['plain' => 1])) }}">{{ $plain ? 'Use community theme' : 'Use default view' }}</a>
+            @endif
+        </div>
         <header class="mf-board-hero">
             <div class="mf-board-actions">
                 @foreach ($board['placements'] as $placement)
@@ -11,7 +18,7 @@
                 @endforeach
             </div>
             <div class="mf-board-title">
-                <span class="mf-board-mark" aria-hidden="true">{{ Str::upper(Str::substr($board['name'], 0, 1)) }}</span>
+                <span class="mf-board-mark" aria-hidden="true">{{ $theme['mark'] ?? Str::upper(Str::substr($board['name'], 0, 1)) }}</span>
                 <div>
                     <h1>{{ $board['name'] }}</h1>
                     <p>{{ $board['is_private'] ? 'Private' : 'Public' }} · {{ $board['member_count'] }} {{ $board['member_count'] === 1 ? 'member' : 'members' }}{{ $role ? ' · '.ucfirst($role) : '' }}</p>
@@ -37,50 +44,29 @@
                         </form>
                     @endif
                     @if (in_array($role, ['moderator', 'owner']))<a class="mf-button mf-secondary" href="{{ route('moderation.index') }}">Moderation queue</a>@endif
-                    @if ($role === 'owner')<a href="#manage" class="mf-button mf-secondary">Manage community</a>@endif
+                    @if ($role === 'owner' && !$preview)
+                        <a href="#manage" class="mf-button mf-secondary">Manage community</a>
+                        <a href="{{ route('communities.appearance', $board['slug']) }}" class="mf-button mf-secondary">Edit appearance</a>
+                    @endif
                     <x-report-item type="placement" :board="$board" />
                 @endif
             </div>
         </header>
         <nav class="mf-board-nav" aria-label="Community">
-            <a href="{{ route('communities.show', $board['slug']) }}" aria-current="page">Home</a>
+            <a href="{{ route('communities.show', ['slug' => $board['slug']] + ($plain ? ['plain' => 1] : [])) }}" aria-current="page">Home</a>
             <a href="#posts">Posts</a><a href="#sub-spheres">Sub-spheres</a>
             @if (empty($board['is_nsfw']))<a href="{{ route('communities.calendar', $board['slug']) }}">Calendar</a>@endif
             <a href="#resources">Resources</a><a href="#about">About</a>
             <a href="{{ route('forum.search', ['community' => $board['slug']]) }}">Search this community</a>
         </nav>
-        <div class="mf-board-grid">
-            <aside class="mf-board-stack">
-                <section class="mf-board-card" id="about">
-                    <h2>About</h2>
-                    <p>{{ $board['description'] ?: 'A space for discussion and shared sources.' }}</p>
-                    @if ($board['rules'])<h3>Community rules</h3><p class="mf-board-copy">{{ $board['rules'] }}</p>@endif
-                    <a class="mf-text-link" href="{{ route('guidelines', ['return_to' => request()->getRequestUri()]) }}">Community guidelines</a>
-                    @if ($board['moderators'])
-                        <h3>Moderators</h3>
-                        @foreach ($board['moderators'] as $moderator)
-                            <p>{{ $moderator['username'] }} · {{ ucfirst($moderator['role']) }}</p>
-                        @endforeach
-                    @endif
-                </section>
-                <section id="resources" class="mf-board-card">
-                    <h2>Resources</h2>
-                    @forelse ($board['resources'] ?? [] as $resource)
-                        @if (\App\Support\SearchResultPresenter::isSourceUrl($resource['url'] ?? null))
-                            <p><a class="mf-text-link" href="{{ $resource['url'] }}" rel="noopener noreferrer nofollow" target="_blank">{{ $resource['label'] }} <x-search-icon name="external" /></a></p>
-                        @endif
-                    @empty
-                        <p>No links added yet.</p>
-                    @endforelse
-                    @if ($board['libraries'])
-                        <h3>Member libraries</h3>
-                        @foreach ($board['libraries'] as $library)
-                            <p><a class="mf-text-link" href="{{ route('libraries.show', $library['id']) }}">{{ $library['title'] }}</a></p>
-                        @endforeach
-                    @endif
-                </section>
-            </aside>
-            <section id="posts" class="mf-board-stack">
+        <div class="mf-dash-grid">
+            @if ($theme['layout'][0])
+                <aside class="mf-board-stack mf-dash-lane-0">
+                    @foreach ($theme['layout'][0] as $widget) @include('components.community-widget') @endforeach
+                </aside>
+            @endif
+            <section id="posts" class="mf-board-stack mf-dash-lane-1">
+                @foreach ($theme['layout'][1] as $widget) @include('components.community-widget') @endforeach
                 @if ($board['welcome'])
                     <article class="mf-board-card mf-board-welcome">
                         <h2>Pinned welcome</h2>
@@ -114,66 +100,34 @@
                     <h2>Posts</h2>
                     <nav class="mf-board-nav" aria-label="Sort posts">
                         @foreach (['new' => 'Latest', 'hot' => 'Popular', 'top' => 'Top'] as $key => $label)
-                            <a href="{{ route('communities.show', ['slug' => $board['slug'], 'sort' => $key]) }}#posts" @if ($key === $sort) aria-current="page" @endif>{{ $label }}</a>
+                            <a href="{{ route('communities.show', ['slug' => $board['slug'], 'sort' => $key] + ($plain ? ['plain' => 1] : [])) }}#posts" @if ($key === $sort) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                     </nav>
                 </div>
-                @forelse ($page['data'] as $post)
-                    <article class="mf-thread">
-                        <p class="mf-eyebrow">{{ ($post['content_type'] ?? 'link') === 'text' ? 'Original post' : 'Source discussion' }}{{ !empty($post['edited_at']) ? ' · Edited' : '' }}</p>
-                        <h3><a href="{{ route('threads.show', $post['id']) }}">{{ $post['title'] }}</a></h3>
-                        <p class="mf-thread-meta"><x-forum-author :author="$post['author'] ?? null" /> · {{ $post['score'] }} points · {{ $post['comment_count'] }} {{ $post['comment_count'] === 1 ? 'reply' : 'replies' }}{{ $post['is_locked'] ? ' · Locked' : '' }}</p>
-                        @if ($post['body'])<p class="mf-thread-body">{{ Str::limit($post['body'], 260) }}</p>@endif
-                        <x-post-tags :tags="$post['tags'] ?? []" />
-                        @if ($url = \App\Support\SourceUrl::http($post['reading_url'] ?? $post['source_url'] ?? null))
-                            <a href="{{ $url }}" class="mf-source-link mf-thread-open" target="_blank" rel="noopener noreferrer">{{ parse_url($url, PHP_URL_HOST) }} <x-search-icon name="external" /></a>
-                        @endif
-                    </article>
-                @empty
-                    <p class="mf-board-card">No posts here yet. Write a post or share a source to start the conversation.</p>
-                @endforelse
-                <x-community-pages :page="$page" :filters="['sort' => $sort]" anchor="#posts" />
-            </section>
-            <aside class="mf-board-stack">
-                @if (empty($board['is_nsfw']))
-                    <section class="mf-board-card">
-                        <h2>Upcoming events</h2>
-                        @forelse ($board['events'] ?? [] as $event)
-                            <x-event-link :event="$event" :board="$board" />
-                        @empty
-                            <p>No events scheduled.</p>
-                        @endforelse
-                        <p><a class="mf-text-link" href="{{ route('communities.calendar', $board['slug']) }}">Open calendar →</a></p>
-                    </section>
-                @endif
-                @if (!empty($board['popular_tags']))
-                    <section class="mf-board-card">
-                        <h2>Popular tags</h2>
-                        <x-post-tags :tags="$board['popular_tags']" :community="$board['slug']" />
-                    </section>
-                @endif
-                <section class="mf-board-card" id="sub-spheres">
-                    <h2>Sub-spheres</h2>
-                    @forelse ($board['sub_spheres'] as $sub)
-                        <p><a class="mf-text-link" href="{{ route('spheres.show', $sub['slug']) }}">{{ $sub['name'] }}</a>{{ $sub['promoted_at'] ? ' · Full sphere' : '' }}</p>
+                <div class="mf-board-posts">
+                    @forelse ($page['data'] as $post)
+                        <article class="mf-thread">
+                            <p class="mf-eyebrow">{{ ($post['content_type'] ?? 'link') === 'text' ? 'Original post' : 'Source discussion' }}{{ !empty($post['edited_at']) ? ' · Edited' : '' }}</p>
+                            <h3><a href="{{ route('threads.show', $post['id']) }}">{{ $post['title'] }}</a></h3>
+                            <p class="mf-thread-meta"><x-forum-author :author="$post['author'] ?? null" :link="true" /> · {{ $post['score'] }} points · {{ $post['comment_count'] }} {{ $post['comment_count'] === 1 ? 'reply' : 'replies' }}{{ $post['is_locked'] ? ' · Locked' : '' }}</p>
+                            @if ($post['body'])<p class="mf-thread-body">{{ Str::limit($post['body'], 260) }}</p>@endif
+                            <x-post-tags :tags="$post['tags'] ?? []" />
+                            @if ($url = \App\Support\SourceUrl::http($post['reading_url'] ?? $post['source_url'] ?? null))
+                                <a href="{{ $url }}" class="mf-source-link mf-thread-open" target="_blank" rel="noopener noreferrer">{{ parse_url($url, PHP_URL_HOST) }} <x-search-icon name="external" /></a>
+                            @endif
+                        </article>
                     @empty
-                        <p>No sub-spheres yet.</p>
+                        <p class="mf-board-card">No posts here yet. Write a post or share a source to start the conversation.</p>
                     @endforelse
-                    @if ($board['sub_sphere_posts'])
-                        <h3>Recent conversations</h3>
-                        @foreach ($board['sub_sphere_posts'] as $post)
-                            <p><a class="mf-text-link" href="{{ route('threads.show', $post['id']) }}">{{ $post['title'] }}</a></p>
-                        @endforeach
-                    @endif
-                </section>
-                @if ($board['related'])
-                    <section class="mf-board-card">
-                        <h2>Related communities</h2>
-                        @foreach ($board['related'] as $other)<p><a class="mf-text-link" href="{{ route('communities.show', $other['slug']) }}">{{ $other['name'] }}</a></p>@endforeach
-                    </section>
-                @endif
-            </aside>
+                </div>
+                <x-community-pages :page="$page" :filters="['sort' => $sort] + ($plain ? ['plain' => 1] : [])" anchor="#posts" />
+            </section>
+            @if ($theme['layout'][2])
+                <aside class="mf-board-stack mf-dash-lane-2">
+                    @foreach ($theme['layout'][2] as $widget) @include('components.community-widget') @endforeach
+                </aside>
+            @endif
         </div>
-        @if ($role === 'owner') @include('components.community-management') @endif
+        @if ($role === 'owner' && !$preview) @include('components.community-management') @endif
     </main>
 </x-search-layout>

@@ -7,6 +7,7 @@ use App\Services\ForumApi;
 use App\Support\ForumSearch;
 use App\Support\PostTags;
 use App\Support\SearchResultPresenter;
+use App\Support\WidgetLayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -144,10 +145,6 @@ class DashboardPageController extends Controller
         if (! isset($input['template'])) {
             $widgets = array_keys(config('navigator.widgets'));
             $fields = $request->validate([
-                'column' => ['required', 'array:'.implode(',', $widgets), 'size:'.count($widgets)],
-                'column.*' => ['required', 'in:0,1,2,hidden'],
-                'position' => ['required', 'array:'.implode(',', $widgets), 'size:'.count($widgets)],
-                'position.*' => ['required', 'integer', 'min:1', 'max:8'],
                 'feed' => ['required', Rule::in(array_keys(config('navigator.feeds')))],
                 'recommendations' => ['required', 'in:off,fewer,regular'],
                 'pins' => ['sometimes', 'array', 'list', 'max:24'], 'pins.*' => ['required', 'string', 'max:140'],
@@ -155,14 +152,7 @@ class DashboardPageController extends Controller
                 'more_pins' => ['nullable', 'string', 'max:3500'], 'more_spheres' => ['nullable', 'string', 'max:3500'],
                 'tags' => ['nullable', 'string', 'max:1100'], 'muted' => ['nullable', 'string', 'max:1100'],
             ]);
-            $layout = [[], [], []];
-            asort($fields['position'], SORT_NUMERIC);
-            foreach ($fields['position'] as $widget => $position) {
-                $column = $fields['column'][$widget];
-                if ($column !== 'hidden') {
-                    $layout[$column][] = $widget;
-                }
-            }
+            $layout = WidgetLayout::fromForm($request->post(), $widgets);
             $input += ['layout' => $layout, 'feed' => $fields['feed'], 'recommendations' => $fields['recommendations']];
             foreach (['pins', 'spheres'] as $key) {
                 $more = preg_split('/[\s,]+/', strtolower($fields['more_'.$key] ?? ''), -1, PREG_SPLIT_NO_EMPTY);

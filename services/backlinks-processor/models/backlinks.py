@@ -18,8 +18,8 @@ class BacklinkBatch:
 
 @dataclass
 class Backlinks:
-    _id:    str # page_url
-    links:  Set[str]
+    _id: str
+    links: Set[str]
 
     def to_dict(self) -> Dict[str, Any]:
         # Convert to dictionary
@@ -28,11 +28,12 @@ class Backlinks:
         return data
 
     def prettify(self) -> str:
-        links_str = "\n" + "\n".join(f"\t│ \t - {link}" for link in self.links) if self.links else "\tNone"
+        links_str = (
+            "\n" + "\n".join(f"\t- {link}" for link in self.links)
+            if self.links
+            else "\tNone"
+        )
         return f"""
-        ┌──────────────────────────────────────────────────────┐
-        │ IMAGE URL: {self._id}
-        │
-        │ BACKLINKS: {links_str}
-        └──────────────────────────────────────────────────────┘
+        URL: {self._id}
+        BACKLINKS: {links_str}
         """

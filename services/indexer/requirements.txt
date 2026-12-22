@@ -2,6 +2,5 @@ beautifulsoup4
 py3langid
 requests
 pymongo
-pillow
 redis
 lxml
